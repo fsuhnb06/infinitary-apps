@@ -172,7 +172,7 @@ export async function startComputerAccounts(
       ...(options.onModels ? { onSettled: options.onModels } : {}),
       ...(options.log ? { log: options.log } : {}),
     },
-    claude: { access: () => claude.access(), configDir: claudeDir, keychain, mayAsk: false },
+    claude: { access: () => claude.access(), keychain, mayAsk: false },
     now,
   });
   const { vault, served, refreshCatalogs, readAccount, readStale, health, allowance: sensor } = own;
