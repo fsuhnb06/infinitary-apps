@@ -166,8 +166,15 @@ test("choose, keep, shorten and remove kept working files from the keyboard", as
 
   // Purge task data deletes kept files with the tasks (the captain's purge
   // answer on INF-8658), and the row above it stops counting them.
+  // LATE-3's files were kept after the Remove above, so they carry that
+  // moment: files kept before a recorded Remove go at the next start's pass.
   seedKeptFiles(userDataDir, [
-    { key: "LATE-3", closedAt: Date.now() - 2 * DAY, evidenceBytes: EVIDENCE_BYTES },
+    {
+      key: "LATE-3",
+      closedAt: Date.now() - 2 * DAY,
+      evidenceBytes: EVIDENCE_BYTES,
+      keptAt: Date.now(),
+    },
   ]);
   const third = await launchApp({ userDataDir });
   try {
