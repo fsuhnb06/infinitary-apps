@@ -633,6 +633,18 @@ Inside CI (`CI` is set) the heavy checks always run, because the Mac mini's runn
 A value other than `ci` or `local` refuses rather than guess.
 `tests/checks-mode.test.ts` runs each command with a scratch home's git settings.
 
+### After a rebase
+
+A rebase that brings in only others' changes leaves the branch's own work as `pnpm check:changed` last passed it, so the command re-checks only what that rebase changed, and that re-check is the push's proof (INF-8949 fix 1).
+Each pass keeps the working copy it checked, uncommitted and untracked files included, as a commit on top of its base under the working copy's own `refs/worktree/check-changed-proof` (`scripts/rebase-recheck.ts`).
+The next run asks git to merge that pass's changes onto the new base; when the result is exactly the working copy, with no conflict and no edit of the branch's own since, the rebase brought in only others' changes.
+Then a branch file whose content the rebase changed, because others edited it too, gets Biome and the adherence lint, and the run takes every other step of the full check, since the project's own scripts read files across the project and none says which it read.
+When the rebase changed none of the branch's files, only the typecheck runs: with the compiler's saved state from the pass, it re-checks just the files the rebase changed and the files that import them, in seconds.
+When nothing moved since the pass, nothing runs and the pass stands.
+Any other run, including one with no earlier pass, a resolved conflict or an edit since, is the full check, and `pnpm check:changed --full` asks for it; only a run that passed is kept.
+The trade: a break that others' changes bring into a branch file the rebase did not touch, outside what the typecheck sees, shows in the branch check or the batch instead of before the push.
+`tests/rebase-recheck.test.ts` drives each case through real git.
+
 ## A local heavy run's place
 
 A local `pnpm test:phone` gate and every local `playwright test` run, repeats included, take a place before their heavy work: the gate before it builds, a journey run in the e2e global setup before any test starts (`scripts/heavy-run-place.ts`).

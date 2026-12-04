@@ -590,6 +590,7 @@
         "!tests/batch-regenerate.test.ts",
         "!tests/journey-groups.test.ts",
         "!tests/checks-mode.test.ts",
+        "!tests/rebase-recheck.test.ts",
         "!tests/ensure-electron-installed.test.ts",
         "!tests/electron-builder-tools.test.ts",
         "!tests/pnpm-action.test.ts",

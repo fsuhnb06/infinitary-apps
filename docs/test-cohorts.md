@@ -287,6 +287,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/batch-confirm-action.test.ts` | the merge batch confirm's browser step in bash, as a check inside GitHub Actions runs it | 5 s default |
 | `tests/journey-groups.test.ts` | node running the journey groups command with a stand-in pnpm, and playwright --list over one spec | 5 s default; 60 s on the listing |
 | `tests/checks-mode.test.ts` | git with a scratch home's settings, the `test:phone` and `replay:gate` package scripts, the real Playwright runner over one spec, each refusing before setup | 5 s default, 30 s on the runner |
+| `tests/rebase-recheck.test.ts` | real git in scratch repositories: a pass kept, main moved on, and the branch rebased onto it | 5 s default (Mac slowest case 0.7 s) |
 | `tests/e2e-contract-lint.test.ts` | Biome, with the repository's plugins, over a fixture spec | 5 s default |
 | `tests/replay-gate-catches-lock-refusal.test.ts` | the replay CLI, git | 60 s |
 | `src/core/claude/claudeRenewProbe.test.ts` | a recording client; the installed Claude client only with `INFINITARY_CLAUDE_RENEW_PROBE=1` on disposable Linux | 5 s default; 240 s on each opt-in leg |
