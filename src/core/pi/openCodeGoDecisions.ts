@@ -21,16 +21,16 @@ const listed = (id: string, name: string, input: number, contextWindow: number) 
 
 /**
  * Go's decision models as OpenCode's model list (`/inference/go/v1/models`)
- * names them. Pi 1.5.0 lists none for opencode-go, though its OpenCode Zen
+ * names them, each with its maker as the `Maker: ` prefix Pi's own catalogs
+ * write. Pi 1.5.0 lists none for opencode-go, though its OpenCode Zen
  * provider lists Zen's in this exact shape. The captain chose to add them
- * here until Pi lists them (INF-6873); which of them Decisions offers is
- * `decisionModels.ts`'s choice-capable list, not this one.
+ * here until Pi lists them (INF-6873).
  */
 // i18n-exempt: model names
 export const OPENCODE_GO_DECISION_MODELS: readonly ClassifierModel<"typesafe-system-one">[] = [
-  listed("jev-1.14", "Jev 1.14", 0.042, 64_000),
-  listed("gpt-6-luna-decision", "GPT-6 Luna Decision", 0.1, 922_000),
-  listed("gemini-decision-1", "Gemini Decision 1", 0.1, 262_144),
+  listed("jev-1.14", "TypeSafe: Jev 1.14", 0.042, 64_000),
+  listed("gpt-6-luna-decision", "OpenAI: GPT-6 Luna Decision", 0.1, 922_000),
+  listed("gemini-decision-1", "Google: Gemini Decision 1", 0.1, 262_144),
 ];
 
 /**

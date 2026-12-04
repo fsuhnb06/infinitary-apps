@@ -1483,9 +1483,9 @@ export function SubscriptionsTab() {
               onResetSlots={() => {
                 void slotSave.save(() => window.infinitary.models.resetSlots());
               }}
-              onSetDecisions={(next) => {
-                void decisionSave.save(() => window.infinitary.models.setDecisions(next));
-              }}
+              onSetDecisions={(next) =>
+                decisionSave.save(() => window.infinitary.models.setDecisions(next))
+              }
               onSetDecisionKey={(id, key) =>
                 decisionSave.save(() => window.infinitary.models.setDecisionKey(id, key))
               }
