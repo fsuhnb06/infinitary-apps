@@ -249,7 +249,7 @@ describe("isPreviewBody", () => {
 
   // INF-5452 (the captain: "we need to make this consistent with regular
   // decision cards"): a style sheet makes a body a preview for the prose
-  // rules, but only controls of its own make its questions settings.
+  // rules, but only a script or a canvas of its own makes it playable.
   it("reads only a body that runs controls of its own as playable", () => {
     const styledPlan =
       '<style>.pf fieldset label{display:block}</style><div class="pf"><p>Two calls.</p>' +

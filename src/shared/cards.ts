@@ -105,9 +105,10 @@ export function isPreviewBody(body: string): boolean {
 }
 
 /**
- * Whether a body is a playable preview, running controls of its own: its
- * drawings open as pictures only from a press, never from a tap that lands
- * on one. It decides nothing about questions: a named control is a question
+ * Whether a body is a playable preview, running controls of its own: a press
+ * on one of its drawings opens nothing, and a drawing opens as a picture only
+ * when the body's own script asks with `inf.picture`. It decides nothing
+ * about questions: a named control is a question
  * on every card (INF-8777). A style sheet alone does not make a body
  * playable (INF-5452).
  */
