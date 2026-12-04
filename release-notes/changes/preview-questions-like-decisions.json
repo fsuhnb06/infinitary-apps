@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "preview-questions-like-decisions",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Questions on preview cards work like every other card",
+      "body": "A card that draws a live preview now asks its questions the way every other card does: nothing is picked for you, a question you may skip shows its Default, each ends with Something else, and the count by the buttons says how many you picked. The preview’s own settings still go with your choice.",
+      "picture": {
+        "dark": "preview-questions-like-decisions-dark.webp",
+        "light": "preview-questions-like-decisions-light.webp",
+        "alt": "A plan card with a preview button above two unpicked questions, each tagging its recommended option Default, and a footer count of 0 of 2 picked, 2 defaults."
+      },
+      "noDocsSite": "The cards page already describes these question rules for every card and never described the preview exception.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
