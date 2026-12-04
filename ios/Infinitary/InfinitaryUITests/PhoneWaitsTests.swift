@@ -63,7 +63,7 @@ import XCTest
         let complete = NSPredicate(format: "SELF MATCHES %@", phoneAnsweredFormPattern)
         XCTAssertTrue(complete.evaluate(with: "3 of 3 picked"))
         XCTAssertTrue(complete.evaluate(with: "3 of 3 picked · 1 changed"))
-        XCTAssertTrue(complete.evaluate(with: "3 of 3 answered"))
+        XCTAssertFalse(complete.evaluate(with: "3 of 3 answered"), "No card counts in \"answered\" since INF-8777")
         XCTAssertFalse(complete.evaluate(with: "2 of 3 picked"))
         XCTAssertFalse(complete.evaluate(with: "2 of 3 answered"))
         XCTAssertFalse(complete.evaluate(with: "0 of 0 picked"))
