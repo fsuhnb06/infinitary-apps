@@ -112457,6 +112457,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Command`;
   }
+  function settingsReaderFormat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض صيغة JSON`;
+      case "de":
+        return `JSON-Format ansehen`;
+      case "es":
+        return `Ver el formato JSON`;
+      case "fr":
+        return `Voir le format JSON`;
+      case "ja":
+        return `JSON の形式を見る`;
+      case "ko":
+        return `JSON 형식 보기`;
+      case "pt-BR":
+        return `Ver o formato JSON`;
+      case "zh-Hans":
+        return `查看 JSON 格式`;
+      case "zh-Hant":
+        return `查看 JSON 格式`;
+      case "en-XA":
+        return `[Šéé ţĥé ĴŠÖÑ ƒöŕɱáţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮See the JSON format‬`;
+    }
+    return `See the JSON format`;
+  }
   function settingsReaderIntro() {
     switch (currentLanguage()) {
       case "ar":
@@ -147767,6 +147794,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsReaderCheck,
     settingsReaderChecking,
     settingsReaderCommand,
+    settingsReaderFormat,
     settingsReaderIntro,
     settingsReaderNoWindows,
     settingsReaderRemove,
@@ -152450,6 +152478,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsReaderCheck": [],
     "settingsReaderChecking": [],
     "settingsReaderCommand": [],
+    "settingsReaderFormat": [],
     "settingsReaderIntro": [],
     "settingsReaderNoWindows": [],
     "settingsReaderRemove": [],

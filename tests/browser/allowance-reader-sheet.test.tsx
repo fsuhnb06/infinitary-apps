@@ -67,7 +67,7 @@ test("a Claude Code access row's allowance reader is checked and saved from the 
   ]);
   bridge.answer("inf:quota:snapshot", NOT_MEASURED);
   bridge.answer("inf:quota:opened", null);
-  bridge.answer("inf:app:open-external", undefined);
+  bridge.answer("inf:app:open-external", { ok: true });
   bridge.answer("inf:accounts:allowance-reader-check", {
     ok: true,
     windows: [{ id: "seven_day", label: "weekly", percentRemaining: 62 }],
