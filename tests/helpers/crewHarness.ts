@@ -280,7 +280,7 @@ export type SetupExtras = {
   /** A model's Settings name (`ModelSlots.nameOf`). */
   modelName?: (model: { provider: string; id: string }) => string;
   serveability?: AccountServeability;
-  quotaGateCleared?: (ref: string) => boolean;
+  quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
   quotaGateRefValid?: (ref: string) => boolean;
   hasRunningJobs?: (taskId: string) => boolean;
   /** The task's run waiting in its computer's heavy-run line; absent, none. */
@@ -939,8 +939,8 @@ export const bundledRunbooks = () =>
 
 /**
  * One computer that runs work, as the crew reads it: named, in reach unless
- * `ready` says otherwise, serving no account of its own, and answering
- * whatever else a case names in `fields`.
+ * `ready` says otherwise, serving no account of its own and saying none,
+ * and answering whatever else a case names in `fields`.
  */
 export function workComputer(
   id: string,
@@ -953,6 +953,7 @@ export function workComputer(
     nameOf: () => name,
     placeOf: () => signInPlace({ name, onThisMac: false }),
     accountOf: () => undefined,
+    signInsOf: async () => null,
     ...fields,
   } as unknown as CrewMachines;
 }

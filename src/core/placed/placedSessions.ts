@@ -29,7 +29,7 @@ import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { errorText } from "../personal/errorText";
-import type { ComputerPool } from "../routing/computerPool";
+import type { ServedPool } from "../routing/computerPool";
 import { compactionNow } from "../session/compaction";
 import type { PersonalVersion } from "../session/personalSet";
 import type {
@@ -230,7 +230,7 @@ export type PlacedSessionsOptions = {
    * the switch is on (`PersonalSync`); absent, none is sent.
    */
   personal?: HomePersonal;
-} & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels" | "projectSide">;
+} & Pick<PlacedAccountsOptions, "signIns" | "saidSignIns" | "catalogModels" | "selectors">;
 
 const rosterSchema = workOrders["inf:session:roster"].response;
 
@@ -670,7 +670,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.accounts.signInsOf(machine);
   }
 
-  served(machine: string, fresh = false, taskId?: string): Promise<ComputerPool> {
+  served(machine: string, fresh = false, taskId?: string): Promise<ServedPool> {
     return this.accounts.served(machine, fresh, taskId);
   }
 
@@ -685,10 +685,6 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   private ledgerOf(taskId: string): PlacedLedger {
     const dir = crewmatePlacedDir(this.options.paths, taskId);
     return this.placed.get(taskId)?.ledger ?? new PlacedLedger(dir);
-  }
-
-  servedState(machine: string): string {
-    return this.accounts.servedState(machine);
   }
 
   servingAccount(session: ModelSession): string | undefined {
@@ -712,6 +708,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   cutOffOf(account: string): ReturnType<CrewMachines["cutOffOf"]> {
     return this.accounts.cutOffOf(account);
+  }
+
+  accessOf(account: string): ReturnType<PlacedAccounts["accessOf"]> {
+    return this.accounts.accessOf(account);
+  }
+
+  modelHeldOf(account: string, model: string): ReturnType<PlacedAccounts["modelHeldOf"]> {
+    return this.accounts.modelHeldOf(account, model);
   }
 
   knows(account: string): boolean {
