@@ -83,7 +83,6 @@ import { initOverflowDir } from "./overflow";
 import { appPathsFor, crewmateCardPicturesDir, crewmateSessionsDir } from "./paths";
 import { startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
-import { bindPanelRemoval } from "./personal/panelRemoval";
 import { PersonalStore } from "./personal/personalStore";
 import { LaunchWatch } from "./personal/safeMode";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
@@ -1150,7 +1149,7 @@ export async function createServices(
   notifier.observe(supervisor.cards.ended.stack());
   // The old name's warning card, once per folder (docs/integrations.md, "The inbox").
   integrationInbox.warnOldNameThrough((card) => supervisor.cards.hostCards.raiseHostCard(card));
-  const pluginInstaller = await startHomePlugins({
+  const { pluginInstaller, removePanel } = await startHomePlugins({
     pluginRecords,
     runbooks,
     paths,
@@ -1159,6 +1158,7 @@ export async function createServices(
     broadcastEvent,
     personal,
     preferences,
+    tasks,
   });
   const { projectContributions, projectSetups, projectChanges, teamQueueLeft } = startHomeProjects({
     repos,
@@ -1727,14 +1727,7 @@ export async function createServices(
     sql,
     recordReader,
     personal,
-    removePanel: bindPanelRemoval({
-      personal,
-      pluginInstaller,
-      preferences,
-      broadcastEvent,
-      tasks,
-      runbooks,
-    }),
+    removePanel,
     panelMounts,
     ...(browsers ? { browsers } : {}),
     ...(taskCommands ? { taskCommands } : {}),
