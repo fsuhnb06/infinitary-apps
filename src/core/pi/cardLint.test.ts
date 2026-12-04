@@ -18,10 +18,10 @@ import {
   PASSWORD_FIELD_REFUSAL,
   steerNotAnswerRefusal,
   UNMARKED_SKIP_WORDS,
-  WRITE_IN_GAP_WORDS,
   unknownRelatedRefusal,
   unmarkedSkippableQuestions,
   untaggedNewMarkRefusal,
+  WRITE_IN_GAP_WORDS,
   writeInGaps,
 } from "./cardLint";
 import { type EmittedCard, resolveFirstmateCardId } from "./cardTool";

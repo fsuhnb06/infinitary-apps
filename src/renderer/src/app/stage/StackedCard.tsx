@@ -98,13 +98,13 @@ function pickedCount(answers: FrameAnswers | undefined): number {
 
 function footerAnswers(answers: FrameAnswers): string {
   return answersLine({
-      answered: pickedCount(answers),
-      of: answers.of,
-      changed: answers.changed,
-      // The required questions still without an answer, and the questions
-      // left to their Default (INF-4425).
-      unanswered: answers.of - answers.answered,
-      defaults: answers.defaults ?? 0,
+    answered: pickedCount(answers),
+    of: answers.of,
+    changed: answers.changed,
+    // The required questions still without an answer, and the questions
+    // left to their Default (INF-4425).
+    unanswered: answers.of - answers.answered,
+    defaults: answers.defaults ?? 0,
   });
 }
 
