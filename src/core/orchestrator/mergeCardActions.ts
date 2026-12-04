@@ -5,6 +5,7 @@ import { hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { choiceWords, type HoldOverride, overridePasses, overrideWords } from "@shared/holds";
 import { storyAtOrigin } from "@shared/presentationDestination";
+import { offersReviewDraft } from "@shared/pullReview";
 import { opensPullRequest } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { MERGE_WORDS, mergeWordsFor, REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
@@ -15,7 +16,7 @@ import type { CardActionUndone } from "./captainWakes";
 import type { CrewCore } from "./crewCore";
 import { approvableOffer, matchesOfferDestination, taskPull } from "./mergeAuthorization";
 import { publicationRepo } from "./publicationRepo";
-import { offeredPullReview } from "./pullReviews";
+import { offeredDraftReview, offeredPullReview } from "./pullReviews";
 import { readerWroteCard } from "./readerData";
 import type { MergeBehind } from "./settleCardFacts";
 import { mergesInOwnBatch } from "./workShape";
@@ -217,6 +218,15 @@ export class MergeCardActions {
         : merge?.review
           ? MERGE_WORDS["merge-pr"]
           : mergeWordsFor(delivery, mergesInOwnBatch(record, repo));
+    // The crew's review draft (docs/forge.md, "A project whose merges need a
+    // review"): the click sends it for review, whatever its checks read, since
+    // checks that skip drafts start only then. A sign-in the host lets merge
+    // past the review keeps the plain merge words: its click marks the draft
+    // ready and merges at once (INF-8780, the captain's answer).
+    if (!merge?.review && offersReviewDraft(record.delivery))
+      return offeredDraftReview(record.delivery)?.signInMaySkip
+        ? MERGE_WORDS["merge-pr"]
+        : MERGE_WORDS.sendForReview;
     if (
       record.delivery?.headSha === head &&
       overridePasses(

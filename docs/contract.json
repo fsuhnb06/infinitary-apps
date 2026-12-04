@@ -4476,6 +4476,42 @@
               "type": "string",
               "maxLength": 300
             },
+            "reviewGate": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "on",
+                    "off"
+                  ]
+                },
+                "at": {
+                  "type": "number"
+                },
+                "from": {
+                  "type": "string",
+                  "enum": [
+                    "rules",
+                    "pull",
+                    "person"
+                  ]
+                },
+                "task": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "state",
+                "at",
+                "from"
+              ]
+            },
             "batchesOffered": {
               "type": "boolean"
             },
@@ -5952,6 +5988,42 @@
                 "type": "string",
                 "maxLength": 300
               },
+              "reviewGate": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
+                  "at": {
+                    "type": "number"
+                  },
+                  "from": {
+                    "type": "string",
+                    "enum": [
+                      "rules",
+                      "pull",
+                      "person"
+                    ]
+                  },
+                  "task": {
+                    "type": "string"
+                  },
+                  "number": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "state",
+                  "at",
+                  "from"
+                ]
+              },
               "batchesOffered": {
                 "type": "boolean"
               },
@@ -6519,6 +6591,9 @@
                     "type": "null"
                   }
                 ]
+              },
+              "reviewGate": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -7775,6 +7850,42 @@
           "contributorDisclosure": {
             "type": "string",
             "maxLength": 300
+          },
+          "reviewGate": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "at": {
+                "type": "number"
+              },
+              "from": {
+                "type": "string",
+                "enum": [
+                  "rules",
+                  "pull",
+                  "person"
+                ]
+              },
+              "task": {
+                "type": "string"
+              },
+              "number": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "state",
+              "at",
+              "from"
+            ]
           },
           "batchesOffered": {
             "type": "boolean"
@@ -9161,6 +9272,42 @@
           "contributorDisclosure": {
             "type": "string",
             "maxLength": 300
+          },
+          "reviewGate": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "at": {
+                "type": "number"
+              },
+              "from": {
+                "type": "string",
+                "enum": [
+                  "rules",
+                  "pull",
+                  "person"
+                ]
+              },
+              "task": {
+                "type": "string"
+              },
+              "number": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "state",
+              "at",
+              "from"
+            ]
           },
           "batchesOffered": {
             "type": "boolean"
@@ -17909,6 +18056,42 @@
           "contributorDisclosure": {
             "type": "string",
             "maxLength": 300
+          },
+          "reviewGate": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "at": {
+                "type": "number"
+              },
+              "from": {
+                "type": "string",
+                "enum": [
+                  "rules",
+                  "pull",
+                  "person"
+                ]
+              },
+              "task": {
+                "type": "string"
+              },
+              "number": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "state",
+              "at",
+              "from"
+            ]
           },
           "batchesOffered": {
             "type": "boolean"

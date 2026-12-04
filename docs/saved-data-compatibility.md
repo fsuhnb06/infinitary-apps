@@ -858,3 +858,12 @@ The file's values never write `repos.scope`, `rigor` or `no_checks_json`: the ap
 `RepoRegistry.applyFileSettings`, called only by `ProjectFileRules`, is the column's only writer.
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 The published `v_repos_v1` reads the file's rigor from the column, so undoing it before any later writes drops the published views first (`docs/ui-plugins.md`), then the column, and removes the migration's history row; the next open re-creates the views, and each repository reads the app's own values.
+
+## Whether a project's merges need a review
+
+A migration adds a nullable `repos.review_gate_json`: whether the project's merges need a person's review, on or off, when and where that was found (its rule sets, a pull request with its task and number, or the person's switch) (`docs/forge.md`, "A project whose merges need a review").
+Every project saved before it keeps null, which opens the crew's pull requests ready, as before.
+`RepoRegistry` is the column's only writer: `configure` for the person's switch, which keeps an off as off, and `recordReviewGate`, which writes only while the column is null.
+A task's delivery may carry `reviewDraft`, the crew's draft pull request and the one time an approved merge marked it ready; an older build ignores it and reads that pull request as any draft, so its merge waits on `draft`.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+No published view reads the column; undoing it drops the column and removes the migration's history row.

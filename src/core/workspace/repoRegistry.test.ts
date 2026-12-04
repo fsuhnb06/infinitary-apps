@@ -403,6 +403,64 @@ describe("RepoRegistry while Batched pull requests is off", () => {
  * the project parsed its whole saved batch record again and scanned the
  * runbook folders on disk, and the app reads projects many times a minute.
  */
+// INF-8759 piece 2: "a project records that its merges need a review. The
+// sources are its rule sets or its first pull request read as needing a
+// review", and the fact shows in Settings, Projects, where the person may
+// turn it on or off.
+describe("RepoRegistry's record that a project's merges need a review", () => {
+  const project = () => {
+    const fleet = scratchDir("infinitary-fleet-");
+    const db = openInMemoryDatabase();
+    seedProject(db, {
+      id: "meter",
+      name: "meter",
+      path: join(fleet, "meter"),
+      origin: "https://github.com/o/meter.git",
+      delivery: "direct-pr",
+    });
+    const registry = new RepoRegistry(db, fleet);
+    const reload = () =>
+      new RepoRegistry(db, scratchDir("infinitary-reloaded-fleet-")).get("meter");
+    return { registry, reload };
+  };
+
+  it("keeps the first finding, from its rules or a pull request, and never overwrites it", () => {
+    const { registry, reload } = project();
+    expect(reload()?.reviewGate).toBeUndefined();
+    registry.recordReviewGate("meter", { at: 1_000, from: "pull", task: "ab12cd34", number: 7 });
+    registry.recordReviewGate("meter", { at: 2_000, from: "rules" });
+    expect(reload()?.reviewGate).toEqual({
+      state: "on",
+      at: 1_000,
+      from: "pull",
+      task: "ab12cd34",
+      number: 7,
+    });
+  });
+
+  it("keeps the person's off, which no later finding turns on again", () => {
+    const { registry, reload } = project();
+    registry.recordReviewGate("meter", { at: 1_000, from: "rules" });
+    registry.configure("meter", { reviewGate: false });
+    expect(reload()?.reviewGate).toMatchObject({ state: "off", from: "person" });
+    registry.recordReviewGate("meter", { at: 3_000, from: "pull", task: "cd34ef56", number: 9 });
+    expect(reload()?.reviewGate).toMatchObject({ state: "off", from: "person" });
+    registry.configure("meter", { reviewGate: true });
+    expect(reload()?.reviewGate).toMatchObject({ state: "on", from: "person" });
+  });
+
+  it("writes nothing when the person's switch says what is already kept, and keeps an off said first", () => {
+    const { registry, reload } = project();
+    registry.recordReviewGate("meter", { at: 1_000, from: "rules" });
+    registry.configure("meter", { reviewGate: true });
+    expect(reload()?.reviewGate).toEqual({ state: "on", at: 1_000, from: "rules" });
+    const off = project();
+    off.registry.configure("meter", { reviewGate: false });
+    off.registry.recordReviewGate("meter", { at: 2_000, from: "rules" });
+    expect(off.reload()?.reviewGate).toMatchObject({ state: "off", from: "person" });
+  });
+});
+
 describe("RepoRegistry reads of a batched project", () => {
   const MAIN = "9d1c7e2a4b6f8091a3c5e7d9f1b3a5c7e9d1f3b5";
   const approved = (taskId: string, head: string) => ({

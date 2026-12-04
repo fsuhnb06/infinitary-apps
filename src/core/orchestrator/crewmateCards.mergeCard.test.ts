@@ -264,6 +264,30 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
     expect(answer).not.toContain("the app wakes you when they finish");
   });
 
+  // INF-8759 piece 2: "projects whose checks skip drafts still get the card,
+  // and the merge waits for checks after the draft is ready".
+  it("puts the card up for the crew's review draft whose checks skip drafts", async () => {
+    const at = await ready("pending");
+    seedDelivery(at.tasks, at.taskId, {
+      prNumber: 7,
+      reviewDraft: { number: 7, draft: true },
+      checks: { headSha: HEAD, prNumber: 7, items: [], absenceDeclared: false },
+    });
+    expect(await at.call({ id: "merge-meter" })).toContain("Showed the merge card");
+    await tick();
+    expect(at.cards().some((entry) => entry.title === "The meter reads true")).toBe(true);
+  });
+
+  it("holds the card on the same empty reading once the draft is ready", async () => {
+    const at = await ready("pending");
+    seedDelivery(at.tasks, at.taskId, {
+      prNumber: 7,
+      reviewDraft: { number: 7, draft: false },
+      checks: { headSha: HEAD, prNumber: 7, items: [], absenceDeclared: false },
+    });
+    expect(await at.call({ id: "merge-meter" })).toContain("check_change absentChecks");
+  });
+
   // INF-4552: a job waiting for a person to start it (a GitLab manual job)
   // holds with nothing running, so no wake comes; the refusal says so and
   // names the job, and the crewmate owns the next step.

@@ -15,6 +15,7 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import {
   ForgeBaseMoved,
   type ForgeChange,
+  type ForgeCheckState,
   ForgeError,
   type ForgePull,
   type ForgeReadiness,
@@ -537,6 +538,125 @@ describe("ChangeMerge", () => {
       // The raw failure rides beside the text, for the feed to say plainly.
       expect(result.problem).toBe("gh: permission denied");
     });
+  });
+});
+
+// INF-8759 piece 2: in a project whose merges need a review, the crew's pull
+// request opens as a draft, and the captain's click "marks the draft ready
+// through forge.markReady and keeps the merge approval"; Activity then reads
+// "Sent #42 for review; GitHub asked @alice and @acme/web-owners", and "a
+// draft a person returns to after the click is never marked ready again
+// under the same approval".
+describe("a review draft the captain's click sends for review", () => {
+  const alice = { name: "alice" };
+  const owners = { name: "acme/web-owners", team: true as const, codeOwner: true as const };
+  // The project's checks skip drafts: none run until the draft is ready.
+  class DraftForge extends NumberedForge {
+    override readiness: ForgeReadiness = "draft";
+    override states: ForgeCheckState[] = [];
+    override review: PullReview | undefined = { state: "none", asks: [alice, owners] };
+    override async markReady(change: ForgeChange, beforeSend: () => void) {
+      const ready = await super.markReady(change, beforeSend);
+      this.readiness = "blocked";
+      this.review = { state: "required", waitsOn: [alice, owners] };
+      this.states = ["pending"];
+      return ready;
+    }
+  }
+  async function drafted() {
+    const forge = new DraftForge();
+    const harness = setup({ forge });
+    await insertDirectPrTask(harness.tasks, harness.repos);
+    harness.tasks.delivery.recordChangeEvidence("ab12cd34", {
+      reviewDraft: { number: 23, draft: true },
+    });
+    const guard = (overrides: Partial<MergeGuard> = {}): MergeGuard => ({
+      head: "feedbeef",
+      prNumber: 23,
+      unattended: false,
+      approval: "approval-1",
+      beforeDispatch: () => undefined,
+      ...overrides,
+    });
+    const readied = () => forge.calls.filter((call) => call.startsWith("markReady"));
+    const putIns = () => forge.calls.filter((call) => call.startsWith("putIn"));
+    const activity = () =>
+      harness.tasks
+        .timeline("ab12cd34")
+        .filter((event) => event.text.startsWith("Sent "))
+        .map((event) => event.text);
+    return { ...harness, forge, guard, readied, putIns, activity };
+  }
+
+  it("marks the draft ready once, says who GitHub asked, and waits for the checks it starts", async () => {
+    const { service, tasks, guard, readied, putIns, activity } = await drafted();
+    const first = await service.merges.merge("ab12cd34", guard());
+    expect(first).toMatchObject({ ok: false, stop: "checks" });
+    expect(readied()).toEqual(["markReady feedbeef"]);
+    expect(putIns()).toEqual([]);
+    expect(activity()).toEqual(["Sent #23 for review; GitHub asked @alice and @acme/web-owners."]);
+    expect(tasks.get("ab12cd34")?.delivery?.reviewDraft).toMatchObject({
+      number: 23,
+      draft: false,
+      sent: { head: "feedbeef", approval: "approval-1", asked: [alice, owners] },
+    });
+    // The kept approval's next try reads the ready pull request: no second ready.
+    await service.merges.merge("ab12cd34", guard());
+    expect(readied()).toHaveLength(1);
+    expect(putIns()).toEqual([]);
+  });
+
+  it("never marks a draft a person returned to ready again under the same approval, but a new click does", async () => {
+    const { service, forge, guard, readied } = await drafted();
+    await service.merges.merge("ab12cd34", guard());
+    forge.readiness = "draft";
+    const again = await service.merges.merge("ab12cd34", guard());
+    expect(again).toMatchObject({
+      ok: false,
+      stop: "draft",
+      plain: "its pull request is a draft again",
+    });
+    expect(readied()).toHaveLength(1);
+    await service.merges.merge("ab12cd34", guard({ approval: "approval-2" }));
+    expect(readied()).toHaveLength(2);
+  });
+
+  // Review finding eligibility-is-not-notification: Activity names only the
+  // reviewers the host reads as asked once ready, never a guess.
+  it("names no one when the host reads no reviewer asked once ready", async () => {
+    const { service, forge, guard, activity } = await drafted();
+    forge.review = { state: "none", asks: [] };
+    forge.markReady = async function (this: DraftForge, change, beforeSend) {
+      beforeSend();
+      this.calls.push(`markReady ${change.headSha}`);
+      this.readiness = "clean";
+      this.review = { state: "none" };
+      return { ...change, draft: false };
+    };
+    await service.merges.merge("ab12cd34", guard());
+    expect(activity()).toEqual(["Sent #23 for review on GitHub."]);
+  });
+
+  it("sends nothing without the captain's approval, on the captain's newer words, or for a draft the crew did not open for review", async () => {
+    const unapproved = await drafted();
+    await unapproved.service.merges.merge("ab12cd34");
+    expect(unapproved.readied()).toEqual([]);
+
+    const heldBack = await drafted();
+    await expect(
+      heldBack.service.merges.merge(
+        "ab12cd34",
+        heldBack.guard({ beforeDispatch: () => "the captain wrote after approving" }),
+      ),
+    ).resolves.toMatchObject({ ok: false, stop: "guidance" });
+    expect(heldBack.readied()).toEqual([]);
+
+    const other = await drafted();
+    other.tasks.delivery.recordChangeEvidence("ab12cd34", {
+      reviewDraft: { number: 99, draft: true },
+    });
+    await other.service.merges.merge("ab12cd34", other.guard());
+    expect(other.readied()).toEqual([]);
   });
 });
 

@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "Branch zusammenführen";
 "mergeButtonOnceApproved" = "Zusammenführen, sobald genehmigt";
 "mergeButtonPullRequest" = "Pull Request zusammenführen";
+"mergeButtonSendForReview" = "Zum Review senden";
 "mergeButtonWhenChecksPass" = "Zusammenführen, sobald die Überprüfungen erfolgreich sind";
 "mergeContinues" = "Die Aufgabe geht nach diesem Zusammenführen weiter.";
 "mergeHeldEarlier" = "Eine frühere Version von Infinitary hat diese Karte gezeigt. Zusammenführen ist wieder verfügbar, sobald die Karte erneut gezeigt wird. Die Änderung selbst ist unverändert.";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden, deshalb habe ich nicht zusammengeführt. Das Crewmitglied muss sie pushen und die Karte erneut zeigen.";
 "mergeReviewChangesRunbook" = "%1$@ hat Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.";
 "mergeReviewChangesRunbookUnnamed" = "Jemand hat im Review Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.";
+"mergeSentForReview" = "%1$@ zum Review gesendet; %2$@ hat %3$@ gefragt.";
+"mergeSentForReviewUnnamed" = "%1$@ auf %2$@ zum Review gesendet.";
 "mergeSetByFirstMate" = "Von deinem ersten Offizier für diese Aufgabe festgelegt.";
 "mergeSetInProject" = "In den Einstellungen dieses Projekts festgelegt.";
 "mergeWaitsForReview" = "Das Zusammenführen wartet auf deine Antworten zu diesen Review-Fragen:";
@@ -4540,6 +4543,11 @@
 "settingsProjectsRequireChecksOff" = "Dieses Projekt führt keine Überprüfungen aus, daher werden seine Änderungen ohne Warten zusammengeführt. Die erste Überprüfung, die läuft, schaltet dies wieder ein.";
 "settingsProjectsRequireChecksOn" = "Eine Änderung wird erst zusammengeführt, wenn ihre Überprüfungen erfolgreich sind.";
 "settingsProjectsRequireChecksSince" = "Aus seit %1$@.";
+"settingsProjectsReviewGate" = "Zusammenführen braucht ein Review";
+"settingsProjectsReviewGateOff" = "Die Crew öffnet ihre Pull Requests bereit zum Review, sodass Teammitglieder sie sofort sehen.";
+"settingsProjectsReviewGateOn" = "Die Crew öffnet ihre Pull Requests als Entwürfe. Dein Klick auf Zusammenführen sendet einen zum Review, und er wird zusammengeführt, sobald er genehmigt ist.";
+"settingsProjectsReviewGatePull" = "An seit %1$@, als der Pull Request von %2$@ ein Review brauchte.";
+"settingsProjectsReviewGateRules" = "An seit %1$@, laut den Regeln des Standard-Branches.";
 "settingsProjectsRigorDescription" = "Wie gründlich die Arbeit hier geprüft wird.";
 "settingsProjectsRowCare" = "Sorgfalt: %1$@";
 "settingsProjectsRowCollapsed" = "%1$@, zugeklappt";
@@ -5205,6 +5213,13 @@
 "settingsWebsiteSignInsUnreachable" = "%1$@ konnte gerade nicht nach seinen Websites gefragt werden.";
 "settleApprovalChanges" = "Änderungen angefordert";
 "settleApprovalChangesBy" = "Änderungen angefordert von %1$@";
+"settleApprovalDraftAsks" = "dein Klick fragt %1$@ und führt zusammen, sobald sie genehmigen";
+"settleApprovalDraftAsksOwners" = "dein Klick fragt %1$@ (Code-Verantwortliche) und führt zusammen, sobald sie genehmigen";
+"settleApprovalDraftAsksSomeOwners" = "dein Klick fragt %2$@ (Code-Verantwortliche: %1$@) und führt zusammen, sobald sie genehmigen";
+"settleApprovalDraftEligible" = "dein Klick sendet ihn zum Review; seine Regeln lassen %1$@ genehmigen, dann führt er zusammen, sobald er genehmigt ist";
+"settleApprovalDraftNoOne" = "niemand würde automatisch gefragt; nenne in einer Antwort jemanden für das Review";
+"settleApprovalDraftSignInMaySkip" = "dein Klick markiert ihn als bereit und führt sofort zusammen; deine Anmeldung darf ohne Review zusammenführen";
+"settleApprovalDraftUnknown" = "dein Klick sendet ihn zum Review und führt zusammen, sobald er genehmigt ist";
 "settleApprovalLabel" = "Genehmigung";
 "settleApprovalNoOne" = "erforderlich, noch niemand angefragt";
 "settleApprovalSignInMaySkip" = "%1$@; deine Anmeldung darf ohne sie zusammenführen";
@@ -5213,6 +5228,9 @@
 "settleApprovalWaitsOnSomeOwners" = "wartet auf %2$@ (Code-Verantwortliche: %1$@)";
 "settleBranchOpenElsewhere" = "der Branch, in den es zusammengeführt wird, ist in einem anderen Ordner geöffnet – wechsle dort zuerst zu einem anderen Branch";
 "settleCannotMerge" = "Zusammenführen nicht möglich: %1$@";
+"settleChangeDraft" = "Entwurf · dein Klick markiert ihn als bereit";
+"settleChangeDraftAgain" = "sein Pull Request ist wieder ein Entwurf";
+"settleChangeDraftUnanswered" = "die Anfrage, ihn als bereit zu markieren, blieb ohne Antwort, und er ist weiter ein Entwurf";
 "settleCouldNotDiscard" = "Verwerfen nicht möglich: %1$@";
 "settleDiscardedPullOpen" = "Verworfen. Sein Pull Request ist dort, wo das Projekt liegt, noch offen: %1$@";
 "settleDiscardedPullOpenThen" = "Verworfen. Sein Pull Request ist dort, wo das Projekt liegt, noch offen: %2$@. %1$@";

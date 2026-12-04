@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "merge-sends-draft-for-review",
+      "kind": "feature",
+      "area": "cards",
+      "title": "In a project whose merges need a review, your click sends the pull request for review",
+      "body": "When a project's rules, or its first pull request, show that a merge waits for a person's review, the crew opens its pull requests as drafts, and your click marks one ready for review. The merge card says who your click would ask, or who may approve where the host asks no one, and its button reads Send for review: one click marks the draft ready, Activity names who the host asked, and the change merges once approved. Settings, Projects shows the new Merges need a review switch.",
+      "picture": {
+        "dark": "merge-sends-draft-for-review-dark.webp",
+        "light": "merge-sends-draft-for-review-light.webp",
+        "alt": "A merge card whose button reads Send for review, with a draft pull request and an Approval line that names who the click asks"
+      },
+      "docsSite": ["cards-and-decisions", "projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

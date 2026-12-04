@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "合併分支";
 "mergeButtonOnceApproved" = "核准後合併";
 "mergeButtonPullRequest" = "合併 pull request";
+"mergeButtonSendForReview" = "送交審查";
 "mergeButtonWhenChecksPass" = "檢查通過後合併";
 "mergeContinues" = "這次合併後，任務會繼續進行。";
 "mergeHeldEarlier" = "這張卡片是由較早版本的 Infinitary 顯示的。卡片重新顯示後，合併按鈕會回來。變更本身沒有變化。";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "這個任務的分支有尚未推送的較新提交，所以我沒有合併。船員需要推送它們並重新顯示卡片。";
 "mergeReviewChangesRunbook" = "%1$@ 要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。";
 "mergeReviewChangesRunbookUnnamed" = "一位審查者要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。";
+"mergeSentForReview" = "已將 %1$@ 送交審查；%2$@ 請 %3$@ 審查。";
+"mergeSentForReviewUnnamed" = "已在 %2$@ 將 %1$@ 送交審查。";
 "mergeSetByFirstMate" = "由你的大副為這項任務設定。";
 "mergeSetInProject" = "依這個專案的設定。";
 "mergeWaitsForReview" = "此合併會等你回答審查的問題：";
@@ -4540,6 +4543,11 @@
 "settingsProjectsRequireChecksOff" = "這個專案不執行檢查，所以變更不用等待就會合併。第一次有檢查執行時，這一項會重新開啟。";
 "settingsProjectsRequireChecksOn" = "變更要等檢查通過後才會合併。";
 "settingsProjectsRequireChecksSince" = "自 %1$@ 起關閉。";
+"settingsProjectsReviewGate" = "合併需要審查";
+"settingsProjectsReviewGateOff" = "船員開啟的 pull request 可直接審查，所以隊友會立刻看到。";
+"settingsProjectsReviewGateOn" = "船員以草稿形式開啟 pull request。你點擊合併會將它送交審查，核准後合併。";
+"settingsProjectsReviewGatePull" = "自 %1$@ 起開啟：%2$@ 的 pull request 需要審查。";
+"settingsProjectsReviewGateRules" = "自 %1$@ 起開啟：依據預設分支的規則。";
 "settingsProjectsRigorDescription" = "這裡的工作要檢查得多仔細。";
 "settingsProjectsRowCare" = "謹慎度：%1$@";
 "settingsProjectsRowCollapsed" = "%1$@，已收合";
@@ -5205,6 +5213,13 @@
 "settingsWebsiteSignInsUnreachable" = "目前無法向 %1$@ 詢問它的網站。";
 "settleApprovalChanges" = "已要求修改";
 "settleApprovalChangesBy" = "%1$@ 要求修改";
+"settleApprovalDraftAsks" = "你的點擊會請 %1$@ 審查，他們核准後合併";
+"settleApprovalDraftAsksOwners" = "你的點擊會請 %1$@（程式碼擁有者）審查，他們核准後合併";
+"settleApprovalDraftAsksSomeOwners" = "你的點擊會請 %2$@（程式碼擁有者：%1$@）審查，他們核准後合併";
+"settleApprovalDraftEligible" = "你的點擊會將它送交審查；依規則 %1$@ 可以核准，核准後合併";
+"settleApprovalDraftNoOne" = "不會自動請任何人審查；請在回覆中指定審查人";
+"settleApprovalDraftSignInMaySkip" = "你的點擊會將它標記為就緒並立即合併；你的登入帳號可以不經審查直接合併";
+"settleApprovalDraftUnknown" = "你的點擊會將它送交審查，核准後合併";
 "settleApprovalLabel" = "核准";
 "settleApprovalNoOne" = "必要，尚未請人審查";
 "settleApprovalSignInMaySkip" = "%1$@；你的登入帳號可以不經此核准直接合併";
@@ -5213,6 +5228,9 @@
 "settleApprovalWaitsOnSomeOwners" = "等待 %2$@（程式碼擁有者：%1$@）";
 "settleBranchOpenElsewhere" = "要合併進的分支在另一個資料夾中開啟著，請先把那個資料夾切換到其他分支";
 "settleCannotMerge" = "無法合併：%1$@";
+"settleChangeDraft" = "草稿 · 你點擊後會標為就緒";
+"settleChangeDraftAgain" = "它的 pull request 又變回了草稿";
+"settleChangeDraftUnanswered" = "標為就緒的請求沒有得到回應，它仍顯示為草稿";
 "settleCouldNotDiscard" = "無法捨棄：%1$@";
 "settleDiscardedPullOpen" = "已捨棄。它的 pull request 在專案所在處仍是開啟的：%1$@";
 "settleDiscardedPullOpenThen" = "已捨棄。它的 pull request 在專案所在處仍是開啟的：%2$@。%1$@";

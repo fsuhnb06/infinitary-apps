@@ -1,5 +1,5 @@
 ---
-source: 094c188eba624425
+source: 5fa4be1c984f6ef1
 title: Projetos
 description: Como adicionar um projeto ao Infinitary, reunir vários repositórios em um só, criar etiquetas para ele, focar a janela em um deles, escolher como as mudanças dele são mescladas e removê-lo.
 ---
@@ -174,6 +174,10 @@ As verificações dele ainda em andamento onde o projeto fica são canceladas, e
 **Perguntar antes de mesclar** decide quem mescla.
 Ele vem ligado em um projeto novo, então o trabalho terminado espera a sua palavra.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
+
+**Mesclagens precisam de revisão** liga sozinho quando as regras do projeto, ou a primeira solicitação de pull dele, mostram que uma mesclagem espera a revisão de uma pessoa, e você também pode ligar ou desligar.
+Enquanto está ligado, cada solicitação de pull abre como rascunho, e **Enviar para revisão** no cartão dela a marca como pronta para revisão.
+Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre até você desligar esta opção.
 
 **Cuidado** define o quanto o trabalho é verificado: **Rápido**, **Padrão** ou **Cuidadoso**.
 A descrição de uma solicitação de pull traz a história da mudança sem linhas ocultas.

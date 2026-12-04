@@ -43,6 +43,20 @@ export const pullReviewSchema = z.strictObject({
    * captain's answer).
    */
   signInMaySkip: z.literal(true).optional(),
+  /**
+   * For a draft: who marking it ready would ask for a review, as its host
+   * says it would (docs/forge.md, "A project whose merges need a review"):
+   * GitHub's code owners for the changed files, Bitbucket's default
+   * reviewers, or GitLab's eligible approvers (`asksEligible`).
+   * Empty when the host would ask no one; absent when it could not say,
+   * which never reads as no one.
+   */
+  asks: z.array(pullReviewerSchema).optional(),
+  /**
+   * `asks` names who the host's rules let approve (GitLab's eligible
+   * approvers), not people marking it ready would request a review from.
+   */
+  asksEligible: z.literal(true).optional(),
 });
 export type PullReview = z.infer<typeof pullReviewSchema>;
 
@@ -53,6 +67,43 @@ export const keptPullReviewSchema = pullReviewSchema.extend({
   at: z.number(),
 });
 export type KeptPullReview = z.infer<typeof keptPullReviewSchema>;
+
+/**
+ * The crew's pull request a project's review rule opened as a draft
+ * (docs/forge.md, "A project whose merges need a review"): `draft` as its
+ * host last read it; `sent` the one ready step an approved merge made, at
+ * the version and under the approval that made it, with who the host then
+ * asked, kept from the moment it went out.
+ */
+export type ReviewDraft = {
+  number: number;
+  draft: boolean;
+  sent?: {
+    head: string;
+    at: number;
+    approval: string;
+    asked?: PullReviewer[];
+    /**
+     * Kept from the moment the ready request goes out until its answer is
+     * read: a send whose answer never came is never sent again under the
+     * same approval, since the host may have marked it ready.
+     */
+    unanswered?: true;
+  };
+};
+
+/**
+ * Whether the merge card offers the crew's review draft: the task's own pull
+ * request, a draft as its host last read it. One a person returned to a
+ * draft after an approved merge sent it is offered again: only a new click
+ * marks it ready again.
+ */
+export function offersReviewDraft(
+  delivery: { reviewDraft?: ReviewDraft; prNumber?: number } | null | undefined,
+): boolean {
+  const draft = delivery?.reviewDraft;
+  return !!draft && draft.draft && draft.number === delivery?.prNumber;
+}
 
 /** Whether the review still holds the merge: someone must approve, or asked for changes. */
 export function reviewHolds(review: Pick<PullReview, "state"> | null | undefined): boolean {

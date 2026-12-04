@@ -4,6 +4,7 @@
   "mergeButtonBranch": "Merge the branch",
   "mergeButtonOnceApproved": "Merge once approved",
   "mergeButtonPullRequest": "Merge the pull request",
+  "mergeButtonSendForReview": "Send for review",
   "mergeButtonWhenChecksPass": "Merge when checks pass",
   "mergeContinues": "The task continues after this merge.",
   "mergeHeldEarlier": "An earlier version of Infinitary showed this card. Merge returns when this card is shown again. The change itself did not move.",
@@ -14,6 +15,8 @@
   "mergeRefusedUnpushed": "This task's branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.",
   "mergeReviewChangesRunbook": "{who} asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.",
   "mergeReviewChangesRunbookUnnamed": "A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.",
+  "mergeSentForReview": "Sent {change} for review; {place} asked {who}.",
+  "mergeSentForReviewUnnamed": "Sent {change} for review on {place}.",
   "mergeSetByFirstMate": "Set by your first mate for this task.",
   "mergeSetInProject": "Set in this project's settings.",
   "mergeWaitsForReview": "This merge waits until you answer the review:"

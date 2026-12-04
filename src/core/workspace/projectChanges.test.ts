@@ -102,6 +102,37 @@ describe("the app's exact-change card", () => {
     ]);
   });
 
+  // INF-8759 piece 2: the first mate can turn a project's "merges need a
+  // review" fact on or off, and its card words it from the project's record.
+  it("words Merges need a review from the project's record and the change", async () => {
+    const row = async (project: RepoView, reviewGate: boolean) => {
+      const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+      const changes = new ProjectChanges({
+        repos: { get: () => project, checkDetails: async () => {} } as unknown as RepoRegistry,
+        devices: () => [],
+        raiseCard: (card) => raised.push(card),
+        tell: () => {},
+      });
+      changes.bindDispatch((async (channel: string) => {
+        if (channel === "inf:repos:list") return [project];
+        throw new Error(`No ${channel} here.`);
+      }) as CoreDispatch);
+      await changes.request(
+        "project-settings",
+        { repoId: project.id, changes: { reviewGate } },
+        { kind: "firstmate", wake: "other" },
+      );
+      const cells = raised[0]?.body.match(
+        /<tr><th>Merges need a review<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/,
+      );
+      return cells?.slice(1);
+    };
+    expect(await row(WEBSITE, true)).toEqual(["Off", "On"]);
+    expect(
+      await row({ ...WEBSITE, reviewGate: { state: "on", at: 1, from: "rules" } }, false),
+    ).toEqual(["On", "Off"]);
+  });
+
   it("offers a primary Apply change as the default and a ghost Not now", async () => {
     const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
     const changes = new ProjectChanges({

@@ -1009,6 +1009,45 @@ A changes request while no runbook reads the pull request's comments tells the c
 The crew is told to show the merge card at green with a review still pending, and to push nothing just to update the branch while it waits unless the host reads it behind.
 Evidence: each provider's forge test (`githubForge.test.ts`, `gitlabForge.test.ts`, `bitbucketForge.test.ts`, `dataCenterForge.test.ts`) maps real-shaped answers; `pullReviews.test.ts` holds what is kept and the one runbook line; `settleCardFacts.test.ts` holds the Approval line; `settleService.keptMerge.test.ts` holds the wait's words and its reads; `changeMerge.test.ts` holds the skipped review's Activity line; `settleOwners.keptMergeReview.test.ts` holds the button's words, an administrator's merge at once, the wait, the task's rest, the merge once approved, and the bounded check that, for a sign-in that cannot skip the review, a merge goes only after the click and the host's approval, at the approved version; `tests/e2e/request-merge.spec.ts` ("a review the host requires ...") runs it against the GitHub stand-in.
 
+### A project whose merges need a review
+
+A project whose merges need a person's review gets the crew's pull request as a draft, so no teammate is asked to review it before the captain's click (INF-8759 piece 2, from a person's report that teammates were asked to review work that was never approved).
+The project keeps the fact as `RepoView.reviewGate` (`src/shared/repos.ts`), shown as Settings → Projects' Merges need a review switch, beside Require pull request checks.
+The app records it on its own, once, from either source, and a person's switch wins over both:
+
+- Before opening a pull request in a project with no record, the host's rules for the branch it merges into (`Forge.reviewRequired`): GitHub's rule sets with a pull request rule that requires an approval or a code owner's review, read from `rules/branches/{branch}`; GitLab's project approval rules with approvals required for every branch, every protected branch or that branch.
+  A branch protection rule is readable only by an administrator, so it is found by the next source instead.
+- A reading of the task's own pull request that a review holds (`ChangeChecks.observeReview`), naming the task and number on the switch's line.
+
+An off the person set is kept: no reading turns it on again, and a switch set while the host's rules are read wins over what they said.
+A read that fails opens the pull request ready, as before.
+
+While the record is on, `open_change` opens the crew's own new pull request as a draft (GitHub's draft, GitLab's `Draft:` title, Bitbucket's draft) and keeps `delivery.reviewDraft`: its number and whether its host last read it a draft (`observePullReview`).
+A GitHub repository whose plan has no drafts refuses one with a 422 that opens nothing, and the publication stops there: it never opens the pull request ready, which would ask reviewers before the click.
+A prerequisite publication, an outside contribution, a stacked change's existing pull request and a batched project's change are left as they were.
+
+Reading a draft also reads who marking it ready would reach (`PullReview.asks`; empty when no one, absent when the host could not say, which never reads as no one).
+Where the host requests no one on ready and the names are only who its rules let approve, `asksEligible` marks them:
+
+| Host | Who it would ask |
+| --- | --- |
+| GitHub | the reviewers already asked on the draft, then the code owners of its changed files: the first of `.github/CODEOWNERS`, `CODEOWNERS` and `docs/CODEOWNERS` on its base branch, each file's owners from the last line that matches it, leaving out the pull request's author (`codeOwners.ts`); no file asks no one |
+| GitLab | who may approve: the eligible approvers of the merge request's approval rules that require an approval (`.../approval_rules`), a `code_owner` rule's marked as code owners, leaving out the author; GitLab requests none of them |
+| Bitbucket | the reviewers the draft lists, whom marking it ready notifies; with none listed, who may approve: the repository's default reviewers (Cloud's `effective-default-reviewers`, Data Center's default reviewers for the pull request's source and target), leaving out the author; a lookup that fails is unknown |
+
+While the offered change is that draft, the merge card's button reads "Send for review", the fact strip's pull request reads "draft · your click marks it ready", and its Approval state says what the click does: "your click asks @alice and @acme/web-owners (code owners), then merges once they approve", for eligible names, "your click sends it for review; its rules let @alice and @bob approve, then it merges once approved", that no one would be asked automatically and the captain may name a reviewer in a reply, or, when the host could not say, that the click sends it for review.
+A sign-in the host lets merge without the review keeps "Merge the pull request", and its click marks the draft ready and merges at once (the captain's answer to INF-8780).
+Checks that skip drafts leave the reading empty, so the card goes up then too (`pendingCiGate`), and the merge waits for them once the click made the draft ready.
+
+The click marks the draft ready through the host's ready step (`Forge.markReady`) before anything else the merge checks (`ChangeMerge.sendForReview`): only the task's own draft, under the captain's kept approval, at most once per approval.
+The captain's approval, its newer words and the approved version are read once more in the host's last step before the request goes out, and a change there sends nothing.
+The send is kept from that moment, unanswered until its answer is read: a send whose answer never came is never sent again under the same approval, even after a restart; once the host reads the pull request ready, it counts as sent, and while it still reads a draft, the merge stops on `draft` until a new click.
+Activity names only the reviewers the host reads as asked once it is ready: "Sent #42 for review; GitHub asked @alice and @acme/web-owners.", or "Sent #42 for review on GitLab." when it names none, never who the draft said it would reach.
+The merge then goes on as for any pull request: it waits on `checks`, then on `review`, and merges the approved version once the host reads it clean.
+A person who returns it to a draft is respected: the same approval stops on `draft` and never marks it ready again; a new click does.
+When the captain names a reviewer in a reply, the crew requests that person's review on the pull request.
+Evidence: `codeOwners.test.ts` holds the matching rules; each forge test maps a draft's answers and the rules' reading; `repoRegistry.test.ts` holds the record and the person's switch; `changePublication.test.ts` holds the draft opening; `settleCardFacts.test.ts` holds the strip; `changeMerge.test.ts` holds the click's one ready step and the draft a person returned to, and `changeMerge.reviewDraft.test.ts` checks the ready step's rule over every order of up to three events and replays the orders a spec check of the design found (an approval ending at the send, a lost answer, a restart); `tests/e2e/review-draft.spec.ts` carries a crewmate's change on GitHub and GitLab from its publication as a draft through the click's one ready step, a reviewer the captain names in a reply, and the reviewer's approval to one merge of the approved version; `tests/e2e/request-merge.spec.ts` learns the record from the first pull request held for a review and merges an administrator's draft at once.
+
 ### Disclosing AI assistance
 
 What the crew posts to an outside contributor opens with a line saying a crewmate wrote it: today, a fork review's story comment.

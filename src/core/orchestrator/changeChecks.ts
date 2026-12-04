@@ -16,6 +16,7 @@ import { type ContributionState, contributesUpstream } from "@shared/contributio
 import { forgeOf, hasChangeRequests, sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { isForkReview } from "@shared/mergeReview";
+import { reviewHolds } from "@shared/pullReview";
 import type { RepoView } from "@shared/repos";
 import {
   allowanceResetOf,
@@ -651,6 +652,23 @@ export class ChangeChecks {
       this.context.now(),
       this.options.commentsWatched?.() === true,
     );
+    // The task's own pull request held by a review its host requires says
+    // the project's merges need one: its next pull requests open as drafts
+    // (docs/forge.md, "A project whose merges need a review").
+    const record = this.options.tasks.get(taskId);
+    if (
+      record?.repoId &&
+      reviewHolds(pull.review) &&
+      !record.delivery?.checkTarget &&
+      record.delivery?.prNumber === pull.number &&
+      !contributesUpstream(record.delivery?.contribution)
+    )
+      this.options.repos.recordReviewGate(record.repoId, {
+        at: this.context.now(),
+        from: "pull",
+        ...(record.key ? { task: record.key } : {}),
+        number: pull.number,
+      });
   }
 
   /** Keep the latest maintainer reading; only a known change wakes the author. */

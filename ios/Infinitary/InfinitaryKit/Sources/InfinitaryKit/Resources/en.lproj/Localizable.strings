@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "Merge the branch";
 "mergeButtonOnceApproved" = "Merge once approved";
 "mergeButtonPullRequest" = "Merge the pull request";
+"mergeButtonSendForReview" = "Send for review";
 "mergeButtonWhenChecksPass" = "Merge when checks pass";
 "mergeContinues" = "The task continues after this merge.";
 "mergeHeldEarlier" = "An earlier version of Infinitary showed this card. Merge returns when this card is shown again. The change itself did not move.";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "This task's branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.";
 "mergeReviewChangesRunbook" = "%1$@ asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.";
 "mergeReviewChangesRunbookUnnamed" = "A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.";
+"mergeSentForReview" = "Sent %1$@ for review; %2$@ asked %3$@.";
+"mergeSentForReviewUnnamed" = "Sent %1$@ for review on %2$@.";
 "mergeSetByFirstMate" = "Set by your first mate for this task.";
 "mergeSetInProject" = "Set in this project's settings.";
 "mergeWaitsForReview" = "This merge waits until you answer the review:";
@@ -4540,6 +4543,11 @@
 "settingsProjectsRequireChecksOff" = "This project runs no checks, so its changes merge without waiting for any. The first check that runs turns this back on.";
 "settingsProjectsRequireChecksOn" = "A change merges only once its checks pass.";
 "settingsProjectsRequireChecksSince" = "Off since %1$@.";
+"settingsProjectsReviewGate" = "Merges need a review";
+"settingsProjectsReviewGateOff" = "The crew opens its pull requests ready for review, so teammates see them at once.";
+"settingsProjectsReviewGateOn" = "The crew opens its pull requests as drafts. Your merge click sends one for review, and it merges once approved.";
+"settingsProjectsReviewGatePull" = "On since %1$@, when the pull request of %2$@ needed a review.";
+"settingsProjectsReviewGateRules" = "On since %1$@, from the default branch's rules.";
 "settingsProjectsRigorDescription" = "How thoroughly work here is checked.";
 "settingsProjectsRowCare" = "%1$@ rigor";
 "settingsProjectsRowCollapsed" = "%1$@, collapsed";
@@ -5205,6 +5213,13 @@
 "settingsWebsiteSignInsUnreachable" = "%1$@ could not be asked for its sites right now.";
 "settleApprovalChanges" = "changes requested";
 "settleApprovalChangesBy" = "changes requested by %1$@";
+"settleApprovalDraftAsks" = "your click asks %1$@, then merges once they approve";
+"settleApprovalDraftAsksOwners" = "your click asks %1$@ (code owners), then merges once they approve";
+"settleApprovalDraftAsksSomeOwners" = "your click asks %2$@ (code owners: %1$@), then merges once they approve";
+"settleApprovalDraftEligible" = "your click sends it for review; its rules let %1$@ approve, then it merges once approved";
+"settleApprovalDraftNoOne" = "no one would be asked automatically; name a reviewer in a reply";
+"settleApprovalDraftSignInMaySkip" = "your click marks it ready and merges at once; your sign-in may merge without a review";
+"settleApprovalDraftUnknown" = "your click sends it for review, then merges once approved";
 "settleApprovalLabel" = "Approval";
 "settleApprovalNoOne" = "required, no one is asked yet";
 "settleApprovalSignInMaySkip" = "%1$@; your sign-in may merge without it";
@@ -5213,6 +5228,9 @@
 "settleApprovalWaitsOnSomeOwners" = "waits on %2$@ (code owners: %1$@)";
 "settleBranchOpenElsewhere" = "the branch it merges into is open in another folder - switch that folder to another branch first";
 "settleCannotMerge" = "Cannot merge: %1$@";
+"settleChangeDraft" = "draft · your click marks it ready";
+"settleChangeDraftAgain" = "its pull request is a draft again";
+"settleChangeDraftUnanswered" = "the ready request got no answer, and it still reads as a draft";
 "settleCouldNotDiscard" = "Could not discard: %1$@";
 "settleDiscardedPullOpen" = "Discarded. Its pull request is still open where the project lives: %1$@";
 "settleDiscardedPullOpenThen" = "Discarded. Its pull request is still open where the project lives: %2$@. %1$@";

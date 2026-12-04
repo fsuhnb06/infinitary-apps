@@ -630,6 +630,14 @@ export interface Forge {
    */
   branchRules?(branch: string): Promise<ForgeRuleset[]>;
   /**
+   * Whether the host's own rules ask for a person's approval before a change
+   * merges into `branch` (docs/forge.md, "A project whose merges need a
+   * review"): GitHub's rule sets with a required approval or code owner
+   * review, GitLab's approval rules. False when no rule the app can read
+   * asks for one; a failed read throws. Absent where the host has none.
+   */
+  reviewRequired?(branch: string): Promise<boolean>;
+  /**
    * Merge the change with squash past the rules this sign-in may skip, only
    * while its head is still `headSha`, and read the result. Sent once and
    * never retried; only the captain's click on its card calls it.

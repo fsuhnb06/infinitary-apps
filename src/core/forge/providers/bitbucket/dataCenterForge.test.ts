@@ -447,6 +447,53 @@ describe("Bitbucket Data Center pull requests", () => {
     expect(await review([])).toEqual({ state: "unknown" });
   });
 
+  // INF-8759 (review finding bitbucket-default-reviewers): marking a draft
+  // ready reaches the reviewers it lists; with none listed, the strip names
+  // the default reviewers the server's conditions name for its source and
+  // target as who may approve, and a lookup that fails is unknown.
+  describe("who marking a draft ready reaches", () => {
+    const person = (slug: string) => ({ name: slug, slug, displayName: slug });
+    const DEFAULTS =
+      "/rest/default-reviewers/1.0/projects/PRJ/repos/app/reviewers?sourceRepoId=42&targetRepoId=42&sourceRefId=refs%2Fheads%2Finf%2Fexport&targetRefId=refs%2Fheads%2Fmain";
+    const read = async (reviewers: unknown[], defaults: () => Response) => {
+      const { fetcher } = server({
+        [`GET ${REPO}/pull-requests/7`]: () =>
+          Response.json(pullRequest({ draft: true, reviewers, author: { user: person("kun") } })),
+        [`GET ${REPO}/pull-requests/7/merge`]: () =>
+          Response.json({ canMerge: true, conflicted: false, outcome: "CLEAN", vetoes: [] }),
+        [`GET ${DEFAULTS}`]: defaults,
+      });
+      return forgeWith(fetcher).pull(7);
+    };
+    const noDefaults = () => Response.json([]);
+
+    it("names the reviewers the draft lists, leaving out its author", async () => {
+      const pull = await read([{ user: person("alice") }, { user: person("kun") }], noDefaults);
+      expect(pull.readiness).toBe("draft");
+      expect(pull.review).toEqual({ state: "unknown", asks: [{ name: "alice" }] });
+    });
+
+    it("names the default reviewers as eligible when the draft lists none", async () => {
+      const pull = await read([], () => Response.json([person("dana"), person("kun")]));
+      expect(pull.review).toEqual({
+        state: "unknown",
+        asks: [{ name: "dana" }],
+        asksEligible: true,
+      });
+    });
+
+    it("tells a confirmed empty list from a lookup that failed", async () => {
+      expect((await read([], noDefaults)).review).toEqual({
+        state: "unknown",
+        asks: [],
+        asksEligible: true,
+      });
+      expect((await read([], () => new Response("busy", { status: 503 }))).review).toEqual({
+        state: "unknown",
+      });
+    });
+  });
+
   it("replaces the description at the version read and keeps the reviewers", async () => {
     const { fetcher, calls } = server({
       [`GET ${REPO}/pull-requests/7`]: () => Response.json(pullRequest()),

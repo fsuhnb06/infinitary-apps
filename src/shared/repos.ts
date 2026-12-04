@@ -348,11 +348,18 @@ export const repoPolicyPatchSchema = z
      * default line.
      */
     contributorDisclosure: contributorDisclosureSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Merges need a review (docs/forge.md, "A project
+     * whose merges need a review"): true opens the crew's pull requests as
+     * drafts that the merge click sends for review; false opens them ready,
+     * and the app records nothing more on its own.
+     */
+    reviewGate: z.boolean().optional(),
   })
   .strict()
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message:
-      "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, or several",
+      "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -370,6 +377,30 @@ export const noChecksRecordSchema = z.object({
   evidence: z.string().optional(),
 });
 export type NoChecksRecord = z.infer<typeof noChecksRecordSchema>;
+
+/**
+ * Whether a project's merges need a person's review (docs/forge.md, "A
+ * project whose merges need a review"), shown as Merges need a review in
+ * Settings → Projects. `on` opens the crew's pull requests there as drafts
+ * that the captain's merge click sends for review. The app records `on`
+ * from the default branch's rule sets (`rules`) or from a pull request its
+ * host read as needing a review (`pull`, with that task's key and the pull
+ * request's number); `person` is the captain's own switch. `off` from the
+ * person is kept, so nothing the app reads turns it on again.
+ */
+export const reviewGateRecordSchema = z.object({
+  state: z.enum(["on", "off"]),
+  at: z.number(),
+  from: z.enum(["rules", "pull", "person"]),
+  task: z.string().optional(),
+  number: z.number().int().positive().optional(),
+});
+export type ReviewGateRecord = z.infer<typeof reviewGateRecordSchema>;
+
+/** Whether the crew opens its pull requests in this project as drafts that the merge click sends for review. */
+export function reviewGateOn(repo: Pick<RepoView, "reviewGate"> | null | undefined): boolean {
+  return repo?.reviewGate?.state === "on";
+}
 
 /** What the app did to a project's no-checks record on its own, from a reading or a declaration. */
 export type NoChecksChange =
@@ -470,6 +501,11 @@ export const repoViewSchema = z.object({
    * assistance"); absent, the default line.
    */
   contributorDisclosure: contributorDisclosureSchema.optional(),
+  /**
+   * Whether the project's merges need a person's review, and where that was
+   * found (`reviewGateRecordSchema`); absent while nothing says so.
+   */
+  reviewGate: reviewGateRecordSchema.optional(),
   /**
    * Whether a runbook that is on at the home offers batched pull requests,
    * so the project may newly choose them (`deliveryChoices`); absent from an

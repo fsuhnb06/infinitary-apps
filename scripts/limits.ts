@@ -286,6 +286,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_RULE_PAGES: physical("refused in words: more rules than the app reads; no way past it"),
     MAX_CHECK_PAGES: physical("one pending item stands for the rest; never reads green, no way past"),
     MAX_LISTED_PROJECTS: physical("listing says newest only; an exact owner/name is looked up directly"),
+    MAX_PULL_FILE_PAGES: physical("GitHub lists no more; who the click asks reads unknown, never no one"),
   },
   "src/core/forge/providers/gitlab/attachments.ts": {
     RESPONSE_LIMIT: physical("upload said uncertain; a deliberate retry after the orphan is checked"),

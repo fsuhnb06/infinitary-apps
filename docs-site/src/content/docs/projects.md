@@ -174,6 +174,10 @@ Its checks still running where the project lives are cancelled, except on Bitbuc
 It is on for a new project, so finished work waits for your word.
 Turn it off, and work that passes the checks may merge without asking you.
 
+**Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
+While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
+Where the project's host refuses drafts, the pull request does not open until you turn this off.
+
 **Rigor** sets how thoroughly work is checked: **Quick**, **Default** or **Careful**.
 A pull request's description holds the change's story with no hidden lines.
 On GitHub, a **Careful** change ends it with a review record only when the project's checks read one.

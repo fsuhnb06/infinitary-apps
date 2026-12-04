@@ -424,6 +424,111 @@ describe("a merge card's Approval state (INF-8759)", () => {
   });
 });
 
+// INF-8759 piece 2: before the click, the strip's Pull request line reads
+// "#42 · draft · your click marks it ready" (the captain's answer on the
+// review of INF-8763: no claim that it is unseen), and the Approval line
+// "names who the click asks, or says no one would be asked automatically".
+describe("a merge card's review draft (INF-8759 piece 2)", () => {
+  const now = Date.parse("2026-11-30T18:00:00Z");
+  const at = { number: 412, head: HEAD, at: now - 60_000 };
+  const line = (delivery: {
+    reviewDraft?: { number: number; draft: boolean };
+    pullReview?: Parameters<typeof seedDelivery>[2]["pullReview"];
+  }) => {
+    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
+    seedTask(tasks, { id: "t1", title: "Show the card's pictures", status: "completed" });
+    seedDelivery(tasks, "t1", {
+      mode: "direct-pr",
+      prNumber: 412,
+      headSha: HEAD,
+      ci: "green",
+      ciAt: now,
+      ...delivery,
+    });
+    const facts = new SettleFacts(
+      { tasks, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
+      { now: () => now, taskDelivery: () => "direct-pr", reviewOpen: () => false },
+    );
+    const html = facts.strip("t1") ?? "";
+    const words = (fact: string) =>
+      html
+        .split(/(?=<span class="inf-foot-(?:state|rest)|<span data-fact=|<\/p>)/)
+        .find((part) => part.includes(`data-fact="${fact}"`))
+        ?.replace(/<svg.*?<\/svg>/, "")
+        .replace(/<[^>]*>/g, "")
+        .trim();
+    return { change: words("change"), approval: words("approval") };
+  };
+  const draft = { number: 412, draft: true };
+
+  it("says the click marks the draft ready and names who it asks, code owners marked", () => {
+    expect(
+      line({
+        reviewDraft: draft,
+        pullReview: {
+          state: "required",
+          asks: [{ name: "alice" }, { name: "acme/web-owners", team: true, codeOwner: true }],
+          ...at,
+        },
+      }),
+    ).toEqual({
+      change: "#412 · draft · your click marks it ready",
+      approval:
+        "Approval your click asks @alice and @acme/web-owners (code owners: @acme/web-owners), then merges once they approve",
+    });
+  });
+
+  it("says no one would be asked automatically, and never reads an unknown as no one", () => {
+    expect(
+      line({ reviewDraft: draft, pullReview: { state: "none", asks: [], ...at } }).approval,
+    ).toBe("Approval no one would be asked automatically; name a reviewer in a reply");
+    expect(line({ reviewDraft: draft, pullReview: { state: "unknown", ...at } }).approval).toBe(
+      "Approval your click sends it for review, then merges once approved",
+    );
+    expect(line({ reviewDraft: draft }).approval).toBe(
+      "Approval your click sends it for review, then merges once approved",
+    );
+  });
+
+  // Review finding eligibility-is-not-notification: who a draft's rules let
+  // approve is not who the click asks.
+  it("names who may approve, never as asked, when the host requests no one on ready", () => {
+    expect(
+      line({
+        reviewDraft: draft,
+        pullReview: {
+          state: "unknown",
+          asks: [{ name: "alice", codeOwner: true }, { name: "bob" }],
+          asksEligible: true,
+          ...at,
+        },
+      }).approval,
+    ).toBe(
+      "Approval your click sends it for review; its rules let @alice and @bob approve, then it merges once approved",
+    );
+  });
+
+  // INF-8780, the captain's answer: such a sign-in "still merges at once".
+  it("says a sign-in that may skip the review merges at once", () => {
+    expect(
+      line({
+        reviewDraft: draft,
+        pullReview: { state: "required", asks: [{ name: "alice" }], signInMaySkip: true, ...at },
+      }).approval,
+    ).toBe(
+      "Approval your click marks it ready and merges at once; your sign-in may merge without a review",
+    );
+  });
+
+  it("drops the draft words once it is ready, and for another pull request's draft", () => {
+    expect(line({ reviewDraft: { number: 412, draft: false } })).toEqual({
+      change: "#412",
+      approval: undefined,
+    });
+    expect(line({ reviewDraft: { number: 7, draft: true } }).change).toBe("#412");
+  });
+});
+
 // Intent: INF-5097 piece 1: the merge card's Batch check says how many times the
 // change was sent back from its batches, with each reason and the checks that never
 // ran there in its details.

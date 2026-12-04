@@ -4,6 +4,7 @@
   "mergeButtonBranch": "دمج الفرع",
   "mergeButtonOnceApproved": "الدمج بعد الموافقة",
   "mergeButtonPullRequest": "دمج طلب السحب",
+  "mergeButtonSendForReview": "الإرسال للمراجعة",
   "mergeButtonWhenChecksPass": "الدمج عند نجاح الفحوصات",
   "mergeContinues": "تستمر المهمة بعد هذا الدمج.",
   "mergeHeldEarlier": "عرضت نسخة سابقة من Infinitary هذه البطاقة. يعود الدمج عندما تُعرض البطاقة من جديد. التغيير نفسه لم يتغيّر.",
@@ -14,6 +15,8 @@
   "mergeRefusedUnpushed": "يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع، لذلك لم أدمج. على فرد الطاقم أن يدفعها ويعرض البطاقة من جديد.",
   "mergeReviewChangesRunbook": "طلب {who} تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.",
   "mergeReviewChangesRunbookUnnamed": "طلب أحد المراجعين تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.",
+  "mergeSentForReview": "أُرسل {change} للمراجعة؛ وطلب {place} المراجعة من {who}.",
+  "mergeSentForReviewUnnamed": "أُرسل {change} للمراجعة على {place}.",
   "mergeSetByFirstMate": "ضبطه نائب القبطان لهذه المهمة.",
   "mergeSetInProject": "مضبوط في إعدادات هذا المشروع.",
   "mergeWaitsForReview": "ينتظر هذا الدمج إجابتك عن المراجعة:"

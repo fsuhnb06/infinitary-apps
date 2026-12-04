@@ -33,6 +33,7 @@ import { addProjectFileRuleColumns } from "./projectFileMigration";
 import { addProjectFileSettingsColumn } from "./projectFileSettingsMigration";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import { retireKeepOpen } from "./retireKeepOpen";
+import { addReviewGateColumn } from "./reviewGateMigration";
 import {
   migrateCapGates,
   migrateClosePark,
@@ -1675,6 +1676,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // A repository's settings from its own files (docs/project-files.md); its own comment says what and how to undo it.
   addProjectFileSettingsColumn,
   addNotesCarried,
+  addReviewGateColumn,
 ];
 
 /**

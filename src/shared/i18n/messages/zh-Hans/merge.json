@@ -4,6 +4,7 @@
   "mergeButtonBranch": "合并分支",
   "mergeButtonOnceApproved": "批准后合并",
   "mergeButtonPullRequest": "合并拉取请求",
+  "mergeButtonSendForReview": "送去审查",
   "mergeButtonWhenChecksPass": "检查通过后合并",
   "mergeContinues": "这次合并之后，任务还会继续。",
   "mergeHeldEarlier": "这张卡片是由较早版本的 Infinitary 显示的。卡片重新显示后，合并按钮会回来。更改本身没有变化。",
@@ -14,6 +15,8 @@
   "mergeRefusedUnpushed": "这个任务的分支有尚未推送的更新提交，所以我没有合并。船员需要推送它们并重新显示卡片。",
   "mergeReviewChangesRunbook": "{who} 要求对拉取请求进行修改。你的船员会等你的指示。要让它自行回应审查评论，请在设置的操作手册中打开“拉取请求评论”。",
   "mergeReviewChangesRunbookUnnamed": "一位审查者要求对拉取请求进行修改。你的船员会等你的指示。要让它自行回应审查评论，请在设置的操作手册中打开“拉取请求评论”。",
+  "mergeSentForReview": "已将 {change} 送去审查；{place} 请 {who} 审查。",
+  "mergeSentForReviewUnnamed": "已在 {place} 将 {change} 送去审查。",
   "mergeSetByFirstMate": "由你的大副为此任务设置。",
   "mergeSetInProject": "在此项目的设置中设定。",
   "mergeWaitsForReview": "此合并会等你回答审查的问题："

@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "Mesclar o branch";
 "mergeButtonOnceApproved" = "Mesclar quando for aprovada";
 "mergeButtonPullRequest" = "Mesclar a solicitação de pull";
+"mergeButtonSendForReview" = "Enviar para revisão";
 "mergeButtonWhenChecksPass" = "Mesclar quando as verificações passarem";
 "mergeContinues" = "A tarefa continua depois desta mesclagem.";
 "mergeHeldEarlier" = "Uma versão anterior do Infinitary mostrou este cartão. Mesclar volta quando o cartão for mostrado de novo. A mudança em si continua igual.";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "O branch desta tarefa tem commits mais recentes que não receberam push, então não mesclei. O tripulante precisa fazer push deles e mostrar o cartão de novo.";
 "mergeReviewChangesRunbook" = "%1$@ pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
 "mergeReviewChangesRunbookUnnamed" = "Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
+"mergeSentForReview" = "%1$@ enviada para revisão; %2$@ pediu revisão a %3$@.";
+"mergeSentForReviewUnnamed" = "%1$@ enviada para revisão no %2$@.";
 "mergeSetByFirstMate" = "Definido pelo seu imediato para esta tarefa.";
 "mergeSetInProject" = "Definido nos ajustes deste projeto.";
 "mergeWaitsForReview" = "Esta mesclagem espera você responder à revisão:";
@@ -4540,6 +4543,11 @@
 "settingsProjectsRequireChecksOff" = "Este projeto não roda verificações, então suas alterações são mescladas sem esperar. A primeira verificação que rodar volta a ativar isto.";
 "settingsProjectsRequireChecksOn" = "Uma alteração só é mesclada depois que suas verificações passam.";
 "settingsProjectsRequireChecksSince" = "Desativado desde %1$@.";
+"settingsProjectsReviewGate" = "Mesclagens precisam de revisão";
+"settingsProjectsReviewGateOff" = "A tripulação abre as solicitações de pull prontas para revisão, então seus colegas de equipe as veem na hora.";
+"settingsProjectsReviewGateOn" = "A tripulação abre as solicitações de pull como rascunhos. Seu clique em mesclar envia uma para revisão, e ela é mesclada quando aprovada.";
+"settingsProjectsReviewGatePull" = "Ativado desde %1$@, quando a solicitação de pull de %2$@ precisou de revisão.";
+"settingsProjectsReviewGateRules" = "Ativado desde %1$@, pelas regras do branch padrão.";
 "settingsProjectsRigorDescription" = "Com que rigor o trabalho daqui é verificado.";
 "settingsProjectsRowCare" = "Cuidado %1$@";
 "settingsProjectsRowCollapsed" = "%1$@, recolhido";
@@ -5205,6 +5213,13 @@
 "settingsWebsiteSignInsUnreachable" = "Não foi possível perguntar a %1$@ quais são os sites dele agora.";
 "settleApprovalChanges" = "mudanças solicitadas";
 "settleApprovalChangesBy" = "mudanças pedidas por %1$@";
+"settleApprovalDraftAsks" = "seu clique pede revisão a %1$@ e mescla quando aprovarem";
+"settleApprovalDraftAsksOwners" = "seu clique pede revisão a %1$@ (donos do código) e mescla quando aprovarem";
+"settleApprovalDraftAsksSomeOwners" = "seu clique pede revisão a %2$@ (donos do código: %1$@) e mescla quando aprovarem";
+"settleApprovalDraftEligible" = "seu clique envia para revisão; as regras permitem que %1$@ aprove, e mescla quando for aprovada";
+"settleApprovalDraftNoOne" = "ninguém seria chamado para revisar automaticamente; indique quem revisa numa resposta";
+"settleApprovalDraftSignInMaySkip" = "seu clique marca como pronta e mescla na hora; sua conta conectada pode mesclar sem revisão";
+"settleApprovalDraftUnknown" = "seu clique envia para revisão e mescla quando for aprovada";
 "settleApprovalLabel" = "Aprovação";
 "settleApprovalNoOne" = "obrigatória, ninguém foi chamado ainda";
 "settleApprovalSignInMaySkip" = "%1$@; sua conta conectada pode mesclar sem ela";
@@ -5213,6 +5228,9 @@
 "settleApprovalWaitsOnSomeOwners" = "aguarda %2$@ (donos do código: %1$@)";
 "settleBranchOpenElsewhere" = "o branch em que ele é mesclado está aberto em outra pasta - mude essa pasta para outro branch primeiro";
 "settleCannotMerge" = "Não é possível mesclar: %1$@";
+"settleChangeDraft" = "rascunho · seu clique o marca como pronto";
+"settleChangeDraftAgain" = "a solicitação de pull dela voltou a ser um rascunho";
+"settleChangeDraftUnanswered" = "o pedido para marcá-lo como pronto ficou sem resposta, e ele ainda aparece como rascunho";
 "settleCouldNotDiscard" = "Não foi possível descartar: %1$@";
 "settleDiscardedPullOpen" = "Descartada. A solicitação de pull dela continua aberta onde o projeto fica: %1$@";
 "settleDiscardedPullOpenThen" = "Descartada. A solicitação de pull dela continua aberta onde o projeto fica: %2$@. %1$@";

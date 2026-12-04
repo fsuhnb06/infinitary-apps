@@ -11116,6 +11116,144 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off since ${date2}.`;
   }
+  function settingsProjectsReviewGate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج يحتاج إلى مراجعة`;
+      case "de":
+        return `Zusammenführen braucht ein Review`;
+      case "es":
+        return `Las fusiones necesitan revisión`;
+      case "fr":
+        return `Les fusions demandent une revue`;
+      case "ja":
+        return `マージにはレビューが必要`;
+      case "ko":
+        return `병합에 검토 필요`;
+      case "pt-BR":
+        return `Mesclagens precisam de revisão`;
+      case "zh-Hans":
+        return `合并需要审查`;
+      case "zh-Hant":
+        return `合併需要審查`;
+      case "en-XA":
+        return `[Ṁéŕĝéš ñééð á ŕéṽîéŵ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merges need a review‬`;
+    }
+    return `Merges need a review`;
+  }
+  function settingsProjectsReviewGateOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفتح الطاقم طلبات السحب جاهزة للمراجعة، فيراها زملاؤك في الفريق فورًا.`;
+      case "de":
+        return `Die Crew öffnet ihre Pull Requests bereit zum Review, sodass Teammitglieder sie sofort sehen.`;
+      case "es":
+        return `La tripulación abre sus solicitudes de incorporación de cambios listas para revisión, así que tus compañeros de equipo las ven al instante.`;
+      case "fr":
+        return `L’équipage ouvre ses demandes de tirage prêtes pour la revue, donc vos coéquipiers les voient aussitôt.`;
+      case "ja":
+        return `乗組員はプルリクエストをレビュー可能な状態で開くので、チームメイトにはすぐに表示されます。`;
+      case "ko":
+        return `선원들이 끌어오기 요청을 검토할 수 있는 상태로 열어서 팀원들이 바로 볼 수 있어요.`;
+      case "pt-BR":
+        return `A tripulação abre as solicitações de pull prontas para revisão, então seus colegas de equipe as veem na hora.`;
+      case "zh-Hans":
+        return `船员们打开的拉取请求可直接审查，所以队友会立刻看到。`;
+      case "zh-Hant":
+        return `船員開啟的 pull request 可直接審查，所以隊友會立刻看到。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ öþéñš îţš þûļļ ŕéǫûéšţš ŕéáðý ƒöŕ ŕéṽîéŵ, šö ţéáɱɱáţéš šéé ţĥéɱ áţ öñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew opens its pull requests ready for review, so teammates see them at once.‬`;
+    }
+    return `The crew opens its pull requests ready for review, so teammates see them at once.`;
+  }
+  function settingsProjectsReviewGateOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفتح الطاقم طلبات السحب كمسودات. نقرتك على الدمج ترسل أحدها للمراجعة، ويُدمج بعد الموافقة.`;
+      case "de":
+        return `Die Crew öffnet ihre Pull Requests als Entwürfe. Dein Klick auf Zusammenführen sendet einen zum Review, und er wird zusammengeführt, sobald er genehmigt ist.`;
+      case "es":
+        return `La tripulación abre sus solicitudes de incorporación de cambios como borradores. Tu clic en fusionar envía una a revisión, y se fusiona cuando se aprueba.`;
+      case "fr":
+        return `L’équipage ouvre ses demandes de tirage en brouillon. Votre clic sur fusionner en envoie une en revue, et elle est fusionnée une fois approuvée.`;
+      case "ja":
+        return `乗組員はプルリクエストをドラフトとして開きます。マージのクリックでレビューに送り、承認されたらマージします。`;
+      case "ko":
+        return `선원들이 끌어오기 요청을 초안으로 열어요. 병합을 클릭하면 검토를 요청하고, 승인되면 병합돼요.`;
+      case "pt-BR":
+        return `A tripulação abre as solicitações de pull como rascunhos. Seu clique em mesclar envia uma para revisão, e ela é mesclada quando aprovada.`;
+      case "zh-Hans":
+        return `船员们以草稿形式打开拉取请求。你点击合并会将它送去审查，批准后合并。`;
+      case "zh-Hant":
+        return `船員以草稿形式開啟 pull request。你點擊合併會將它送交審查，核准後合併。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ öþéñš îţš þûļļ ŕéǫûéšţš áš ðŕáƒţš. Ýöûŕ ɱéŕĝé çļîçķ šéñðš öñé ƒöŕ ŕéṽîéŵ, áñð îţ ɱéŕĝéš öñçé áþþŕöṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew opens its pull requests as drafts. Your merge click sends one for review, and it merges once approved.‬`;
+    }
+    return `The crew opens its pull requests as drafts. Your merge click sends one for review, and it merges once approved.`;
+  }
+  function settingsProjectsReviewGatePull(input) {
+    const date2 = input.date;
+    const task = input.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل منذ ${date2}، حين احتاج طلب السحب الخاص بـ ${task} إلى مراجعة.`;
+      case "de":
+        return `An seit ${date2}, als der Pull Request von ${task} ein Review brauchte.`;
+      case "es":
+        return `Activado desde ${date2}, cuando la solicitud de incorporación de cambios de ${task} necesitó revisión.`;
+      case "fr":
+        return `Activé depuis le ${date2}, quand la demande de tirage de ${task} a demandé une revue.`;
+      case "ja":
+        return `${date2}からオン。${task}のプルリクエストにレビューが必要でした。`;
+      case "ko":
+        return `${date2}부터 켜짐. ${task}의 끌어오기 요청에 검토가 필요했어요.`;
+      case "pt-BR":
+        return `Ativado desde ${date2}, quando a solicitação de pull de ${task} precisou de revisão.`;
+      case "zh-Hans":
+        return `自 ${date2} 起打开：${task} 的拉取请求需要审查。`;
+      case "zh-Hant":
+        return `自 ${date2} 起開啟：${task} 的 pull request 需要審查。`;
+      case "en-XA":
+        return `[Öñ šîñçé ${date2}, ŵĥéñ ţĥé þûļļ ŕéǫûéšţ öƒ ${task} ñééðéð á ŕéṽîéŵ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On since ‬${date2}‮, when the pull request of ‬${task}‮ needed a review.‬`;
+    }
+    return `On since ${date2}, when the pull request of ${task} needed a review.`;
+  }
+  function settingsProjectsReviewGateRules(input) {
+    const date2 = input.date;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل منذ ${date2}، وفق قواعد الفرع الافتراضي.`;
+      case "de":
+        return `An seit ${date2}, laut den Regeln des Standard-Branches.`;
+      case "es":
+        return `Activado desde ${date2}, según las reglas de la rama predeterminada.`;
+      case "fr":
+        return `Activé depuis le ${date2}, d’après les règles de la branche par défaut.`;
+      case "ja":
+        return `${date2}からオン。デフォルトブランチのルールによります。`;
+      case "ko":
+        return `${date2}부터 켜짐. 기본 브랜치의 규칙에 따라요.`;
+      case "pt-BR":
+        return `Ativado desde ${date2}, pelas regras do branch padrão.`;
+      case "zh-Hans":
+        return `自 ${date2} 起打开：依据默认分支的规则。`;
+      case "zh-Hant":
+        return `自 ${date2} 起開啟：依據預設分支的規則。`;
+      case "en-XA":
+        return `[Öñ šîñçé ${date2}, ƒŕöɱ ţĥé ðéƒáûļţ ƀŕáñçĥ'š ŕûļéš. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On since ‬${date2}‮, from the default branch's rules.‬`;
+    }
+    return `On since ${date2}, from the default branch's rules.`;
+  }
   function settingsProjectsRigorDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -18833,15 +18971,29 @@ ${events}` : prompt;
      * outside contributor, an empty string to post none, or null for the
      * default line.
      */
-    contributorDisclosure: contributorDisclosureSchema.nullable().optional()
+    contributorDisclosure: contributorDisclosureSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Merges need a review (docs/forge.md, "A project
+     * whose merges need a review"): true opens the crew's pull requests as
+     * drafts that the merge click sends for review; false opens them ready,
+     * and the app records nothing more on its own.
+     */
+    reviewGate: boolean().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
-    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, or several"
+    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
     task: string().optional(),
     head: string().optional(),
     evidence: string().optional()
+  });
+  const reviewGateRecordSchema = object({
+    state: _enum(["on", "off"]),
+    at: number(),
+    from: _enum(["rules", "pull", "person"]),
+    task: string().optional(),
+    number: number().int().positive().optional()
   });
   const repoViewSchema = object({
     id: string(),
@@ -18906,6 +19058,11 @@ ${events}` : prompt;
      * assistance"); absent, the default line.
      */
     contributorDisclosure: contributorDisclosureSchema.optional(),
+    /**
+     * Whether the project's merges need a person's review, and where that was
+     * found (`reviewGateRecordSchema`); absent while nothing says so.
+     */
+    reviewGate: reviewGateRecordSchema.optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an
@@ -20977,6 +21134,22 @@ ${events}` : prompt;
     /** Under Require pull request checks while it is off, before when and by whom. */
     get checksOff() {
       return settingsProjectsRequireChecksOff();
+    },
+    /** The Merges need a review row's name and its switch's (docs/forge.md, "A project whose merges need a review"). */
+    get reviewGateTitle() {
+      return settingsProjectsReviewGate();
+    },
+    /**
+     * What the Merges need a review row says under its name: on, that the
+     * crew's pull requests open as drafts the merge click sends for review,
+     * and where the app found the rule when it found it; off, that they open
+     * ready for review.
+     */
+    reviewGate: (record2) => {
+      if (record2?.state !== "on") return settingsProjectsReviewGateOff();
+      const date2 = formatDate(record2.at, { month: "short", day: "numeric" });
+      const found = record2.from === "rules" ? settingsProjectsReviewGateRules({ date: date2 }) : record2.from === "pull" && record2.task ? settingsProjectsReviewGatePull({ date: date2, task: record2.task }) : void 0;
+      return found ? `${settingsProjectsReviewGateOn()} ${found}` : settingsProjectsReviewGateOn();
     },
     /** The Disclose AI assistance row's name and its switch's (docs/forge.md, "Disclosing AI assistance"). */
     get disclosureTitle() {

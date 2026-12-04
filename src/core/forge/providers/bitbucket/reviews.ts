@@ -1,4 +1,5 @@
 import type { PullReview, PullReviewer } from "@shared/pullReview";
+import { isSignInForgeFailure } from "../../forge";
 
 /** One person on a Bitbucket Cloud pull request, as its own reading lists them. */
 export type CloudParticipantJson = {
@@ -76,4 +77,57 @@ export function dataCenterReview(
     person.status !== "APPROVED" && person.approved !== true ? dataCenterName(person) : [],
   );
   return waitsOn.length ? { state: "required", waitsOn } : { state: "unknown" };
+}
+
+/**
+ * Who marking a Bitbucket draft ready would reach (docs/forge.md, "A project
+ * whose merges need a review"): the reviewers the draft already lists, whom
+ * Bitbucket notifies once it is ready; with none listed, the repository's
+ * default reviewers, read by `defaults`, which name who its rules expect to
+ * approve rather than people Bitbucket will notify (`asksEligible`). Each
+ * once, leaving out the author. A default-reviewer read that fails is
+ * unknown, never no one.
+ */
+export async function bitbucketDraftAsks(
+  listed: readonly PullReviewer[],
+  author: string | undefined,
+  defaults: () => Promise<PullReviewer[]>,
+): Promise<PullReview> {
+  const others = (people: readonly PullReviewer[]) => {
+    const kept = new Map<string, PullReviewer>();
+    for (const person of people)
+      if (person.name !== author && !kept.has(person.name)) kept.set(person.name, person);
+    return [...kept.values()];
+  };
+  const asks = others(listed);
+  if (asks.length) return { state: "unknown", asks };
+  try {
+    return { state: "unknown", asks: others(await defaults()), asksEligible: true };
+  } catch (caught) {
+    if (isSignInForgeFailure(caught)) throw caught;
+    return { state: "unknown" };
+  }
+}
+
+/** A Bitbucket Cloud participant's handle, for a draft's listed reviewers. */
+export function cloudReviewers(
+  participants: readonly CloudParticipantJson[] | undefined,
+): PullReviewer[] {
+  return (participants ?? []).flatMap((person) =>
+    person.role === "REVIEWER" ? cloudName(person) : [],
+  );
+}
+
+/** A Data Center pull request's listed reviewers, for a draft. */
+export function dataCenterReviewers(
+  reviewers: readonly DataCenterReviewerJson[] | undefined,
+): PullReviewer[] {
+  return (reviewers ?? []).flatMap(dataCenterName);
+}
+
+/** A Data Center user's handle: its slug, else its name. */
+export function dataCenterUser(
+  user: { name?: unknown; slug?: unknown } | null | undefined,
+): PullReviewer[] {
+  return dataCenterName({ user });
 }

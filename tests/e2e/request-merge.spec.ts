@@ -230,7 +230,12 @@ test("a merge card that continues the task merges its own pull request and the t
  * watch reads the pull request again as the app starts, and GitHub's review
  * with it.
  */
-async function seedReviewedOffer(dir: string, review: StubReview) {
+async function seedReviewedOffer(
+  dir: string,
+  review: StubReview,
+  /** The crew's review draft instead: `review` is what GitHub holds it for once it is ready. */
+  draft?: { files: string[]; codeOwners: string },
+) {
   const userDataDir = scratchDir(`infinitary-request-${dir}-`);
   const taskId = "reviewtask";
   const repo = seedRepo(userDataDir, taskId);
@@ -240,8 +245,14 @@ async function seedReviewedOffer(dir: string, review: StubReview) {
     title: "feat: the crewmate's work",
     body: "The crewmate's work, waiting on a review.",
   };
-  github.serveNumbered({ ...change, branch: repo.branch, headSha: repo.headSha });
-  github.setReview(change.number, review);
+  github.serveNumbered({
+    ...change,
+    branch: repo.branch,
+    headSha: repo.headSha,
+    ...(draft ? { draft: true, files: draft.files, readyReview: review } : {}),
+  });
+  if (draft) github.setCheckFiles({ ".github/CODEOWNERS": draft.codeOwners });
+  else github.setReview(change.number, review);
   seedGitHubSignIn(userDataDir);
   const db = openDatabase(userDataDir);
   seedProject(db, {
@@ -276,6 +287,7 @@ async function seedReviewedOffer(dir: string, review: StubReview) {
     ci: "green",
     ciAt: Date.now(),
     ciWatch: { head: repo.headSha, since: 0, nextAt: 0, tries: 0 },
+    ...(draft ? { reviewDraft: { number: change.number, draft: true } } : {}),
     completionOffers: [
       {
         cardId,
@@ -340,6 +352,18 @@ test("a review the host requires names its reviewers, the click waits for it, an
     await expect(factsStrip(cardBody(page, title)).approval).toContainText(
       m.settleApprovalWaitsOnSomeOwners({ who: REVIEWERS, owners: "@octo/web-owners" }),
     );
+    // INF-8759 piece 2: the project learns from this first pull request held
+    // for a review that its merges need one, naming the task and number.
+    await expect
+      .poll(() =>
+        readSavedData(userDataDir, (db) => {
+          const row = db
+            .prepare("SELECT review_gate_json FROM repos WHERE id = ?")
+            .get("repo-pr") as { review_gate_json: string | null } | undefined;
+          return row?.review_gate_json ? JSON.parse(row.review_gate_json) : undefined;
+        }),
+      )
+      .toMatchObject({ state: "on", from: "pull", number: change.number });
     await regionShot(card, test.info().outputPath("evidence", "review-card.png"));
     await heroShot(launched.app, page, {
       region: card,
@@ -394,6 +418,56 @@ test("a review the host requires names its reviewers, the click waits for it, an
           message: change.body,
         },
       ]);
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+// INF-8780 f1, the captain's answer, on the crew's draft (INF-8759 piece 2):
+// "Show Merge the pull request for such sign-ins; still merges at once". The
+// administrator's click marks the draft ready, once, and merges it at once
+// at the approved version. tests/e2e/review-draft.spec.ts carries the draft
+// from publication to a reviewer's approval.
+test("a sign-in GitHub lets skip the review sees Merge the pull request on the crew's draft, and its click marks it ready and merges at once (INF-8759)", async () => {
+  const review: StubReview = {
+    decision: "REVIEW_REQUIRED",
+    requested: [{ login: "alice" }],
+    adminMayMerge: true,
+  };
+  const { userDataDir, taskId, repo, github, change, title } = await seedReviewedOffer(
+    "review-draft-admin",
+    review,
+    { files: ["src/billing/meter.ts"], codeOwners: "/src/billing/ @alice\n" },
+  );
+  // GitHub says the sign-in may merge past the rules while it is still a draft.
+  github.setReview(change.number, review);
+  const launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  try {
+    const { page } = launched;
+    const card = shownCard(page, title);
+    await expect(card).toBeVisible();
+    const button = page.getByRole("button", { name: MERGE_WORDS["merge-pr"], exact: true });
+    await expect(button).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: MERGE_WORDS.sendForReview })).toHaveCount(0);
+    await expect(factsStrip(cardBody(page, title)).approval).toContainText(
+      m.settleApprovalDraftSignInMaySkip(),
+    );
+    await regionShot(card, test.info().outputPath("evidence", "admin-draft-card.png"));
+    expect(github.readied()).toEqual([]);
+    await pressKey(button, "Enter");
+    await expect
+      .poll(() => github.merges().map((merge) => ({ number: merge.number, sha: merge.sha })), {
+        timeout: 30_000,
+      })
+      .toEqual([{ number: change.number, sha: repo.headSha }]);
+    expect(github.readied()).toEqual([change.number]);
+    expect(github.reviewRequests()).toEqual([]);
+    await expect
+      .poll(() => readSavedData(userDataDir, (db) => new TaskStore(db).get(taskId)?.status), {
+        timeout: 20_000,
+      })
+      .toBe("done");
   } finally {
     await launched.close();
     await github.close();

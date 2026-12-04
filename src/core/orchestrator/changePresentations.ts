@@ -69,6 +69,7 @@ import { noteStep } from "../session/requestLimit";
 import { storyLedgers } from "../storage/changeProjection";
 import type { TaskService } from "../tasks/taskService";
 import { requireNamed } from "../workspace/naming";
+import type { PublicationOpening } from "./publicationOpening";
 import { acceptedValidationOf, storyValidationOf, validationSummaryOf } from "./reviewCarry";
 import { atVersion, sameStoryWords, shownRevision } from "./storyRevisions";
 import { filledSections, type RankedCardSection, unansweredAsk } from "./storySections";
@@ -116,24 +117,6 @@ function hostWords(forge: Forge): { place: string; change: string; oneOpen: stri
     oneOpen: `${place} permits only one open ${change} for this ${BRANCH_PAIR_WORDS[kind]}`,
   };
 }
-
-type PublicationOpening = {
-  draft?: boolean;
-  /** A merge-card walk for a selected request may update it, never open a replacement. */
-  selectedRequest?: number;
-  /** The branch the change targets when it opens (INF-1873); an open change keeps its own. */
-  base?: string;
-  /** Recheck and consume the caller's publication authority after preflight, before uploads. */
-  beforePublish?: (head: string) => void;
-  /** Re-read the approved address at the plain branch publication boundaries. */
-  branchOrigin?: () => string | null;
-  /** Whether Careful's records complete no-mistakes' review, test and document at this version. */
-  attests?: (head: string) => boolean;
-  /** A crewmate asked for the review record where a check outside the project's files reads it. */
-  record?: boolean;
-  /** The ref this Mac holds the branch at when not under its own name (INF-2490). */
-  source?: string;
-};
 
 type PresentationTarget = Forge | LocalPresentationDestination;
 

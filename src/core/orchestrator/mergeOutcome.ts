@@ -112,6 +112,12 @@ export type MergeBoundary = {
 
 export type MergeGuard = {
   head: string;
+  /**
+   * The captain's kept approval this merge runs under, by its id: the crew's
+   * review draft is marked ready at most once under it (docs/forge.md, "A
+   * project whose merges need a review").
+   */
+  approval?: string;
   /** Absent for a pushed branch that merges in this person's batch. */
   prNumber?: number;
   unattended: boolean;

@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "ブランチをマージ";
 "mergeButtonOnceApproved" = "承認されたらマージ";
 "mergeButtonPullRequest" = "プルリクエストをマージ";
+"mergeButtonSendForReview" = "レビューに送る";
 "mergeButtonWhenChecksPass" = "チェックに合格したらマージ";
 "mergeContinues" = "このマージの後もタスクは続きます。";
 "mergeHeldEarlier" = "以前のバージョンの Infinitary がこのカードを表示しました。カードがもう一度表示されると、マージが戻ります。変更そのものは動いていません。";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "このタスクのブランチに、プッシュされていない新しいコミットがあるため、マージしませんでした。乗組員がそれをプッシュして、カードをもう一度表示する必要があります。";
 "mergeReviewChangesRunbook" = "%1$@ がプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。";
 "mergeReviewChangesRunbookUnnamed" = "レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。";
+"mergeSentForReview" = "%1$@ をレビューに送りました。%2$@ が %3$@ にレビューを依頼しました。";
+"mergeSentForReviewUnnamed" = "%2$@ で %1$@ をレビューに送りました。";
 "mergeSetByFirstMate" = "このタスクのために一等航海士が設定しました。";
 "mergeSetInProject" = "このプロジェクトの設定で決まっています。";
 "mergeWaitsForReview" = "このマージは、レビューへのあなたの回答を待っています：";
@@ -4540,6 +4543,11 @@
 "settingsProjectsRequireChecksOff" = "このプロジェクトはチェックを実行しないため、変更は待たずにマージされます。チェックが1つでも実行されると、この設定はオンに戻ります。";
 "settingsProjectsRequireChecksOn" = "変更はチェックに合格してからマージされます。";
 "settingsProjectsRequireChecksSince" = "%1$@からオフ。";
+"settingsProjectsReviewGate" = "マージにはレビューが必要";
+"settingsProjectsReviewGateOff" = "乗組員はプルリクエストをレビュー可能な状態で開くので、チームメイトにはすぐに表示されます。";
+"settingsProjectsReviewGateOn" = "乗組員はプルリクエストをドラフトとして開きます。マージのクリックでレビューに送り、承認されたらマージします。";
+"settingsProjectsReviewGatePull" = "%1$@からオン。%2$@のプルリクエストにレビューが必要でした。";
+"settingsProjectsReviewGateRules" = "%1$@からオン。デフォルトブランチのルールによります。";
 "settingsProjectsRigorDescription" = "ここでの作業をどれだけ念入りに確認するか。";
 "settingsProjectsRowCare" = "慎重さ：%1$@";
 "settingsProjectsRowCollapsed" = "%1$@、折りたたみ";
@@ -5205,6 +5213,13 @@
 "settingsWebsiteSignInsUnreachable" = "現在 %1$@ にサイトを問い合わせられませんでした。";
 "settleApprovalChanges" = "変更が要求されています";
 "settleApprovalChangesBy" = "%1$@ が変更を要求";
+"settleApprovalDraftAsks" = "クリックで %1$@ にレビューを依頼し、承認されたらマージします";
+"settleApprovalDraftAsksOwners" = "クリックで %1$@（コードオーナー）にレビューを依頼し、承認されたらマージします";
+"settleApprovalDraftAsksSomeOwners" = "クリックで %2$@（コードオーナー: %1$@）にレビューを依頼し、承認されたらマージします";
+"settleApprovalDraftEligible" = "クリックでレビューに送ります。ルール上 %1$@ が承認でき、承認されたらマージします";
+"settleApprovalDraftNoOne" = "自動では誰にも依頼されません。返信でレビュー担当者を指定してください";
+"settleApprovalDraftSignInMaySkip" = "クリックで準備完了にしてすぐにマージします。あなたのサインインはレビューなしでマージできます";
+"settleApprovalDraftUnknown" = "クリックでレビューに送り、承認されたらマージします";
 "settleApprovalLabel" = "承認";
 "settleApprovalNoOne" = "必須、まだ誰にも依頼されていません";
 "settleApprovalSignInMaySkip" = "%1$@。あなたのサインインはこれなしでマージできます";
@@ -5213,6 +5228,9 @@
 "settleApprovalWaitsOnSomeOwners" = "%2$@ 待ち（コードオーナー: %1$@）";
 "settleBranchOpenElsewhere" = "マージ先のブランチが別のフォルダで開かれています - 先にそのフォルダを別のブランチに切り替えてください";
 "settleCannotMerge" = "マージできません：%1$@";
+"settleChangeDraft" = "ドラフト · クリックで準備完了にします";
+"settleChangeDraftAgain" = "プルリクエストが再びドラフトになっています";
+"settleChangeDraftUnanswered" = "準備完了にする要求に応答がなく、まだドラフトのままです";
 "settleCouldNotDiscard" = "破棄できませんでした：%1$@";
 "settleDiscardedPullOpen" = "破棄しました。プルリクエストはプロジェクトの保管先でまだ開いています：%1$@";
 "settleDiscardedPullOpenThen" = "破棄しました。プルリクエストはプロジェクトの保管先でまだ開いています：%2$@。%1$@";

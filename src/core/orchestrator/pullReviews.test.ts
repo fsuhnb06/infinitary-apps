@@ -88,6 +88,37 @@ describe("the review a task's pull request reading keeps", () => {
     expect(kept(tasks)).toMatchObject({ state: "unknown", head: NEWER });
   });
 
+  // Review finding stale-draft-recipients: who a draft's ready would reach
+  // can change at the same version (a reviewer added, a rule edited), and
+  // the strip names them from the newest reading.
+  it("takes a draft's newest recipients at the same version, keeping the review fact", () => {
+    const tasks = fixture();
+    observePullReview(tasks, "invite", pull(), 5_000, false);
+    observePullReview(
+      tasks,
+      "invite",
+      pull({ readiness: "draft", review: { state: "unknown", asks: [{ name: "alice" }] } }),
+      6_000,
+      false,
+    );
+    expect(kept(tasks)).toMatchObject({ state: "required", asks: [{ name: "alice" }] });
+    observePullReview(
+      tasks,
+      "invite",
+      pull({
+        readiness: "draft",
+        review: { state: "unknown", asks: [{ name: "dana" }], asksEligible: true },
+      }),
+      7_000,
+      false,
+    );
+    expect(kept(tasks)).toMatchObject({
+      state: "required",
+      asks: [{ name: "dana" }],
+      asksEligible: true,
+    });
+  });
+
   it("tells the captain once about the Pull request comments runbook while it is off", () => {
     const tasks = fixture();
     const changes = pull({ review: { state: "changes-requested", changesBy: [{ name: "bob" }] } });
@@ -136,5 +167,40 @@ describe("the review that holds the version on offer", () => {
     expect(heldPullReview(review, 13, HEAD)).toBeUndefined();
     expect(heldPullReview({ ...review, state: "approved" }, 12, HEAD)).toBeUndefined();
     expect(heldPullReview({ ...review, state: "unknown" }, 12, HEAD)).toBeUndefined();
+  });
+});
+
+// INF-8759 piece 2: the crew's draft says who marking it ready would ask, and
+// "a draft a person returns to after the click is never marked ready again
+// under the same approval", so each reading keeps whether it is a draft.
+describe("the crew's review draft a reading keeps", () => {
+  const draft = (fields: Partial<ForgePull> = {}) =>
+    pull({ readiness: "draft", review: { state: "none", asks: [{ name: "alice" }] }, ...fields });
+
+  it("keeps who marking the draft ready would ask, and a change in who", () => {
+    const tasks = fixture();
+    seedDelivery(tasks, "invite", { reviewDraft: { number: 12, draft: true } });
+    observePullReview(tasks, "invite", draft(), 5_000, false);
+    expect(kept(tasks)?.asks).toEqual([{ name: "alice" }]);
+    observePullReview(
+      tasks,
+      "invite",
+      draft({ review: { state: "none", asks: [{ name: "alice" }, { name: "bob" }] } }),
+      6_000,
+      false,
+    );
+    expect(kept(tasks)).toMatchObject({ asks: [{ name: "alice" }, { name: "bob" }], at: 6_000 });
+  });
+
+  it("keeps whether a person marked it ready or returned it to a draft where the project lives", () => {
+    const tasks = fixture();
+    seedDelivery(tasks, "invite", { reviewDraft: { number: 12, draft: true } });
+    observePullReview(tasks, "invite", pull(), 5_000, false);
+    expect(tasks.get("invite")?.delivery?.reviewDraft).toEqual({ number: 12, draft: false });
+    observePullReview(tasks, "invite", draft(), 6_000, false);
+    expect(tasks.get("invite")?.delivery?.reviewDraft).toEqual({ number: 12, draft: true });
+    // Another pull request's reading leaves the crew's draft alone.
+    observePullReview(tasks, "invite", pull({ number: 13 }), 7_000, false);
+    expect(tasks.get("invite")?.delivery?.reviewDraft).toEqual({ number: 12, draft: true });
   });
 });

@@ -404,6 +404,14 @@ export type TaskDelivery = {
    */
   pullReview?: import("@shared/pullReview").KeptPullReview;
   /**
+   * The task's own pull request, opened as a draft because its project's
+   * merges need a review (docs/forge.md, "A project whose merges need a
+   * review"): whether its host last read it a draft, and the one time the
+   * captain's approved merge marked it ready, so the app never marks it
+   * ready again under that approval once a person returns it to a draft.
+   */
+  reviewDraft?: import("@shared/pullReview").ReviewDraft;
+  /**
    * Where the comment reading of the task's pull request stands
    * (docs/forge.md, "Comments on a pull request"): what it last read, so a
    * restart never wakes the crewmate about a comment twice.

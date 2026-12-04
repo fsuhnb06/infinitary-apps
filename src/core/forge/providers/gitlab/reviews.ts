@@ -66,3 +66,61 @@ async function listOf<T>(
     return [];
   }
 }
+
+/** One approval rule as GitLab lists a project's or a merge request's. */
+type ApprovalRuleJson = {
+  rule_type?: string;
+  approvals_required?: number;
+  eligible_approvers?: ({ username?: string } | null)[];
+  applies_to_all_protected_branches?: boolean;
+  protected_branches?: ({ name?: string } | null)[];
+} | null;
+
+/**
+ * Who a draft merge request's rules let approve it once it is ready
+ * (docs/forge.md, "A project whose merges need a review"): the eligible
+ * approvers of each of its approval rules that asks for an approval, a code
+ * owner rule's marked as code owners, each once, leaving out its author.
+ * GitLab requests a review from none of them when it is marked ready. No
+ * such rule names no one; a list GitLab does not give is unknown.
+ */
+export async function gitlabDraftAsks(
+  read: () => Promise<unknown>,
+  author: string | undefined,
+): Promise<PullReviewer[] | undefined> {
+  let rules: unknown;
+  try {
+    rules = await read();
+  } catch (caught) {
+    if (isSignInForgeFailure(caught)) throw caught;
+    return undefined;
+  }
+  if (!Array.isArray(rules)) return undefined;
+  const asks = new Map<string, PullReviewer>();
+  for (const rule of rules as ApprovalRuleJson[]) {
+    if (!rule || (rule.approvals_required ?? 0) <= 0) continue;
+    for (const user of rule.eligible_approvers ?? []) {
+      const name = user?.username;
+      if (!name || name === author || asks.has(name)) continue;
+      asks.set(name, { name, ...(rule.rule_type === "code_owner" ? { codeOwner: true } : {}) });
+    }
+  }
+  return [...asks.values()];
+}
+
+/**
+ * Whether a project's approval rules ask for an approval on `branch`: a rule
+ * with approvals required that holds every branch, every protected branch,
+ * or this one by name.
+ */
+export function gitlabRulesRequire(rules: unknown, branch: string): boolean {
+  if (!Array.isArray(rules)) return false;
+  return (rules as ApprovalRuleJson[]).some(
+    (rule) =>
+      !!rule &&
+      (rule.approvals_required ?? 0) > 0 &&
+      (rule.applies_to_all_protected_branches === true ||
+        !rule.protected_branches?.length ||
+        rule.protected_branches.some((item) => item?.name === branch)),
+  );
+}

@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "Fusionar la rama";
 "mergeButtonOnceApproved" = "Fusionar cuando se apruebe";
 "mergeButtonPullRequest" = "Fusionar la solicitud de incorporación de cambios";
+"mergeButtonSendForReview" = "Enviar a revisión";
 "mergeButtonWhenChecksPass" = "Fusionar cuando se superen las comprobaciones";
 "mergeContinues" = "La tarea continúa después de esta fusión.";
 "mergeHeldEarlier" = "Una versión anterior de Infinitary mostró esta tarjeta. Fusionar vuelve cuando la tarjeta se muestre de nuevo. El cambio en sí no se movió.";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "La rama de esta tarea tiene commits más recientes que no se insertaron, así que no fusioné. El tripulante debe insertarlos y mostrar la tarjeta de nuevo.";
 "mergeReviewChangesRunbook" = "%1$@ pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.";
 "mergeReviewChangesRunbookUnnamed" = "Un revisor pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.";
+"mergeSentForReview" = "Se envió %1$@ a revisión; %2$@ pidió revisión a %3$@.";
+"mergeSentForReviewUnnamed" = "Se envió %1$@ a revisión en %2$@.";
 "mergeSetByFirstMate" = "Lo configuró tu primer oficial para esta tarea.";
 "mergeSetInProject" = "Se configura en los ajustes de este proyecto.";
 "mergeWaitsForReview" = "Esta fusión espera a que respondas a la revisión:";
@@ -4540,6 +4543,11 @@
 "settingsProjectsRequireChecksOff" = "Este proyecto no ejecuta comprobaciones, así que sus cambios se fusionan sin esperar ninguna. La primera comprobación que se ejecute vuelve a activarlo.";
 "settingsProjectsRequireChecksOn" = "Un cambio se fusiona solo cuando superan sus comprobaciones.";
 "settingsProjectsRequireChecksSince" = "Desactivado desde %1$@.";
+"settingsProjectsReviewGate" = "Las fusiones necesitan revisión";
+"settingsProjectsReviewGateOff" = "La tripulación abre sus solicitudes de incorporación de cambios listas para revisión, así que tus compañeros de equipo las ven al instante.";
+"settingsProjectsReviewGateOn" = "La tripulación abre sus solicitudes de incorporación de cambios como borradores. Tu clic en fusionar envía una a revisión, y se fusiona cuando se aprueba.";
+"settingsProjectsReviewGatePull" = "Activado desde %1$@, cuando la solicitud de incorporación de cambios de %2$@ necesitó revisión.";
+"settingsProjectsReviewGateRules" = "Activado desde %1$@, según las reglas de la rama predeterminada.";
 "settingsProjectsRigorDescription" = "Qué tan a fondo se revisa el trabajo aquí.";
 "settingsProjectsRowCare" = "cuidado %1$@";
 "settingsProjectsRowCollapsed" = "%1$@, contraído";
@@ -5205,6 +5213,13 @@
 "settingsWebsiteSignInsUnreachable" = "No se pudo preguntar a %1$@ por sus sitios en este momento.";
 "settleApprovalChanges" = "cambios solicitados";
 "settleApprovalChangesBy" = "%1$@ pidió cambios";
+"settleApprovalDraftAsks" = "tu clic pide revisión a %1$@ y fusiona cuando la aprueben";
+"settleApprovalDraftAsksOwners" = "tu clic pide revisión a %1$@ (propietarios del código) y fusiona cuando la aprueben";
+"settleApprovalDraftAsksSomeOwners" = "tu clic pide revisión a %2$@ (propietarios del código: %1$@) y fusiona cuando la aprueben";
+"settleApprovalDraftEligible" = "tu clic la envía a revisión; sus reglas permiten aprobar a %1$@ y fusiona cuando se apruebe";
+"settleApprovalDraftNoOne" = "no se le pediría revisión a nadie automáticamente; indica quién la revisa en una respuesta";
+"settleApprovalDraftSignInMaySkip" = "tu clic la marca como lista y fusiona de inmediato; tu sesión puede fusionar sin revisión";
+"settleApprovalDraftUnknown" = "tu clic la envía a revisión y fusiona cuando se apruebe";
 "settleApprovalLabel" = "Aprobación";
 "settleApprovalNoOne" = "obligatoria, aún no se pidió a nadie";
 "settleApprovalSignInMaySkip" = "%1$@; tu sesión puede fusionar sin ella";
@@ -5213,6 +5228,9 @@
 "settleApprovalWaitsOnSomeOwners" = "espera a %2$@ (propietarios del código: %1$@)";
 "settleBranchOpenElsewhere" = "la rama en la que se fusiona está abierta en otra carpeta: cambia esa carpeta a otra rama primero";
 "settleCannotMerge" = "No se puede fusionar: %1$@";
+"settleChangeDraft" = "borrador · tu clic lo marca como listo";
+"settleChangeDraftAgain" = "su solicitud de incorporación de cambios vuelve a ser un borrador";
+"settleChangeDraftUnanswered" = "la solicitud para marcarlo como listo no recibió respuesta y sigue siendo un borrador";
 "settleCouldNotDiscard" = "No se pudo descartar: %1$@";
 "settleDiscardedPullOpen" = "Descartada. Su solicitud de incorporación de cambios sigue abierta donde se aloja el proyecto: %1$@";
 "settleDiscardedPullOpenThen" = "Descartada. Su solicitud de incorporación de cambios sigue abierta donde se aloja el proyecto: %2$@. %1$@";

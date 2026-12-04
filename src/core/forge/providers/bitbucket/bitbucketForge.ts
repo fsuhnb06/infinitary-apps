@@ -3,6 +3,7 @@ import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
 import type { PresentationDestination } from "@shared/presentationDestination";
+import type { PullReviewer } from "@shared/pullReview";
 import type { NamingRule } from "@shared/runbooks";
 import { requireNamed } from "../../../workspace/naming";
 import type { ForgeApi } from "../../api";
@@ -40,7 +41,12 @@ import {
   repositoryPathOf,
 } from "./contributions";
 import { BitbucketProjects } from "./projects";
-import { type CloudParticipantJson, cloudReview } from "./reviews";
+import {
+  bitbucketDraftAsks,
+  type CloudParticipantJson,
+  cloudReview,
+  cloudReviewers,
+} from "./reviews";
 import { BitbucketWorkflows } from "./workflows";
 
 /**
@@ -100,6 +106,7 @@ type PullRequestJson = {
   merge_commit?: { hash?: string } | null;
   links?: { html?: { href?: string } };
   participants?: CloudParticipantJson[];
+  author?: { nickname?: string; username?: string } | null;
 };
 
 type StatusJson = {
@@ -721,7 +728,15 @@ export class BitbucketForge implements Forge {
     const readiness = held?.readiness ?? "computing";
     // Only a pull request its merge checks block may be held by a review.
     const review =
-      readiness === "blocked" ? cloudReview(request.participants, held?.blocking ?? []) : undefined;
+      readiness === "blocked"
+        ? cloudReview(request.participants, held?.blocking ?? [])
+        : readiness === "draft"
+          ? await bitbucketDraftAsks(
+              cloudReviewers(request.participants),
+              request.author?.nickname ?? request.author?.username,
+              () => this.defaultReviewers(),
+            )
+          : undefined;
     return {
       number: request.id,
       ...(request.links?.html?.href ? { url: request.links.html.href } : {}),
@@ -954,6 +969,19 @@ export class BitbucketForge implements Forge {
 
   private async read<T>(path: string): Promise<T> {
     return this.client.get<T>(path);
+  }
+
+  /** The repository's default reviewers, its first page of 100 (Bitbucket's `effective-default-reviewers`). */
+  private async defaultReviewers(): Promise<PullReviewer[]> {
+    const page = await this.read<{ values?: { user?: CloudParticipantJson["user"] }[] }>(
+      `${this.repositoryPath()}/effective-default-reviewers?pagelen=100`,
+    );
+    if (!Array.isArray(page?.values))
+      throw new ForgeError("transient", "Bitbucket listed no default reviewers.");
+    return page.values.flatMap((item) => {
+      const name = item.user?.nickname ?? item.user?.username;
+      return name ? [{ name }] : [];
+    });
   }
 
   private repositoryPath(): string {

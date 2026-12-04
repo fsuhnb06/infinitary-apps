@@ -58631,6 +58631,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Merge the pull request`;
   }
+  function mergeButtonSendForReview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإرسال للمراجعة`;
+      case "de":
+        return `Zum Review senden`;
+      case "es":
+        return `Enviar a revisión`;
+      case "fr":
+        return `Envoyer en revue`;
+      case "ja":
+        return `レビューに送る`;
+      case "ko":
+        return `검토 요청 보내기`;
+      case "pt-BR":
+        return `Enviar para revisão`;
+      case "zh-Hans":
+        return `送去审查`;
+      case "zh-Hant":
+        return `送交審查`;
+      case "en-XA":
+        return `[Šéñð ƒöŕ ŕéṽîéŵ ~~~~~]`;
+      case "ar-XB":
+        return `‮Send for review‬`;
+    }
+    return `Send for review`;
+  }
   function mergeButtonWhenChecksPass() {
     switch (currentLanguage()) {
       case "ar":
@@ -58901,6 +58928,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.‬`;
     }
     return `A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.`;
+  }
+  function mergeSentForReview(input2) {
+    const change = input2.change;
+    const place = input2.place;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُرسل ${change} للمراجعة؛ وطلب ${place} المراجعة من ${who}.`;
+      case "de":
+        return `${change} zum Review gesendet; ${place} hat ${who} gefragt.`;
+      case "es":
+        return `Se envió ${change} a revisión; ${place} pidió revisión a ${who}.`;
+      case "fr":
+        return `${change} envoyée en revue ; ${place} a demandé une revue à ${who}.`;
+      case "ja":
+        return `${change} をレビューに送りました。${place} が ${who} にレビューを依頼しました。`;
+      case "ko":
+        return `${change}의 검토를 요청했어요. ${place}에서 ${who}님에게 요청했어요.`;
+      case "pt-BR":
+        return `${change} enviada para revisão; ${place} pediu revisão a ${who}.`;
+      case "zh-Hans":
+        return `已将 ${change} 送去审查；${place} 请 ${who} 审查。`;
+      case "zh-Hant":
+        return `已將 ${change} 送交審查；${place} 請 ${who} 審查。`;
+      case "en-XA":
+        return `[Šéñţ ${change} ƒöŕ ŕéṽîéŵ; ${place} ášķéð ${who}. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sent ‬${change}‮ for review; ‬${place}‮ asked ‬${who}‮.‬`;
+    }
+    return `Sent ${change} for review; ${place} asked ${who}.`;
+  }
+  function mergeSentForReviewUnnamed(input2) {
+    const change = input2.change;
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُرسل ${change} للمراجعة على ${place}.`;
+      case "de":
+        return `${change} auf ${place} zum Review gesendet.`;
+      case "es":
+        return `Se envió ${change} a revisión en ${place}.`;
+      case "fr":
+        return `${change} envoyée en revue sur ${place}.`;
+      case "ja":
+        return `${place} で ${change} をレビューに送りました。`;
+      case "ko":
+        return `${place}에서 ${change}의 검토를 요청했어요.`;
+      case "pt-BR":
+        return `${change} enviada para revisão no ${place}.`;
+      case "zh-Hans":
+        return `已在 ${place} 将 ${change} 送去审查。`;
+      case "zh-Hant":
+        return `已在 ${place} 將 ${change} 送交審查。`;
+      case "en-XA":
+        return `[Šéñţ ${change} ƒöŕ ŕéṽîéŵ öñ ${place}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sent ‬${change}‮ for review on ‬${place}‮.‬`;
+    }
+    return `Sent ${change} for review on ${place}.`;
   }
   function mergeSetByFirstMate() {
     switch (currentLanguage()) {
@@ -110607,6 +110693,144 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Off since ${date2}.`;
   }
+  function settingsProjectsReviewGate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج يحتاج إلى مراجعة`;
+      case "de":
+        return `Zusammenführen braucht ein Review`;
+      case "es":
+        return `Las fusiones necesitan revisión`;
+      case "fr":
+        return `Les fusions demandent une revue`;
+      case "ja":
+        return `マージにはレビューが必要`;
+      case "ko":
+        return `병합에 검토 필요`;
+      case "pt-BR":
+        return `Mesclagens precisam de revisão`;
+      case "zh-Hans":
+        return `合并需要审查`;
+      case "zh-Hant":
+        return `合併需要審查`;
+      case "en-XA":
+        return `[Ṁéŕĝéš ñééð á ŕéṽîéŵ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merges need a review‬`;
+    }
+    return `Merges need a review`;
+  }
+  function settingsProjectsReviewGateOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفتح الطاقم طلبات السحب جاهزة للمراجعة، فيراها زملاؤك في الفريق فورًا.`;
+      case "de":
+        return `Die Crew öffnet ihre Pull Requests bereit zum Review, sodass Teammitglieder sie sofort sehen.`;
+      case "es":
+        return `La tripulación abre sus solicitudes de incorporación de cambios listas para revisión, así que tus compañeros de equipo las ven al instante.`;
+      case "fr":
+        return `L’équipage ouvre ses demandes de tirage prêtes pour la revue, donc vos coéquipiers les voient aussitôt.`;
+      case "ja":
+        return `乗組員はプルリクエストをレビュー可能な状態で開くので、チームメイトにはすぐに表示されます。`;
+      case "ko":
+        return `선원들이 끌어오기 요청을 검토할 수 있는 상태로 열어서 팀원들이 바로 볼 수 있어요.`;
+      case "pt-BR":
+        return `A tripulação abre as solicitações de pull prontas para revisão, então seus colegas de equipe as veem na hora.`;
+      case "zh-Hans":
+        return `船员们打开的拉取请求可直接审查，所以队友会立刻看到。`;
+      case "zh-Hant":
+        return `船員開啟的 pull request 可直接審查，所以隊友會立刻看到。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ öþéñš îţš þûļļ ŕéǫûéšţš ŕéáðý ƒöŕ ŕéṽîéŵ, šö ţéáɱɱáţéš šéé ţĥéɱ áţ öñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew opens its pull requests ready for review, so teammates see them at once.‬`;
+    }
+    return `The crew opens its pull requests ready for review, so teammates see them at once.`;
+  }
+  function settingsProjectsReviewGateOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفتح الطاقم طلبات السحب كمسودات. نقرتك على الدمج ترسل أحدها للمراجعة، ويُدمج بعد الموافقة.`;
+      case "de":
+        return `Die Crew öffnet ihre Pull Requests als Entwürfe. Dein Klick auf Zusammenführen sendet einen zum Review, und er wird zusammengeführt, sobald er genehmigt ist.`;
+      case "es":
+        return `La tripulación abre sus solicitudes de incorporación de cambios como borradores. Tu clic en fusionar envía una a revisión, y se fusiona cuando se aprueba.`;
+      case "fr":
+        return `L’équipage ouvre ses demandes de tirage en brouillon. Votre clic sur fusionner en envoie une en revue, et elle est fusionnée une fois approuvée.`;
+      case "ja":
+        return `乗組員はプルリクエストをドラフトとして開きます。マージのクリックでレビューに送り、承認されたらマージします。`;
+      case "ko":
+        return `선원들이 끌어오기 요청을 초안으로 열어요. 병합을 클릭하면 검토를 요청하고, 승인되면 병합돼요.`;
+      case "pt-BR":
+        return `A tripulação abre as solicitações de pull como rascunhos. Seu clique em mesclar envia uma para revisão, e ela é mesclada quando aprovada.`;
+      case "zh-Hans":
+        return `船员们以草稿形式打开拉取请求。你点击合并会将它送去审查，批准后合并。`;
+      case "zh-Hant":
+        return `船員以草稿形式開啟 pull request。你點擊合併會將它送交審查，核准後合併。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ öþéñš îţš þûļļ ŕéǫûéšţš áš ðŕáƒţš. Ýöûŕ ɱéŕĝé çļîçķ šéñðš öñé ƒöŕ ŕéṽîéŵ, áñð îţ ɱéŕĝéš öñçé áþþŕöṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew opens its pull requests as drafts. Your merge click sends one for review, and it merges once approved.‬`;
+    }
+    return `The crew opens its pull requests as drafts. Your merge click sends one for review, and it merges once approved.`;
+  }
+  function settingsProjectsReviewGatePull(input2) {
+    const date2 = input2.date;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل منذ ${date2}، حين احتاج طلب السحب الخاص بـ ${task} إلى مراجعة.`;
+      case "de":
+        return `An seit ${date2}, als der Pull Request von ${task} ein Review brauchte.`;
+      case "es":
+        return `Activado desde ${date2}, cuando la solicitud de incorporación de cambios de ${task} necesitó revisión.`;
+      case "fr":
+        return `Activé depuis le ${date2}, quand la demande de tirage de ${task} a demandé une revue.`;
+      case "ja":
+        return `${date2}からオン。${task}のプルリクエストにレビューが必要でした。`;
+      case "ko":
+        return `${date2}부터 켜짐. ${task}의 끌어오기 요청에 검토가 필요했어요.`;
+      case "pt-BR":
+        return `Ativado desde ${date2}, quando a solicitação de pull de ${task} precisou de revisão.`;
+      case "zh-Hans":
+        return `自 ${date2} 起打开：${task} 的拉取请求需要审查。`;
+      case "zh-Hant":
+        return `自 ${date2} 起開啟：${task} 的 pull request 需要審查。`;
+      case "en-XA":
+        return `[Öñ šîñçé ${date2}, ŵĥéñ ţĥé þûļļ ŕéǫûéšţ öƒ ${task} ñééðéð á ŕéṽîéŵ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On since ‬${date2}‮, when the pull request of ‬${task}‮ needed a review.‬`;
+    }
+    return `On since ${date2}, when the pull request of ${task} needed a review.`;
+  }
+  function settingsProjectsReviewGateRules(input2) {
+    const date2 = input2.date;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفعّل منذ ${date2}، وفق قواعد الفرع الافتراضي.`;
+      case "de":
+        return `An seit ${date2}, laut den Regeln des Standard-Branches.`;
+      case "es":
+        return `Activado desde ${date2}, según las reglas de la rama predeterminada.`;
+      case "fr":
+        return `Activé depuis le ${date2}, d’après les règles de la branche par défaut.`;
+      case "ja":
+        return `${date2}からオン。デフォルトブランチのルールによります。`;
+      case "ko":
+        return `${date2}부터 켜짐. 기본 브랜치의 규칙에 따라요.`;
+      case "pt-BR":
+        return `Ativado desde ${date2}, pelas regras do branch padrão.`;
+      case "zh-Hans":
+        return `自 ${date2} 起打开：依据默认分支的规则。`;
+      case "zh-Hant":
+        return `自 ${date2} 起開啟：依據預設分支的規則。`;
+      case "en-XA":
+        return `[Öñ šîñçé ${date2}, ƒŕöɱ ţĥé ðéƒáûļţ ƀŕáñçĥ'š ŕûļéš. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On since ‬${date2}‮, from the default branch's rules.‬`;
+    }
+    return `On since ${date2}, from the default branch's rules.`;
+  }
   function settingsProjectsRigorDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -129874,6 +130098,200 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `changes requested by ${who}`;
   }
+  function settleApprovalDraftAsks(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك تطلب المراجعة من ${who}، ثم تدمج بعد موافقتهم`;
+      case "de":
+        return `dein Klick fragt ${who} und führt zusammen, sobald sie genehmigen`;
+      case "es":
+        return `tu clic pide revisión a ${who} y fusiona cuando la aprueben`;
+      case "fr":
+        return `votre clic demande une revue à ${who}, puis fusionne une fois qu’ils approuvent`;
+      case "ja":
+        return `クリックで ${who} にレビューを依頼し、承認されたらマージします`;
+      case "ko":
+        return `클릭하면 ${who}님에게 검토를 요청하고 승인되면 병합해요`;
+      case "pt-BR":
+        return `seu clique pede revisão a ${who} e mescla quando aprovarem`;
+      case "zh-Hans":
+        return `你的点击会请 ${who} 审查，他们批准后合并`;
+      case "zh-Hant":
+        return `你的點擊會請 ${who} 審查，他們核准後合併`;
+      case "en-XA":
+        return `[ýöûŕ çļîçķ ášķš ${who}, ţĥéñ ɱéŕĝéš öñçé ţĥéý áþþŕöṽé ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your click asks ‬${who}‮, then merges once they approve‬`;
+    }
+    return `your click asks ${who}, then merges once they approve`;
+  }
+  function settleApprovalDraftAsksOwners(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك تطلب المراجعة من ${who} (مالكو الشيفرة)، ثم تدمج بعد موافقتهم`;
+      case "de":
+        return `dein Klick fragt ${who} (Code-Verantwortliche) und führt zusammen, sobald sie genehmigen`;
+      case "es":
+        return `tu clic pide revisión a ${who} (propietarios del código) y fusiona cuando la aprueben`;
+      case "fr":
+        return `votre clic demande une revue à ${who} (propriétaires du code), puis fusionne une fois qu’ils approuvent`;
+      case "ja":
+        return `クリックで ${who}（コードオーナー）にレビューを依頼し、承認されたらマージします`;
+      case "ko":
+        return `클릭하면 ${who}님(코드 소유자)에게 검토를 요청하고 승인되면 병합해요`;
+      case "pt-BR":
+        return `seu clique pede revisão a ${who} (donos do código) e mescla quando aprovarem`;
+      case "zh-Hans":
+        return `你的点击会请 ${who}（代码所有者）审查，他们批准后合并`;
+      case "zh-Hant":
+        return `你的點擊會請 ${who}（程式碼擁有者）審查，他們核准後合併`;
+      case "en-XA":
+        return `[ýöûŕ çļîçķ ášķš ${who} (çöðé öŵñéŕš), ţĥéñ ɱéŕĝéš öñçé ţĥéý áþþŕöṽé ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your click asks ‬${who}‮ (code owners), then merges once they approve‬`;
+    }
+    return `your click asks ${who} (code owners), then merges once they approve`;
+  }
+  function settleApprovalDraftAsksSomeOwners(input2) {
+    const owners = input2.owners;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك تطلب المراجعة من ${who} (مالكو الشيفرة: ${owners})، ثم تدمج بعد موافقتهم`;
+      case "de":
+        return `dein Klick fragt ${who} (Code-Verantwortliche: ${owners}) und führt zusammen, sobald sie genehmigen`;
+      case "es":
+        return `tu clic pide revisión a ${who} (propietarios del código: ${owners}) y fusiona cuando la aprueben`;
+      case "fr":
+        return `votre clic demande une revue à ${who} (propriétaires du code : ${owners}), puis fusionne une fois qu’ils approuvent`;
+      case "ja":
+        return `クリックで ${who}（コードオーナー: ${owners}）にレビューを依頼し、承認されたらマージします`;
+      case "ko":
+        return `클릭하면 ${who}님(코드 소유자: ${owners})에게 검토를 요청하고 승인되면 병합해요`;
+      case "pt-BR":
+        return `seu clique pede revisão a ${who} (donos do código: ${owners}) e mescla quando aprovarem`;
+      case "zh-Hans":
+        return `你的点击会请 ${who}（代码所有者：${owners}）审查，他们批准后合并`;
+      case "zh-Hant":
+        return `你的點擊會請 ${who}（程式碼擁有者：${owners}）審查，他們核准後合併`;
+      case "en-XA":
+        return `[ýöûŕ çļîçķ ášķš ${who} (çöðé öŵñéŕš: ${owners}), ţĥéñ ɱéŕĝéš öñçé ţĥéý áþþŕöṽé ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your click asks ‬${who}‮ (code owners: ‬${owners}‮), then merges once they approve‬`;
+    }
+    return `your click asks ${who} (code owners: ${owners}), then merges once they approve`;
+  }
+  function settleApprovalDraftEligible(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك ترسله للمراجعة؛ تسمح قواعده لـ ${who} بالموافقة، ثم تدمج بعد الموافقة`;
+      case "de":
+        return `dein Klick sendet ihn zum Review; seine Regeln lassen ${who} genehmigen, dann führt er zusammen, sobald er genehmigt ist`;
+      case "es":
+        return `tu clic la envía a revisión; sus reglas permiten aprobar a ${who} y fusiona cuando se apruebe`;
+      case "fr":
+        return `votre clic l’envoie en revue ; ses règles permettent à ${who} d’approuver, puis il fusionne une fois approuvée`;
+      case "ja":
+        return `クリックでレビューに送ります。ルール上 ${who} が承認でき、承認されたらマージします`;
+      case "ko":
+        return `클릭하면 검토를 요청해요. 규칙상 ${who}님이 승인할 수 있고, 승인되면 병합해요`;
+      case "pt-BR":
+        return `seu clique envia para revisão; as regras permitem que ${who} aprove, e mescla quando for aprovada`;
+      case "zh-Hans":
+        return `你的点击会将它送去审查；按规则 ${who} 可以批准，批准后合并`;
+      case "zh-Hant":
+        return `你的點擊會將它送交審查；依規則 ${who} 可以核准，核准後合併`;
+      case "en-XA":
+        return `[ýöûŕ çļîçķ šéñðš îţ ƒöŕ ŕéṽîéŵ; îţš ŕûļéš ļéţ ${who} áþþŕöṽé, ţĥéñ îţ ɱéŕĝéš öñçé áþþŕöṽéð ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your click sends it for review; its rules let ‬${who}‮ approve, then it merges once approved‬`;
+    }
+    return `your click sends it for review; its rules let ${who} approve, then it merges once approved`;
+  }
+  function settleApprovalDraftNoOne() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لن يُطلب من أحد المراجعة تلقائيًا؛ سمِّ مراجِعًا في رد`;
+      case "de":
+        return `niemand würde automatisch gefragt; nenne in einer Antwort jemanden für das Review`;
+      case "es":
+        return `no se le pediría revisión a nadie automáticamente; indica quién la revisa en una respuesta`;
+      case "fr":
+        return `personne ne serait sollicité automatiquement ; nommez quelqu’un pour la revue dans une réponse`;
+      case "ja":
+        return `自動では誰にも依頼されません。返信でレビュー担当者を指定してください`;
+      case "ko":
+        return `자동으로는 아무에게도 요청하지 않아요. 답장으로 검토할 사람을 알려 주세요`;
+      case "pt-BR":
+        return `ninguém seria chamado para revisar automaticamente; indique quem revisa numa resposta`;
+      case "zh-Hans":
+        return `不会自动请任何人审查；请在回复中指定审查人`;
+      case "zh-Hant":
+        return `不會自動請任何人審查；請在回覆中指定審查人`;
+      case "en-XA":
+        return `[ñö öñé ŵöûļð ƀé ášķéð áûţöɱáţîçáļļý; ñáɱé á ŕéṽîéŵéŕ îñ á ŕéþļý ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮no one would be asked automatically; name a reviewer in a reply‬`;
+    }
+    return `no one would be asked automatically; name a reviewer in a reply`;
+  }
+  function settleApprovalDraftSignInMaySkip() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك تجعله جاهزًا وتدمج فورًا؛ يمكن لتسجيل دخولك الدمج من دون مراجعة`;
+      case "de":
+        return `dein Klick markiert ihn als bereit und führt sofort zusammen; deine Anmeldung darf ohne Review zusammenführen`;
+      case "es":
+        return `tu clic la marca como lista y fusiona de inmediato; tu sesión puede fusionar sin revisión`;
+      case "fr":
+        return `votre clic la marque prête et fusionne aussitôt ; votre connexion peut fusionner sans revue`;
+      case "ja":
+        return `クリックで準備完了にしてすぐにマージします。あなたのサインインはレビューなしでマージできます`;
+      case "ko":
+        return `클릭하면 준비 완료로 표시하고 바로 병합해요. 내 로그인으로는 검토 없이 병합할 수 있어요`;
+      case "pt-BR":
+        return `seu clique marca como pronta e mescla na hora; sua conta conectada pode mesclar sem revisão`;
+      case "zh-Hans":
+        return `你的点击会将它标记为就绪并立即合并；你的登录账号可以不经审查直接合并`;
+      case "zh-Hant":
+        return `你的點擊會將它標記為就緒並立即合併；你的登入帳號可以不經審查直接合併`;
+      case "en-XA":
+        return `[ýöûŕ çļîçķ ɱáŕķš îţ ŕéáðý áñð ɱéŕĝéš áţ öñçé; ýöûŕ šîĝñ-îñ ɱáý ɱéŕĝé ŵîţĥöûţ á ŕéṽîéŵ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your click marks it ready and merges at once; your sign-in may merge without a review‬`;
+    }
+    return `your click marks it ready and merges at once; your sign-in may merge without a review`;
+  }
+  function settleApprovalDraftUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك ترسله للمراجعة، ثم تدمج بعد الموافقة`;
+      case "de":
+        return `dein Klick sendet ihn zum Review und führt zusammen, sobald er genehmigt ist`;
+      case "es":
+        return `tu clic la envía a revisión y fusiona cuando se apruebe`;
+      case "fr":
+        return `votre clic l’envoie en revue, puis fusionne une fois approuvée`;
+      case "ja":
+        return `クリックでレビューに送り、承認されたらマージします`;
+      case "ko":
+        return `클릭하면 검토를 요청하고 승인되면 병합해요`;
+      case "pt-BR":
+        return `seu clique envia para revisão e mescla quando for aprovada`;
+      case "zh-Hans":
+        return `你的点击会将它送去审查，批准后合并`;
+      case "zh-Hant":
+        return `你的點擊會將它送交審查，核准後合併`;
+      case "en-XA":
+        return `[ýöûŕ çļîçķ šéñðš îţ ƒöŕ ŕéṽîéŵ, ţĥéñ ɱéŕĝéš öñçé áþþŕöṽéð ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your click sends it for review, then merges once approved‬`;
+    }
+    return `your click sends it for review, then merges once approved`;
+  }
   function settleApprovalLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -130095,6 +130513,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Cannot merge: ‬${problem}`;
     }
     return `Cannot merge: ${problem}`;
+  }
+  function settleChangeDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسودة · نقرتك تجعلها جاهزة`;
+      case "de":
+        return `Entwurf · dein Klick markiert ihn als bereit`;
+      case "es":
+        return `borrador · tu clic lo marca como listo`;
+      case "fr":
+        return `brouillon · votre clic la marque comme prête`;
+      case "ja":
+        return `ドラフト · クリックで準備完了にします`;
+      case "ko":
+        return `초안 · 클릭하면 준비 완료로 표시돼요`;
+      case "pt-BR":
+        return `rascunho · seu clique o marca como pronto`;
+      case "zh-Hans":
+        return `草稿 · 你点击后会标为就绪`;
+      case "zh-Hant":
+        return `草稿 · 你點擊後會標為就緒`;
+      case "en-XA":
+        return `[ðŕáƒţ · ýöûŕ çļîçķ ɱáŕķš îţ ŕéáðý ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮draft · your click marks it ready‬`;
+    }
+    return `draft · your click marks it ready`;
+  }
+  function settleChangeDraftAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاد طلب السحب الخاص بها مسودة`;
+      case "de":
+        return `sein Pull Request ist wieder ein Entwurf`;
+      case "es":
+        return `su solicitud de incorporación de cambios vuelve a ser un borrador`;
+      case "fr":
+        return `sa demande de tirage est de nouveau un brouillon`;
+      case "ja":
+        return `プルリクエストが再びドラフトになっています`;
+      case "ko":
+        return `끌어오기 요청이 다시 초안이 되었어요`;
+      case "pt-BR":
+        return `a solicitação de pull dela voltou a ser um rascunho`;
+      case "zh-Hans":
+        return `它的拉取请求又变回了草稿`;
+      case "zh-Hant":
+        return `它的 pull request 又變回了草稿`;
+      case "en-XA":
+        return `[îţš þûļļ ŕéǫûéšţ îš á ðŕáƒţ áĝáîñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮its pull request is a draft again‬`;
+    }
+    return `its pull request is a draft again`;
+  }
+  function settleChangeDraftUnanswered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يصل رد على طلب جعلها جاهزة، وما زالت تظهر كمسودة`;
+      case "de":
+        return `die Anfrage, ihn als bereit zu markieren, blieb ohne Antwort, und er ist weiter ein Entwurf`;
+      case "es":
+        return `la solicitud para marcarlo como listo no recibió respuesta y sigue siendo un borrador`;
+      case "fr":
+        return `la demande pour la marquer comme prête est restée sans réponse, et elle est toujours en brouillon`;
+      case "ja":
+        return `準備完了にする要求に応答がなく、まだドラフトのままです`;
+      case "ko":
+        return `준비 완료 요청에 응답이 없었고, 아직 초안으로 보여요`;
+      case "pt-BR":
+        return `o pedido para marcá-lo como pronto ficou sem resposta, e ele ainda aparece como rascunho`;
+      case "zh-Hans":
+        return `标为就绪的请求没有得到回应，它仍显示为草稿`;
+      case "zh-Hant":
+        return `標為就緒的請求沒有得到回應，它仍顯示為草稿`;
+      case "en-XA":
+        return `[ţĥé ŕéáðý ŕéǫûéšţ ĝöţ ñö áñšŵéŕ, áñð îţ šţîļļ ŕéáðš áš á ðŕáƒţ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the ready request got no answer, and it still reads as a draft‬`;
+    }
+    return `the ready request got no answer, and it still reads as a draft`;
   }
   function settleCouldNotDiscard(input2) {
     const problem = input2.problem;
@@ -145582,6 +146081,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeButtonBranch,
     mergeButtonOnceApproved,
     mergeButtonPullRequest,
+    mergeButtonSendForReview,
     mergeButtonWhenChecksPass,
     mergeContinues,
     mergeHeldEarlier,
@@ -145592,6 +146092,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeRefusedUnpushed,
     mergeReviewChangesRunbook,
     mergeReviewChangesRunbookUnnamed,
+    mergeSentForReview,
+    mergeSentForReviewUnnamed,
     mergeSetByFirstMate,
     mergeSetInProject,
     mergeWaitsForReview,
@@ -147335,6 +147837,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsRequireChecksOff,
     settingsProjectsRequireChecksOn,
     settingsProjectsRequireChecksSince,
+    settingsProjectsReviewGate,
+    settingsProjectsReviewGateOff,
+    settingsProjectsReviewGateOn,
+    settingsProjectsReviewGatePull,
+    settingsProjectsReviewGateRules,
     settingsProjectsRigorDescription,
     settingsProjectsRowCare,
     settingsProjectsRowCollapsed,
@@ -148012,6 +148519,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsWebsiteSignInsUnreachable,
     settleApprovalChanges,
     settleApprovalChangesBy,
+    settleApprovalDraftAsks,
+    settleApprovalDraftAsksOwners,
+    settleApprovalDraftAsksSomeOwners,
+    settleApprovalDraftEligible,
+    settleApprovalDraftNoOne,
+    settleApprovalDraftSignInMaySkip,
+    settleApprovalDraftUnknown,
     settleApprovalLabel,
     settleApprovalNoOne,
     settleApprovalSignInMaySkip,
@@ -148020,6 +148534,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleApprovalWaitsOnSomeOwners,
     settleBranchOpenElsewhere,
     settleCannotMerge,
+    settleChangeDraft,
+    settleChangeDraftAgain,
+    settleChangeDraftUnanswered,
     settleCouldNotDiscard,
     settleDiscardedPullOpen,
     settleDiscardedPullOpenThen,
@@ -150241,6 +150758,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeButtonBranch": [],
     "mergeButtonOnceApproved": [],
     "mergeButtonPullRequest": [],
+    "mergeButtonSendForReview": [],
     "mergeButtonWhenChecksPass": [],
     "mergeContinues": [],
     "mergeHeldEarlier": [],
@@ -150251,6 +150769,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeRefusedUnpushed": [],
     "mergeReviewChangesRunbook": ["who"],
     "mergeReviewChangesRunbookUnnamed": [],
+    "mergeSentForReview": ["change", "place", "who"],
+    "mergeSentForReviewUnnamed": ["change", "place"],
     "mergeSetByFirstMate": [],
     "mergeSetInProject": [],
     "mergeWaitsForReview": [],
@@ -151994,6 +152514,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsRequireChecksOff": [],
     "settingsProjectsRequireChecksOn": [],
     "settingsProjectsRequireChecksSince": ["date"],
+    "settingsProjectsReviewGate": [],
+    "settingsProjectsReviewGateOff": [],
+    "settingsProjectsReviewGateOn": [],
+    "settingsProjectsReviewGatePull": ["date", "task"],
+    "settingsProjectsReviewGateRules": ["date"],
     "settingsProjectsRigorDescription": [],
     "settingsProjectsRowCare": ["care"],
     "settingsProjectsRowCollapsed": ["name"],
@@ -152671,6 +153196,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsWebsiteSignInsUnreachable": ["computer"],
     "settleApprovalChanges": [],
     "settleApprovalChangesBy": ["who"],
+    "settleApprovalDraftAsks": ["who"],
+    "settleApprovalDraftAsksOwners": ["who"],
+    "settleApprovalDraftAsksSomeOwners": ["owners", "who"],
+    "settleApprovalDraftEligible": ["who"],
+    "settleApprovalDraftNoOne": [],
+    "settleApprovalDraftSignInMaySkip": [],
+    "settleApprovalDraftUnknown": [],
     "settleApprovalLabel": [],
     "settleApprovalNoOne": [],
     "settleApprovalSignInMaySkip": ["state"],
@@ -152679,6 +153211,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleApprovalWaitsOnSomeOwners": ["owners", "who"],
     "settleBranchOpenElsewhere": [],
     "settleCannotMerge": ["problem"],
+    "settleChangeDraft": [],
+    "settleChangeDraftAgain": [],
+    "settleChangeDraftUnanswered": [],
     "settleCouldNotDiscard": ["problem"],
     "settleDiscardedPullOpen": ["problem"],
     "settleDiscardedPullOpenThen": ["followup", "problem"],
@@ -164630,15 +165165,29 @@ ${FRAME_KEYBOARD_SCRIPT}
      * outside contributor, an empty string to post none, or null for the
      * default line.
      */
-    contributorDisclosure: contributorDisclosureSchema.nullable().optional()
+    contributorDisclosure: contributorDisclosureSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Merges need a review (docs/forge.md, "A project
+     * whose merges need a review"): true opens the crew's pull requests as
+     * drafts that the merge click sends for review; false opens them ready,
+     * and the app records nothing more on its own.
+     */
+    reviewGate: boolean().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
-    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, or several"
+    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
     task: string().optional(),
     head: string().optional(),
     evidence: string().optional()
+  });
+  const reviewGateRecordSchema = object({
+    state: _enum(["on", "off"]),
+    at: number(),
+    from: _enum(["rules", "pull", "person"]),
+    task: string().optional(),
+    number: number().int().positive().optional()
   });
   const repoViewSchema = object({
     id: string(),
@@ -164703,6 +165252,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      * assistance"); absent, the default line.
      */
     contributorDisclosure: contributorDisclosureSchema.optional(),
+    /**
+     * Whether the project's merges need a person's review, and where that was
+     * found (`reviewGateRecordSchema`); absent while nothing says so.
+     */
+    reviewGate: reviewGateRecordSchema.optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an

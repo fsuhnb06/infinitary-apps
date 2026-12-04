@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "دمج الفرع";
 "mergeButtonOnceApproved" = "الدمج بعد الموافقة";
 "mergeButtonPullRequest" = "دمج طلب السحب";
+"mergeButtonSendForReview" = "الإرسال للمراجعة";
 "mergeButtonWhenChecksPass" = "الدمج عند نجاح الفحوصات";
 "mergeContinues" = "تستمر المهمة بعد هذا الدمج.";
 "mergeHeldEarlier" = "عرضت نسخة سابقة من Infinitary هذه البطاقة. يعود الدمج عندما تُعرض البطاقة من جديد. التغيير نفسه لم يتغيّر.";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع، لذلك لم أدمج. على فرد الطاقم أن يدفعها ويعرض البطاقة من جديد.";
 "mergeReviewChangesRunbook" = "طلب %1$@ تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.";
 "mergeReviewChangesRunbookUnnamed" = "طلب أحد المراجعين تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.";
+"mergeSentForReview" = "أُرسل %1$@ للمراجعة؛ وطلب %2$@ المراجعة من %3$@.";
+"mergeSentForReviewUnnamed" = "أُرسل %1$@ للمراجعة على %2$@.";
 "mergeSetByFirstMate" = "ضبطه نائب القبطان لهذه المهمة.";
 "mergeSetInProject" = "مضبوط في إعدادات هذا المشروع.";
 "mergeWaitsForReview" = "ينتظر هذا الدمج إجابتك عن المراجعة:";
@@ -4540,6 +4543,11 @@
 "settingsProjectsRequireChecksOff" = "هذا المشروع لا يشغّل أي فحوصات، لذا تُدمج تغييراته دون انتظار. أول فحص يعمل يعيد تشغيل هذا الخيار.";
 "settingsProjectsRequireChecksOn" = "لا يُدمج التغيير إلا بعد أن تجتاز فحوصاته.";
 "settingsProjectsRequireChecksSince" = "متوقف منذ %1$@.";
+"settingsProjectsReviewGate" = "الدمج يحتاج إلى مراجعة";
+"settingsProjectsReviewGateOff" = "يفتح الطاقم طلبات السحب جاهزة للمراجعة، فيراها زملاؤك في الفريق فورًا.";
+"settingsProjectsReviewGateOn" = "يفتح الطاقم طلبات السحب كمسودات. نقرتك على الدمج ترسل أحدها للمراجعة، ويُدمج بعد الموافقة.";
+"settingsProjectsReviewGatePull" = "مفعّل منذ %1$@، حين احتاج طلب السحب الخاص بـ %2$@ إلى مراجعة.";
+"settingsProjectsReviewGateRules" = "مفعّل منذ %1$@، وفق قواعد الفرع الافتراضي.";
 "settingsProjectsRigorDescription" = "مدى دقة فحص العمل هنا.";
 "settingsProjectsRowCare" = "العناية: %1$@";
 "settingsProjectsRowCollapsed" = "%1$@، مطويّ";
@@ -5205,6 +5213,13 @@
 "settingsWebsiteSignInsUnreachable" = "تعذّر سؤال %1$@ عن مواقعه الآن.";
 "settleApprovalChanges" = "طُلبت تغييرات";
 "settleApprovalChangesBy" = "طلب %1$@ تغييرات";
+"settleApprovalDraftAsks" = "نقرتك تطلب المراجعة من %1$@، ثم تدمج بعد موافقتهم";
+"settleApprovalDraftAsksOwners" = "نقرتك تطلب المراجعة من %1$@ (مالكو الشيفرة)، ثم تدمج بعد موافقتهم";
+"settleApprovalDraftAsksSomeOwners" = "نقرتك تطلب المراجعة من %2$@ (مالكو الشيفرة: %1$@)، ثم تدمج بعد موافقتهم";
+"settleApprovalDraftEligible" = "نقرتك ترسله للمراجعة؛ تسمح قواعده لـ %1$@ بالموافقة، ثم تدمج بعد الموافقة";
+"settleApprovalDraftNoOne" = "لن يُطلب من أحد المراجعة تلقائيًا؛ سمِّ مراجِعًا في رد";
+"settleApprovalDraftSignInMaySkip" = "نقرتك تجعله جاهزًا وتدمج فورًا؛ يمكن لتسجيل دخولك الدمج من دون مراجعة";
+"settleApprovalDraftUnknown" = "نقرتك ترسله للمراجعة، ثم تدمج بعد الموافقة";
 "settleApprovalLabel" = "الموافقة";
 "settleApprovalNoOne" = "مطلوبة، ولم يُطلب من أحد بعد";
 "settleApprovalSignInMaySkip" = "%1$@؛ يمكن لتسجيل دخولك الدمج من دونها";
@@ -5213,6 +5228,9 @@
 "settleApprovalWaitsOnSomeOwners" = "بانتظار %2$@ (مالكو الشيفرة: %1$@)";
 "settleBranchOpenElsewhere" = "الفرع الذي يُدمج فيه مفتوح في مجلد آخر - بدّل ذلك المجلد إلى فرع آخر أولًا";
 "settleCannotMerge" = "تعذّر الدمج: %1$@";
+"settleChangeDraft" = "مسودة · نقرتك تجعلها جاهزة";
+"settleChangeDraftAgain" = "عاد طلب السحب الخاص بها مسودة";
+"settleChangeDraftUnanswered" = "لم يصل رد على طلب جعلها جاهزة، وما زالت تظهر كمسودة";
 "settleCouldNotDiscard" = "تعذّر التجاهل: %1$@";
 "settleDiscardedPullOpen" = "تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: %1$@";
 "settleDiscardedPullOpenThen" = "تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: %2$@. %1$@";

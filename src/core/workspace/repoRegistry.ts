@@ -47,8 +47,11 @@ import {
   type RepoSetupResult,
   type RepoSetupSpec,
   type RepoView,
+  type ReviewGateRecord,
   readsPullRequestChecks,
   repoHostFrom,
+  reviewGateOn,
+  reviewGateRecordSchema,
   runsHereOnly,
 } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
@@ -152,6 +155,7 @@ type Row = {
   batch_gap_minutes?: number | null;
   contributor_disclosure?: string | null;
   file_settings_json?: string | null;
+  review_gate_json?: string | null;
 };
 
 /** Where a new repository goes: a task key of its own, or the existing project it joins by key. */
@@ -161,7 +165,7 @@ type Into = { key?: string | undefined; project?: string | undefined };
 const CLONE_TIMEOUT_MS = 60 * 60 * 1000;
 
 const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json";
 
 function fromRow(
   row: Row,
@@ -200,7 +204,18 @@ function fromRow(
     ...(row.contributor_disclosure != null
       ? { contributorDisclosure: row.contributor_disclosure }
       : {}),
+    ...(row.review_gate_json ? reviewGateOf(row.review_gate_json) : {}),
   };
+}
+
+/** Whether the project's merges need a review; a garbled value reads as nothing said, so pull requests open ready. */
+function reviewGateOf(json: string): { reviewGate?: ReviewGateRecord } {
+  try {
+    const parsed = reviewGateRecordSchema.safeParse(JSON.parse(json));
+    return parsed.success ? { reviewGate: parsed.data } : {};
+  } catch {
+    return {};
+  }
 }
 
 /** The record that the project runs no checks; a garbled value reads as none, so checks hold. */
@@ -897,6 +912,17 @@ export class RepoRegistry {
           this.db
             .prepare("UPDATE repos SET no_checks_json = ? WHERE id = ?")
             .run(changes.requireChecks ? null : JSON.stringify({ at: Date.now() }), id);
+        // The person's own switch, kept either way: an off is never turned on
+        // again by a reading, even one said before anything was recorded.
+        if (
+          changes.reviewGate !== undefined &&
+          (repo.reviewGate === undefined || changes.reviewGate !== reviewGateOn(repo))
+        )
+          this.writeReviewGate(id, {
+            state: changes.reviewGate ? "on" : "off",
+            at: Date.now(),
+            from: "person",
+          });
         if (changes.batchGap !== undefined)
           this.db
             .prepare("UPDATE repos SET batch_gap_minutes = ? WHERE id = ?")
@@ -1121,6 +1147,29 @@ export class RepoRegistry {
     for (const listener of [...this.noChecksListeners])
       listener(next, { kind: "recorded", record });
     return next;
+  }
+
+  /**
+   * Record that a project's merges need a person's review, from its default
+   * branch's rule sets or a pull request its host read as needing one
+   * (docs/forge.md, "A project whose merges need a review"). Anything
+   * already recorded is kept as it is, the person's own off included, so
+   * only the first finding writes.
+   */
+  recordReviewGate(id: string, record: Omit<ReviewGateRecord, "state">): RepoView | undefined {
+    const repo = this.get(id);
+    if (!repo || repo.kind === "personal") return undefined;
+    if (repo.reviewGate) return repo;
+    this.writeReviewGate(id, reviewGateRecordSchema.parse({ ...record, state: "on" }));
+    this.projection?.delete(id);
+    return this.get(id);
+  }
+
+  private writeReviewGate(id: string, record: ReviewGateRecord): void {
+    // i18n-exempt: SQL, never shown
+    this.db
+      .prepare("UPDATE repos SET review_gate_json = ? WHERE id = ?")
+      .run(JSON.stringify(record), id);
   }
 
   /**

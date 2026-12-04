@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "분기 병합";
 "mergeButtonOnceApproved" = "승인되면 병합";
 "mergeButtonPullRequest" = "끌어오기 요청 병합";
+"mergeButtonSendForReview" = "검토 요청 보내기";
 "mergeButtonWhenChecksPass" = "검사를 통과하면 병합";
 "mergeContinues" = "이 병합 뒤에도 작업은 계속돼요.";
 "mergeHeldEarlier" = "이전 버전의 Infinitary가 이 카드를 보여 줬어요. 카드가 다시 표시되면 병합이 다시 생겨요. 변경 자체는 그대로예요.";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "이 작업의 브랜치에 푸시되지 않은 새 커밋이 있어서 병합하지 않았어요. 선원이 그 커밋을 푸시하고 카드를 다시 보여 줘야 해요.";
 "mergeReviewChangesRunbook" = "%1$@님이 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 '끌어오기 요청 댓글'을 켜세요.";
 "mergeReviewChangesRunbookUnnamed" = "검토자가 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 '끌어오기 요청 댓글'을 켜세요.";
+"mergeSentForReview" = "%1$@의 검토를 요청했어요. %2$@에서 %3$@님에게 요청했어요.";
+"mergeSentForReviewUnnamed" = "%2$@에서 %1$@의 검토를 요청했어요.";
 "mergeSetByFirstMate" = "일등항해사가 이 작업에 맞춰 정했어요.";
 "mergeSetInProject" = "이 프로젝트의 설정에서 정했어요.";
 "mergeWaitsForReview" = "이 병합은 검토에 대한 답을 기다려요:";
@@ -4542,6 +4545,11 @@
 "settingsProjectsRequireChecksOff" = "이 프로젝트는 검사를 실행하지 않아서 변경이 기다리지 않고 병합돼요. 검사가 처음 실행되면 이 설정이 다시 켜져요.";
 "settingsProjectsRequireChecksOn" = "변경은 검사를 통과한 뒤에만 병합돼요.";
 "settingsProjectsRequireChecksSince" = "%1$@부터 꺼짐.";
+"settingsProjectsReviewGate" = "병합에 검토 필요";
+"settingsProjectsReviewGateOff" = "선원들이 끌어오기 요청을 검토할 수 있는 상태로 열어서 팀원들이 바로 볼 수 있어요.";
+"settingsProjectsReviewGateOn" = "선원들이 끌어오기 요청을 초안으로 열어요. 병합을 클릭하면 검토를 요청하고, 승인되면 병합돼요.";
+"settingsProjectsReviewGatePull" = "%1$@부터 켜짐. %2$@의 끌어오기 요청에 검토가 필요했어요.";
+"settingsProjectsReviewGateRules" = "%1$@부터 켜짐. 기본 브랜치의 규칙에 따라요.";
 "settingsProjectsRigorDescription" = "여기서 하는 작업을 얼마나 꼼꼼하게 확인할지 정해요.";
 "settingsProjectsRowCare" = "주의 수준: %1$@";
 "settingsProjectsRowCollapsed" = "%1$@, 접힘";
@@ -5207,6 +5215,13 @@
 "settingsWebsiteSignInsUnreachable" = "지금은 %1$@에 사이트 목록을 물어볼 수 없었어요.";
 "settleApprovalChanges" = "변경 요청됨";
 "settleApprovalChangesBy" = "%1$@님이 변경 요청";
+"settleApprovalDraftAsks" = "클릭하면 %1$@님에게 검토를 요청하고 승인되면 병합해요";
+"settleApprovalDraftAsksOwners" = "클릭하면 %1$@님(코드 소유자)에게 검토를 요청하고 승인되면 병합해요";
+"settleApprovalDraftAsksSomeOwners" = "클릭하면 %2$@님(코드 소유자: %1$@)에게 검토를 요청하고 승인되면 병합해요";
+"settleApprovalDraftEligible" = "클릭하면 검토를 요청해요. 규칙상 %1$@님이 승인할 수 있고, 승인되면 병합해요";
+"settleApprovalDraftNoOne" = "자동으로는 아무에게도 요청하지 않아요. 답장으로 검토할 사람을 알려 주세요";
+"settleApprovalDraftSignInMaySkip" = "클릭하면 준비 완료로 표시하고 바로 병합해요. 내 로그인으로는 검토 없이 병합할 수 있어요";
+"settleApprovalDraftUnknown" = "클릭하면 검토를 요청하고 승인되면 병합해요";
 "settleApprovalLabel" = "승인";
 "settleApprovalNoOne" = "필수, 아직 요청받은 사람 없음";
 "settleApprovalSignInMaySkip" = "%1$@. 내 로그인으로는 이것 없이 병합할 수 있습니다";
@@ -5215,6 +5230,9 @@
 "settleApprovalWaitsOnSomeOwners" = "%2$@ 기다리는 중(코드 소유자: %1$@)";
 "settleBranchOpenElsewhere" = "병합할 분기가 다른 폴더에서 열려 있어요. 먼저 그 폴더를 다른 분기로 바꾸세요";
 "settleCannotMerge" = "병합할 수 없어요: %1$@";
+"settleChangeDraft" = "초안 · 클릭하면 준비 완료로 표시돼요";
+"settleChangeDraftAgain" = "끌어오기 요청이 다시 초안이 되었어요";
+"settleChangeDraftUnanswered" = "준비 완료 요청에 응답이 없었고, 아직 초안으로 보여요";
 "settleCouldNotDiscard" = "폐기하지 못했어요: %1$@";
 "settleDiscardedPullOpen" = "폐기했어요. 끌어오기 요청은 프로젝트가 있는 곳에 아직 열려 있어요: %1$@";
 "settleDiscardedPullOpenThen" = "폐기했어요. 끌어오기 요청은 프로젝트가 있는 곳에 아직 열려 있어요: %2$@. %1$@";

@@ -177,6 +177,68 @@ describe("GitLabForge", () => {
       expect((await forge.pull(4)).review).toEqual(review);
     });
 
+    // INF-8759 piece 2: a draft says who marking it ready would ask, "or
+    // says no one would be asked automatically"; unknown never reads as no one.
+    describe("a draft's approval rules", () => {
+      const drafted = (rules: unknown | "fails") =>
+        forgeAnswering((_method, path) => {
+          if (path.endsWith("/merge_requests/4/approval_rules"))
+            return rules === "fails"
+              ? Response.json({ message: "500 Internal Server Error" }, { status: 500 })
+              : Response.json(rules);
+          if (path.endsWith("/merge_requests/4/approvals"))
+            return Response.json({ approved_by: [] });
+          if (path.endsWith("/merge_requests/4/reviewers")) return Response.json([]);
+          return Response.json(
+            request({
+              detailed_merge_status: "draft_status",
+              draft: true,
+              author: { username: "crew-bot" },
+            }),
+          );
+        });
+      // The shape GitLab documents for "Get merge request approval rules".
+      const rule = (fields: Record<string, unknown>) => ({
+        id: 1,
+        name: "rule",
+        rule_type: "regular",
+        eligible_approvers: [],
+        approvals_required: 1,
+        ...fields,
+      });
+
+      it("asks each eligible approver of a rule that wants an approval, code owners marked, leaving out its author", async () => {
+        const { forge } = drafted([
+          rule({
+            rule_type: "code_owner",
+            name: "src/billing/",
+            eligible_approvers: [
+              { id: 3, username: "alice" },
+              { id: 9, username: "crew-bot" },
+            ],
+          }),
+          rule({
+            eligible_approvers: [
+              { id: 4, username: "bob" },
+              { id: 3, username: "alice" },
+            ],
+          }),
+          rule({ approvals_required: 0, eligible_approvers: [{ id: 5, username: "carol" }] }),
+        ]);
+        const pull = await forge.pull(4);
+        expect(pull.readiness).toBe("draft");
+        expect(pull.review?.asks).toEqual([{ name: "alice", codeOwner: true }, { name: "bob" }]);
+        // Review finding eligibility-is-not-notification: GitLab requests none
+        // of them on ready, so they read as who may approve.
+        expect(pull.review?.asksEligible).toBe(true);
+      });
+
+      it("asks no one without a rule that wants an approval, and is unknown when the rules cannot be read", async () => {
+        expect((await drafted([]).forge.pull(4)).review?.asks).toEqual([]);
+        expect((await drafted("fails").forge.pull(4)).review).not.toHaveProperty("asks");
+      });
+    });
+
     it("reads no review of a merge request GitLab reads mergeable, and asks nothing more", async () => {
       const { forge, fetcher } = answering({ detailed_merge_status: "mergeable" });
       expect(await forge.pull(4)).not.toHaveProperty("review");
@@ -633,6 +695,45 @@ describe("GitLabForge", () => {
 
 // Intent: INF-4196's approved plan - a batched change's merge card links its compare page
 // "the same way" on GitLab: the project's own compare page from its default branch.
+// INF-8759 piece 2: a project records that its merges need a review from
+// its rules.
+describe("whether a project's approval rules ask for a review", () => {
+  const ruled = (rules: unknown) =>
+    forgeAnswering((_method, path) =>
+      path === `/api/v4${PROJECT}/approval_rules`
+        ? Response.json(rules)
+        : Response.json({}, { status: 404 }),
+    ).forge;
+  const rule = (fields: Record<string, unknown>) => ({
+    id: 1,
+    name: "rule",
+    rule_type: "regular",
+    approvals_required: 1,
+    applies_to_all_protected_branches: false,
+    protected_branches: [],
+    ...fields,
+  });
+
+  it("finds a rule for every branch, every protected branch, or this one by name", async () => {
+    expect(await ruled([rule({})]).reviewRequired("main")).toBe(true);
+    expect(
+      await ruled([rule({ applies_to_all_protected_branches: true })]).reviewRequired("main"),
+    ).toBe(true);
+    expect(
+      await ruled([rule({ protected_branches: [{ id: 2, name: "main" }] })]).reviewRequired("main"),
+    ).toBe(true);
+  });
+
+  it("finds none in a rule for another branch or one that wants no approval", async () => {
+    expect(
+      await ruled([
+        rule({ protected_branches: [{ id: 2, name: "release" }] }),
+        rule({ approvals_required: 0 }),
+      ]).reviewRequired("main"),
+    ).toBe(false);
+  });
+});
+
 describe("a pushed branch's page", () => {
   it("is GitLab's compare page from the default branch, under a nested group", async () => {
     const { forge } = forgeAnswering((_method, path) =>

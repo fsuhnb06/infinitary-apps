@@ -845,6 +845,7 @@ export class KeptApproval {
     let sent: string | undefined;
     const guard: MergeGuard = {
       head,
+      approval: authorization.id,
       prNumber: authorization.target.prNumber,
       unattended,
       approvedAt: authorization.at,

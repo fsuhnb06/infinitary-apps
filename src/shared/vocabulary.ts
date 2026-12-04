@@ -76,6 +76,10 @@ export const MERGE_WORDS = {
   get onceApproved() {
     return m.mergeButtonOnceApproved();
   },
+  /** The crew's draft for a project whose merges need a review: the click marks it ready for review. */
+  get sendForReview() {
+    return m.mergeButtonSendForReview();
+  },
 };
 
 /**

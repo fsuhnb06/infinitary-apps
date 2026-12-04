@@ -4,6 +4,7 @@
   "mergeButtonBranch": "合併分支",
   "mergeButtonOnceApproved": "核准後合併",
   "mergeButtonPullRequest": "合併 pull request",
+  "mergeButtonSendForReview": "送交審查",
   "mergeButtonWhenChecksPass": "檢查通過後合併",
   "mergeContinues": "這次合併後，任務會繼續進行。",
   "mergeHeldEarlier": "這張卡片是由較早版本的 Infinitary 顯示的。卡片重新顯示後，合併按鈕會回來。變更本身沒有變化。",
@@ -14,6 +15,8 @@
   "mergeRefusedUnpushed": "這個任務的分支有尚未推送的較新提交，所以我沒有合併。船員需要推送它們並重新顯示卡片。",
   "mergeReviewChangesRunbook": "{who} 要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。",
   "mergeReviewChangesRunbookUnnamed": "一位審查者要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。",
+  "mergeSentForReview": "已將 {change} 送交審查；{place} 請 {who} 審查。",
+  "mergeSentForReviewUnnamed": "已在 {place} 將 {change} 送交審查。",
   "mergeSetByFirstMate": "由你的大副為這項任務設定。",
   "mergeSetInProject": "依這個專案的設定。",
   "mergeWaitsForReview": "此合併會等你回答審查的問題："

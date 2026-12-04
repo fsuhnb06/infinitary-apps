@@ -2017,6 +2017,7 @@
 "mergeButtonBranch" = "合并分支";
 "mergeButtonOnceApproved" = "批准后合并";
 "mergeButtonPullRequest" = "合并拉取请求";
+"mergeButtonSendForReview" = "送去审查";
 "mergeButtonWhenChecksPass" = "检查通过后合并";
 "mergeContinues" = "这次合并之后，任务还会继续。";
 "mergeHeldEarlier" = "这张卡片是由较早版本的 Infinitary 显示的。卡片重新显示后，合并按钮会回来。更改本身没有变化。";
@@ -2027,6 +2028,8 @@
 "mergeRefusedUnpushed" = "这个任务的分支有尚未推送的更新提交，所以我没有合并。船员需要推送它们并重新显示卡片。";
 "mergeReviewChangesRunbook" = "%1$@ 要求对拉取请求进行修改。你的船员会等你的指示。要让它自行回应审查评论，请在设置的操作手册中打开“拉取请求评论”。";
 "mergeReviewChangesRunbookUnnamed" = "一位审查者要求对拉取请求进行修改。你的船员会等你的指示。要让它自行回应审查评论，请在设置的操作手册中打开“拉取请求评论”。";
+"mergeSentForReview" = "已将 %1$@ 送去审查；%2$@ 请 %3$@ 审查。";
+"mergeSentForReviewUnnamed" = "已在 %2$@ 将 %1$@ 送去审查。";
 "mergeSetByFirstMate" = "由你的大副为此任务设置。";
 "mergeSetInProject" = "在此项目的设置中设定。";
 "mergeWaitsForReview" = "此合并会等你回答审查的问题：";
@@ -4540,6 +4543,11 @@
 "settingsProjectsRequireChecksOff" = "这个项目不运行检查，所以改动不用等待就会合并。第一次有检查运行时，这一项会重新打开。";
 "settingsProjectsRequireChecksOn" = "改动要等检查通过后才会合并。";
 "settingsProjectsRequireChecksSince" = "自 %1$@ 起关闭。";
+"settingsProjectsReviewGate" = "合并需要审查";
+"settingsProjectsReviewGateOff" = "船员们打开的拉取请求可直接审查，所以队友会立刻看到。";
+"settingsProjectsReviewGateOn" = "船员们以草稿形式打开拉取请求。你点击合并会将它送去审查，批准后合并。";
+"settingsProjectsReviewGatePull" = "自 %1$@ 起打开：%2$@ 的拉取请求需要审查。";
+"settingsProjectsReviewGateRules" = "自 %1$@ 起打开：依据默认分支的规则。";
 "settingsProjectsRigorDescription" = "这里的工作要检查得多仔细。";
 "settingsProjectsRowCare" = "把关：%1$@";
 "settingsProjectsRowCollapsed" = "%1$@，已收起";
@@ -5205,6 +5213,13 @@
 "settingsWebsiteSignInsUnreachable" = "暂时无法向 %1$@ 询问它的网站。";
 "settleApprovalChanges" = "已要求修改";
 "settleApprovalChangesBy" = "%1$@ 要求修改";
+"settleApprovalDraftAsks" = "你的点击会请 %1$@ 审查，他们批准后合并";
+"settleApprovalDraftAsksOwners" = "你的点击会请 %1$@（代码所有者）审查，他们批准后合并";
+"settleApprovalDraftAsksSomeOwners" = "你的点击会请 %2$@（代码所有者：%1$@）审查，他们批准后合并";
+"settleApprovalDraftEligible" = "你的点击会将它送去审查；按规则 %1$@ 可以批准，批准后合并";
+"settleApprovalDraftNoOne" = "不会自动请任何人审查；请在回复中指定审查人";
+"settleApprovalDraftSignInMaySkip" = "你的点击会将它标记为就绪并立即合并；你的登录账号可以不经审查直接合并";
+"settleApprovalDraftUnknown" = "你的点击会将它送去审查，批准后合并";
 "settleApprovalLabel" = "批准";
 "settleApprovalNoOne" = "必需，尚未请人审查";
 "settleApprovalSignInMaySkip" = "%1$@；你的登录账号可以不经此审批直接合并";
@@ -5213,6 +5228,9 @@
 "settleApprovalWaitsOnSomeOwners" = "等待 %2$@（代码所有者：%1$@）";
 "settleBranchOpenElsewhere" = "要合并进的分支在另一个文件夹中打开着——请先把那个文件夹切换到其他分支";
 "settleCannotMerge" = "无法合并：%1$@";
+"settleChangeDraft" = "草稿 · 你点击后会标为就绪";
+"settleChangeDraftAgain" = "它的拉取请求又变回了草稿";
+"settleChangeDraftUnanswered" = "标为就绪的请求没有得到回应，它仍显示为草稿";
 "settleCouldNotDiscard" = "无法丢弃：%1$@";
 "settleDiscardedPullOpen" = "已丢弃。它的拉取请求在项目托管处仍处于打开状态：%1$@";
 "settleDiscardedPullOpenThen" = "已丢弃。它的拉取请求在项目托管处仍处于打开状态：%2$@。%1$@";
