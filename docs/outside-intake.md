@@ -5,7 +5,7 @@ GitHub sorts every arrival with no model: forms, labels, the required checks and
 Six times each day an Automation rule starts one intake round: one crewmate reads what changed since the crew last answered, as text, and drafts a reply for each item.
 The round sends nothing itself.
 A reply or run approval that plainly follows this method, with nothing odd about it ("What is odd"), goes into one follow-up the round files, and a send task that never reads the item checks each claim against the task record, the project's own files and the item's newest version, and sends what the maintainer's intake direction covers, with no click ("The send task").
-Everything else waits until a maintainer ticks it on the round's approval card (a second one only for the `declined` reply drafted after Don't file on an issue's offer row, or the label and reply drafted after Welcome a pull request, "After the click"), and no work starts from an issue until the maintainer picks its offer row there.
+Everything else waits until a maintainer ticks it on the round's approval card (a second one only for the `declined` reply drafted after Don't file on an issue's offer row, "After the click"), and no work starts from an issue until the maintainer picks its offer row there.
 A new bug's or idea's first reply is a plain reply like any other, so it goes out within its round and only its offer row waits for the maintainer's pick.
 A pull request's review starts on its own once every check passed on it, or, for one labeled `edits checks`, once its runs wait for the maintainer's approval, and only the maintainer's click merges it.
 Every bug is reproduced before it is fixed, and an idea whose case is a number is built on only once the crew reproduced its author's measurement.
