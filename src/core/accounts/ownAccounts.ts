@@ -2,12 +2,7 @@ import type { CutOff } from "@shared/authFailure";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import { KEYCHAIN_VALUE_FAILURE_THERE, type QuotaSnapshotView } from "@shared/quota";
 import type { ClaudeAccess } from "../claude/claudeAccess";
-import {
-  claudeCredentialStamp,
-  clearKeychainLock,
-  defaultClaudeConfigDir,
-  readClaudeStore,
-} from "../claude/claudeQuota";
+import { claudeCredentialStamp, clearKeychainLock, readClaudeStore } from "../claude/claudeQuota";
 import type { HostKeychain } from "../host";
 import {
   type AccountStore,
@@ -39,7 +34,8 @@ import { CredentialHealthService } from "./credentialHealthService";
 export type OwnAccountsOptions = {
   paths: Pick<AppPaths, "accountsDir">;
   store: AccountStoreOptions;
-  claude: OwnClaude;
+  /** Its terminal folder is the store's `claudeConfigDir`, so allowance and model lists read one folder. */
+  claude: Omit<OwnClaude, "configDir">;
   now?: () => number;
 };
 
@@ -47,12 +43,8 @@ export type OwnAccountsOptions = {
 export type OwnClaude = {
   /** Access an organization or the person set up for Claude Code (`ClaudeAuthBackend.access`). */
   access: () => Promise<ClaudeAccess | undefined>;
-  /**
-   * The terminal's folder, where an account connected before accounts had
-   * folders keeps its login; `defaultClaudeConfigDir` unless a computer
-   * that runs work names another.
-   */
-  configDir?: () => string;
+  /** The terminal's folder, where an account connected before accounts had folders keeps its login. */
+  configDir: () => string;
   keychain: HostKeychain;
   /**
    * Whether a read may let macOS ask about the saved passwords. At the home
@@ -137,7 +129,15 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
     },
     now,
   });
-  return { ...store, health, allowance: ownAllowance(store, options.claude, now) };
+  return {
+    ...store,
+    health,
+    allowance: ownAllowance(
+      store,
+      { ...options.claude, configDir: options.store.claudeConfigDir },
+      now,
+    ),
+  };
 }
 
 /**
@@ -164,7 +164,7 @@ export function ownAllowance(
     accountId: string,
     asked?: { allowPrompt?: boolean },
   ): Promise<ManagedAuth | undefined> => {
-    const dir = claudeFolderOf(vault, accountId, claude.configDir ?? defaultClaudeConfigDir);
+    const dir = claudeFolderOf(vault, accountId, claude.configDir);
     if (dir === undefined) return vault.resolveForQuota(accountId);
     // Access set up for Claude Code serves no subscription allowance, and
     // its sign-in is not the store's: the store is not read.

@@ -102,7 +102,6 @@ describe.each([
       },
       claude: {
         access: async () => undefined,
-        configDir: () => join(dataDir, "claude"),
         keychain: absentKeychain,
         mayAsk,
       },
