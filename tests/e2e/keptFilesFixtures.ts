@@ -9,13 +9,29 @@ import { join } from "node:path";
  * @journey-area src/core/tasks/keptWorkingFiles.ts
  */
 
-export type KeptTaskSeed = { key: string; closedAt: number; evidenceBytes: number };
+/**
+ * `keptAt` is when the files moved into the folder. Without it the app reads
+ * them as kept before any Remove, so every recorded Remove deletes them
+ * (`keptEntrySchema` in src/core/tasks/keptFilesFolder.ts).
+ */
+export type KeptTaskSeed = {
+  key: string;
+  closedAt: number;
+  evidenceBytes: number;
+  keptAt?: number;
+};
 
 export function seedKeptFiles(userDataDir: string, tasks: readonly KeptTaskSeed[]): string {
   const keptDir = join(userDataDir, "kept-files");
   mkdirSync(keptDir, { recursive: true, mode: 0o700 });
-  const entries = tasks.map(({ key, closedAt, evidenceBytes }) => {
-    const entry = { taskId: `task-${key}`, key, closedAt, bytes: evidenceBytes };
+  const entries = tasks.map(({ key, closedAt, evidenceBytes, keptAt }) => {
+    const entry = {
+      taskId: `task-${key}`,
+      key,
+      closedAt,
+      bytes: evidenceBytes,
+      ...(keptAt !== undefined ? { keptAt } : {}),
+    };
     mkdirSync(join(keptDir, key, "evidence"), { recursive: true, mode: 0o700 });
     writeFileSync(join(keptDir, key, "evidence", "after.png"), "x".repeat(evidenceBytes));
     writeFileSync(join(keptDir, key, ".kept.json"), JSON.stringify(entry));

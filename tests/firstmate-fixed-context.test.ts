@@ -519,7 +519,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   {
     rule: "removing an added panel is personalize",
     home: { tool: "personalize" },
-    says: "takes an added panel away with its data",
+    says: "takes an added panel away. Saved data stays if another panel shares it.",
   },
   {
     rule: "where a card's task id comes from",

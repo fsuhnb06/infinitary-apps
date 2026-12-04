@@ -1,0 +1,13 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "personalize-ledger-shared-panel-data",
+      "reason": "A test of the words the first mate is served now expects the panel removal tool's new description, which says saved data another panel shares stays; only the test changes."
+    },
+    {
+      "id": "kept-files-journey-kept-after-remove",
+      "reason": "A journey's seeded kept files now say when they were kept, as the app records it, so the files it seeds after a Remove stay until the purge it checks; only the test changes."
+    }
+  ]
+}
