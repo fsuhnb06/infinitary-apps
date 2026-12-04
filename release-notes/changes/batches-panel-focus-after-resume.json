@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "batches-panel-focus-after-resume",
+      "kind": "fix",
+      "area": "projects",
+      "title": "The keyboard lands on Pause after Resume in the Batches panel",
+      "body": "After you pressed Resume or Pause in the Batches panel from the keyboard, the focus sometimes landed on the batch or the waiting row instead of the button that took its place. It now waits until the panel shows the new state, so Resume always hands the keyboard to Pause and Pause to Resume.",
+      "noPicture": "The panel looks the same; only where the keyboard lands after a press changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
