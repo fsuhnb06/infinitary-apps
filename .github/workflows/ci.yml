@@ -239,10 +239,12 @@ jobs:
         # Scope Node headers to this install, never to Electron rebuilds.
         env:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
-      # How many parts the tests this change reaches take, each at most 900
-      # measured seconds (scripts/unit-repeats.ts, REACH_PART_SECONDS), so a
-      # wide change's reader step ends inside its limit on a slow machine as
-      # on a quick one (INF-5493). reached-tests and reached-tests-parts run
+      # How many parts the tests this change reaches take: as many of the
+      # first four as they fill with at least 120 measured seconds each
+      # (scripts/unit-repeats.ts, REACH_PART_FLOOR), and enough that each holds
+      # at most 900 (REACH_PART_SECONDS), so a wide change's reader step ends
+      # inside its limit on a slow machine as on a quick one (INF-5493).
+      # reached-tests and reached-tests-parts run
       # the first four at once; this step names any past them, which
       # reached-tests-wide-parts starts when this job ends. A few seconds,
       # before the typecheck, so a typecheck or lint failure still lets every
@@ -388,7 +390,8 @@ jobs:
   # with no `needs` (INF-8593's velocity review, the captain's pick "Start
   # later test parts together with part 1"): each finds the change's base,
   # installs and counts the parts itself, and ends there when the version
-  # needs fewer, about a minute, which most changes do. It skips with
+  # needs fewer, about a minute, as a change whose tests hold under 240
+  # measured seconds does (REACH_PART_FLOOR). It skips with
   # reached-tests, and on a branch built on a batch's version stops after
   # its base step.
   reached-tests-parts:

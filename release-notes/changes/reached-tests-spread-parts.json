@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "reached-tests-spread-parts",
+      "reason": "The branch check now spreads the tests a change reaches over the four test machines it already starts, each holding at least 120 measured seconds, instead of running up to 900 on the first alone; only how the project checks itself changes."
+    }
+  ]
+}

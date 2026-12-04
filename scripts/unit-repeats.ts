@@ -184,19 +184,41 @@ export function reachTimings(): ShardTimings {
 }
 
 /**
- * The selection split into the fewest parts of at most `most` measured seconds, each part on a machine of its own,
- * side by side (ci.yml's reached-tests runs the first, reached-tests-parts the next ones up to REACH_PARTS_AT_ONCE,
- * reached-tests-wide-parts any past those), so a wider change takes more machines instead of a longer step. The parts are balanced by measured time (scripts/shard-balance.ts), and every
- * machine computes the same parts from the same version.
+ * The fewest measured seconds each part holds when the parts that start at once share a selection (INF-8949's
+ * velocity review, the captain's pick "Split a branch check's reached tests across the four part machines it already
+ * starts, with a floor per part"). Parts 2 to REACH_PARTS_AT_ONCE start beside the first on every change, so a part
+ * they take costs only its own Chromium, test tools and Vitest start, about half a minute; 120 measured seconds is
+ * about a minute at the usual pace, so a part this light still takes more off the first part than it adds, while a
+ * lighter one would mostly start Vitest.
+ */
+export const REACH_PART_FLOOR = 120;
+
+/**
+ * The selection split into parts, each on a machine of its own, side by side (ci.yml's reached-tests runs the first,
+ * reached-tests-parts the next ones up to REACH_PARTS_AT_ONCE, reached-tests-wide-parts any past those). A selection
+ * takes as many of the parts that start at once as it fills with at least `floor` measured seconds each, and never
+ * fewer than the parts of at most `most` that keep each machine inside its limit, so a wider change takes more
+ * machines instead of a longer step. The parts are balanced by measured time (scripts/shard-balance.ts); a count whose
+ * lightest part would fall under the floor, as when one long file holds most of the time, gives way to the next lower
+ * one. Every machine computes the same parts from the same version.
  */
 export function reachParts(
   files: readonly string[],
   timings: ShardTimings,
   most = REACH_PART_SECONDS,
+  floor = REACH_PART_FLOOR,
 ): string[][] {
-  const total = [...fileWeights(files, timings).values()].reduce((sum, seconds) => sum + seconds, 0);
-  const count = Math.max(1, Math.min(files.length, Math.ceil(total / most)));
-  return balanceShards(files, count, timings).map((part) => part.toSorted());
+  const weights = fileWeights(files, timings);
+  const total = [...weights.values()].reduce((sum, seconds) => sum + seconds, 0);
+  const fewest = Math.max(1, Math.min(files.length, Math.ceil(total / most)));
+  const spread = Math.min(files.length, REACH_PARTS_AT_ONCE, Math.floor(total / floor));
+  const held = (part: readonly string[]) =>
+    part.reduce((sum, file) => sum + (weights.get(file) ?? 0), 0);
+  for (let count = spread; count > fewest; count--) {
+    const parts = balanceShards(files, count, timings);
+    if (Math.min(...parts.map(held)) >= floor) return parts.map((part) => part.toSorted());
+  }
+  return balanceShards(files, fewest, timings).map((part) => part.toSorted());
 }
 
 /**
@@ -489,7 +511,7 @@ function main(): void {
     if (parts.length > 1)
       lines.push(
         "",
-        `These files hold about ${seconds(run)} measured seconds, more than the ${REACH_PART_SECONDS} one part holds, so they run as ${parts.length} parts on as many machines side by side.`,
+        `These files hold about ${seconds(run)} measured seconds, so they run as ${parts.length} parts on as many machines side by side: a part holds at least ${REACH_PART_FLOOR} and at most ${REACH_PART_SECONDS}, give or take one file.`,
         ...(mine === run
           ? []
           : [
