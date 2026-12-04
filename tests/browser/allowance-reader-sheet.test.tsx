@@ -17,7 +17,7 @@ import { openSize, openWindow } from "./window";
  * the row's menu open the sheet, Check now shows what one run read, and
  * only the person's press on Run it and save, after the whole command is
  * shown, sets it. Its format button opens the docs site's section on the
- * JSON a reader prints, which the captain asked the sheet to link. Once Settings, Intelligence is open, command search and
+ * JSON a reader prints. Once Settings, Intelligence is open, command search and
  * the row's menu are walked with the arrow keys and picked with Enter, and
  * each button on the sheet is reached with Tab and pressed with Enter. The
  * row's actions button is focused directly, in place of tabbing to it.

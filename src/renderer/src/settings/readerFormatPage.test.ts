@@ -4,7 +4,7 @@ import { readerFormatPage } from "./AllowanceReaderSheet";
 
 /**
  * The allowance reader sheet links the docs site's section on the JSON a
- * reader prints, which the captain asked for, in the person's language.
+ * reader prints, in the person's language.
  * Each language's page must keep the section, or the link lands at the top
  * of the page: a translated heading names its id as `{#id}`, and an English
  * heading's id is its words in lowercase joined by hyphens.
