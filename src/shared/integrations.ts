@@ -159,6 +159,12 @@ export const INTEGRATION_NAME_MAX = 64;
 /** One name shared by saved settings, Settings and the crew's lookup. */
 export const integrationNameSchema = z.string().trim().min(1).max(INTEGRATION_NAME_MAX);
 
+/**
+ * One browser sign-in's attempt: Cancel and Open the page again name it so
+ * they act on that attempt alone, never on a later one for the same name.
+ */
+export const integrationSignInAttemptSchema = z.string().min(1).max(64);
+
 /** Why the app gave an existing connection a distinct name (INF-882). */
 export const integrationRenameSchema = z.strictObject({
   from: integrationNameSchema,
@@ -410,10 +416,15 @@ export const integrationsViewSchema = z
       .optional(),
     /**
      * A sign-in waiting for the person's browser that said which page it
-     * opened (an MCP server's): the name it is for, and the page's address.
+     * opened (an MCP server's): the name it is for, its attempt and the
+     * page's address. An older home names no attempt.
      */
     signingIn: z
-      .object({ name: integrationNameSchema, page: z.string().min(1).max(8192) })
+      .object({
+        name: integrationNameSchema,
+        attempt: integrationSignInAttemptSchema.optional(),
+        page: z.string().min(1).max(8192),
+      })
       .strict()
       .optional(),
   })
@@ -530,10 +541,13 @@ export type IntegrationMcpAdd = z.infer<typeof integrationMcpAddSchema>;
 
 /**
  * How Settings adds an MCP server: `signIn` lets a server that asks for a
- * sign-in open it in the person's browser. The first mate's addition never
- * passes it.
+ * sign-in open it in the person's browser, under the window's own
+ * `attempt` when it names one (the `integration-sign-in-attempts` contract
+ * change). The first mate's addition never passes it.
  */
-export const integrationAddHowSchema = z.object({ signIn: z.literal(true) }).strict();
+export const integrationAddHowSchema = z
+  .object({ signIn: z.literal(true), attempt: integrationSignInAttemptSchema.optional() })
+  .strict();
 export type IntegrationAddHow = z.infer<typeof integrationAddHowSchema>;
 
 /** The words Settings -> Integrations shows, and the host card's button that opens it. */

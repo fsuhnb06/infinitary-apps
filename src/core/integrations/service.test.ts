@@ -432,6 +432,83 @@ describe("One owner for integration names (INF-946)", () => {
     ).toThrow("An integration is already named Studio-notes. Choose another name.");
   });
 
+  // INF-8837 problem 2: a page that shows an error and never comes back held
+  // the wait, and the MCP form's Connect, until the person pressed Cancel.
+  it("ends a sign-in whose page never comes back, and says it timed out", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const { service } = open([browserKind().binding]);
+      const integrations = service();
+      const refusal = integrations.signIn("stand-in").then(
+        () => "signed in",
+        (error: Error) => error.message,
+      );
+      let settled = false;
+      void refusal.then(() => (settled = true));
+      // The 15 minutes `integrationsSignInTimedOut` promises in every language.
+      await vi.advanceTimersByTimeAsync(15 * 60_000 - 1_000);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(settled).toBe(true);
+      expect(await refusal).toBe(
+        "The sign-in to Stand-in timed out: nothing came back from its page in 15 minutes. Try again.",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  /** MCP servers whose additions open a sign-in page and wait until it ends. */
+  function signInServers() {
+    const reopened: string[] = [];
+    const binding: IntegrationBinding = {
+      kind: "mcp",
+      many: true,
+      connections: () => [],
+      add: (input, _claim, handle) =>
+        new Promise<string>((_resolve, reject) => {
+          const { name } = input as { name: string };
+          handle?.signal.addEventListener("abort", () => reject(new Error("ended")));
+          const page = `https://sign-in.example/${encodeURIComponent(name)}`;
+          handle?.opened({ page, again: async () => void reopened.push(page) });
+        }),
+      check: async () => {},
+      remove: () => {},
+      call: async () => ({ text: "answered" }),
+    };
+    return { binding, reopened };
+  }
+
+  // INF-8837 problem 1's review: a refilled MCP form ends its own server's
+  // sign-in, never one another window or a retry started since, even under
+  // the same name once the first let it go.
+  it("ends and reopens a sign-in only by the attempt it was for", async () => {
+    const mcp = signInServers();
+    const { service } = open([mcp.binding]);
+    const integrations = service();
+    const first = integrations.add("mcp", { name: "Notes" }, true, "first-form");
+    expect(integrations.view().signingIn).toMatchObject({ name: "Notes", attempt: "first-form" });
+    integrations.cancelSignIn("first-form");
+    await expect(first).rejects.toThrow("The sign-in was cancelled.");
+
+    const second = integrations.add("mcp", { name: "Notes" }, true, "second-form");
+    let settled = false;
+    void second.catch(() => {}).finally(() => (settled = true));
+    await expect(integrations.openSignInPage("first-form")).rejects.toThrow(
+      "No sign-in is waiting.",
+    );
+    integrations.cancelSignIn("first-form");
+    // A cancelled sign-in has settled by the next turn of the event loop.
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(settled).toBe(false);
+    expect(mcp.reopened).toEqual([]);
+
+    await integrations.openSignInPage("second-form");
+    expect(mcp.reopened).toEqual(["https://sign-in.example/Notes"]);
+    integrations.cancelSignIn("second-form");
+    await expect(second).rejects.toThrow("The sign-in was cancelled.");
+  });
+
   it("holds the name a sign-in will take until it comes back or is cancelled", async () => {
     const mcp = servers([]);
     const browser = browserKind();

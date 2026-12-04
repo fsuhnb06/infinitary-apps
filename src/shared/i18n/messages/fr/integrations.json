@@ -152,5 +152,6 @@
   "integrationsSignInPageAt": "La page est sur {host}.",
   "integrationsSignInPageNotSignedIn": "Non connecté à {name}. Vous pouvez fermer cet onglet et revenir à Infinitary.",
   "integrationsSignInPageSignedIn": "Connecté à {name}. Vous pouvez fermer cet onglet et revenir à Infinitary.",
+  "integrationsSignInTimedOut": "La connexion à {name} a expiré : sa page n’a rien renvoyé en 15 minutes. Réessayez.",
   "integrationsSignInWaiting": "Terminez la connexion à {name} dans votre navigateur."
 }

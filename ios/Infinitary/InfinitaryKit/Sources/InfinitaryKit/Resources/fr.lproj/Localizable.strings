@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "La page est sur %1$@.";
 "integrationsSignInPageNotSignedIn" = "Non connecté à %1$@. Vous pouvez fermer cet onglet et revenir à Infinitary.";
 "integrationsSignInPageSignedIn" = "Connecté à %1$@. Vous pouvez fermer cet onglet et revenir à Infinitary.";
+"integrationsSignInTimedOut" = "La connexion à %1$@ a expiré : sa page n’a rien renvoyé en 15 minutes. Réessayez.";
 "integrationsSignInWaiting" = "Terminez la connexion à %1$@ dans votre navigateur.";
 "keptCap" = "Fusion impossible pour l’instant : elle attend votre réponse au sujet de ses tentatives de réparation. Votre fusion est conservée pour après.";
 "keptChecks" = "Votre fusion attend : les vérifications n’ont pas toutes réussi. Votre approbation est conservée. Si une correction change le travail, son équipier vous redemande ; sinon la fusion s’exécute quand ses vérifications réussissent.";

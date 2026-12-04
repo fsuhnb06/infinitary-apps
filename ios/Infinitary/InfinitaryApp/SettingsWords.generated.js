@@ -16877,6 +16877,12 @@ ${events}` : prompt;
        * carry more than four (docs/composer.md, "Paste and limits").
        */
       pictureSets: literal(true).optional(),
+      /**
+       * The first mate's computer names each browser sign-in's attempt (the
+       * `integration-sign-in-attempts` contract change), so Settings →
+       * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
+       */
+      signInAttempts: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**

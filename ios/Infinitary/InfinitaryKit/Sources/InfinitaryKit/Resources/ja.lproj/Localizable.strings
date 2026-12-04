@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "ページは %1$@ にあります。";
 "integrationsSignInPageNotSignedIn" = "%1$@ にサインインしていません。このタブを閉じて Infinitary に戻れます。";
 "integrationsSignInPageSignedIn" = "%1$@ にサインインしました。このタブを閉じて Infinitary に戻れます。";
+"integrationsSignInTimedOut" = "%1$@ のサインインがタイムアウトしました。15 分以内にページから応答がありませんでした。もう一度お試しください。";
 "integrationsSignInWaiting" = "ブラウザで %1$@ へのサインインを完了してください。";
 "keptCap" = "まだマージできません：修正の試行について、あなたの回答を待っています。マージの承認はその後のために残ります。";
 "keptChecks" = "マージは待機中です：チェックがまだすべて合格していません。承認はそのまま残ります。修正で作業が変わる場合は担当の乗組員が改めて確認し、そうでなければチェックに合格した時点でマージが実行されます。";

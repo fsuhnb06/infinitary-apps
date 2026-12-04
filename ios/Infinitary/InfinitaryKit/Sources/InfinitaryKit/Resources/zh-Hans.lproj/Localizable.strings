@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "页面位于 %1$@。";
 "integrationsSignInPageNotSignedIn" = "未登录 %1$@。你可以关闭此标签页，回到 Infinitary。";
 "integrationsSignInPageSignedIn" = "已登录 %1$@。你可以关闭此标签页，回到 Infinitary。";
+"integrationsSignInTimedOut" = "%1$@ 的登录已超时：15 分钟内页面没有返回任何内容。请重试。";
 "integrationsSignInWaiting" = "请在浏览器中完成 %1$@ 的登录。";
 "keptCap" = "暂时无法合并：它在等你对修复尝试作出答复。你的合并会保留到那之后。";
 "keptChecks" = "你的合并在等待：检查尚未全部通过。你的批准已保留。如果修复改变了工作，它的船员会再问你一次；否则检查通过后就会合并。";

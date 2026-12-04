@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "mcp-sign-in-waits",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Adding MCP servers that sign in no longer gets stuck on an old sign-in",
+      "body": "When your first mate offers two MCP servers that sign in, each now gets its own card instead of the second replacing the first. Opening the form for another server while a sign-in waits ends that sign-in, so the form offers Connect for the new server. A sign-in whose page never comes back ends after 15 minutes and says it timed out. And your first mate can offer the form when you ask for it in a reply under a crewmate's card, or while it is busy with a crewmate's report.",
+      "noPicture": "The fixed form looks as it always did, with Connect; the fix removes a wait for another server rather than adding anything to see.",
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

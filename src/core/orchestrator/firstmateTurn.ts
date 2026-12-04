@@ -36,8 +36,13 @@ export type FirstmateTurn = {
   closingText?: string;
   delivered: boolean;
   replyFacts: ReplyFacts;
-  /** Exact inputs waiting for the backend's read witness, in send order. */
-  pendingReads: { sha: string; asks: string[]; inboxIds: number[] }[];
+  /**
+   * Exact inputs waiting for the backend's read witness, in send order.
+   * `steered` marks the captain's words steered into a running turn: once
+   * the model reads them, the turn is the captain's for hands cards
+   * (`appWake`), never when the session merely queues them (INF-8837).
+   */
+  pendingReads: { sha: string; asks: string[]; inboxIds: number[]; steered?: true }[];
   read: Set<string>;
   /** The automation runs, clicks and reports the running turn has read, in reading order. */
   originsRead: TurnOrigin[];

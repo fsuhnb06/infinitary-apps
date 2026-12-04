@@ -164,5 +164,6 @@
   "integrationsSignInPageAt": "الصفحة على {host}.",
   "integrationsSignInPageNotSignedIn": "لم يتم تسجيل الدخول إلى {name}. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.",
   "integrationsSignInPageSignedIn": "تم تسجيل الدخول إلى {name}. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.",
+  "integrationsSignInTimedOut": "انتهت مهلة تسجيل الدخول إلى {name}: لم يرجع شيء من صفحته خلال 15 دقيقة. حاول مرة أخرى.",
   "integrationsSignInWaiting": "أكمل تسجيل الدخول إلى {name} في متصفحك."
 }

@@ -871,12 +871,18 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:integrations:sign-in-again", () =>
           invoke("inf:integrations:sign-in-again", id),
         ),
-      openSignInPage: () => invoke("inf:integrations:sign-in-page"),
+      openSignInPage: (only) =>
+        only
+          ? invoke("inf:integrations:sign-in-page", only)
+          : invoke("inf:integrations:sign-in-page"),
       signIn: (kind, consent) =>
         readableRequest("inf:integrations:sign-in", () =>
           invoke("inf:integrations:sign-in", kind, consent),
         ),
-      cancelSignIn: () => invoke("inf:integrations:sign-in-cancel"),
+      cancelSignIn: (only) =>
+        only
+          ? invoke("inf:integrations:sign-in-cancel", only)
+          : invoke("inf:integrations:sign-in-cancel"),
       signInReturn: (id, address) => invoke("inf:integrations:sign-in-return", { id, address }),
       linkInbox: () => invoke("inf:integrations:inbox-link"),
       configure: (id, patch) =>

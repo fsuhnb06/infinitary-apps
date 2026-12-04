@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "頁面位於 %1$@。";
 "integrationsSignInPageNotSignedIn" = "未登入 %1$@。你可以關閉此分頁，回到 Infinitary。";
 "integrationsSignInPageSignedIn" = "已登入 %1$@。你可以關閉此分頁，回到 Infinitary。";
+"integrationsSignInTimedOut" = "%1$@ 的登入已逾時：15 分鐘內頁面沒有傳回任何內容。請再試一次。";
 "integrationsSignInWaiting" = "請在瀏覽器中完成登入 %1$@。";
 "keptCap" = "還不能合併：它正在等你回覆修正次數的問題。你的合併會保留到那之後。";
 "keptChecks" = "你的合併正在等待：檢查還沒有全部通過。你的核准會保留。如果修正改變了內容，船員會再問你一次；否則檢查通過後就會合併。";

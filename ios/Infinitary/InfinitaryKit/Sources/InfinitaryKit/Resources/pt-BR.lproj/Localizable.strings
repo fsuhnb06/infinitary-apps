@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "A página está em %1$@.";
 "integrationsSignInPageNotSignedIn" = "Login não feito no %1$@. Você pode fechar esta aba e voltar ao Infinitary.";
 "integrationsSignInPageSignedIn" = "Login feito no %1$@. Você pode fechar esta aba e voltar ao Infinitary.";
+"integrationsSignInTimedOut" = "O login no %1$@ expirou: a página não devolveu nada em 15 minutos. Tente de novo.";
 "integrationsSignInWaiting" = "Termine de fazer login no %1$@ no seu navegador.";
 "keptCap" = "Ainda não é possível mesclar: ela aguarda sua resposta sobre as tentativas de correção. Sua mesclagem fica guardada para depois disso.";
 "keptChecks" = "Sua mesclagem aguarda: nem todas as verificações passaram. Sua aprovação está guardada. Se uma correção mudar o trabalho, o tripulante pergunta de novo; caso contrário, a mesclagem acontece quando as verificações passarem.";

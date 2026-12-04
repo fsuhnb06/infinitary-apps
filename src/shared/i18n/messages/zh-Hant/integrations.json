@@ -144,5 +144,6 @@
   "integrationsSignInPageAt": "頁面位於 {host}。",
   "integrationsSignInPageNotSignedIn": "未登入 {name}。你可以關閉此分頁，回到 Infinitary。",
   "integrationsSignInPageSignedIn": "已登入 {name}。你可以關閉此分頁，回到 Infinitary。",
+  "integrationsSignInTimedOut": "{name} 的登入已逾時：15 分鐘內頁面沒有傳回任何內容。請再試一次。",
   "integrationsSignInWaiting": "請在瀏覽器中完成登入 {name}。"
 }

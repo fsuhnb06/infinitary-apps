@@ -1258,8 +1258,8 @@ export type FirstmateApi = {
     ) => Promise<{ id: string; view: IntegrationsView }>;
     /** Sign an MCP server's row in again in the person's browser; Always allow on its actions ends. */
     signInAgain: (id: string) => Promise<IntegrationsView>;
-    /** Open the waiting sign-in's page once more. */
-    openSignInPage: () => Promise<IntegrationsView>;
+    /** Open the waiting sign-in's page once more; with `attempt`, only that attempt's page. */
+    openSignInPage: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
      * Sign in to a kind that signs in in the person's browser (Google): it
      * opens the page there and answers once the browser comes back. A kind
@@ -1269,8 +1269,8 @@ export type FirstmateApi = {
       kind: IntegrationKind,
       consent?: IntegrationSignInConsent,
     ) => Promise<{ id: string; view: IntegrationsView }>;
-    /** End the sign-in waiting for the browser. */
-    cancelSignIn: () => Promise<IntegrationsView>;
+    /** End the sign-in waiting for the browser; with `attempt`, only that attempt. */
+    cancelSignIn: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
      * On a computer that controls a first mate: the address the browser ended
      * on, pasted, for the sign-in there whose return this computer could not

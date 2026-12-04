@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "The page is at %1$@.";
 "integrationsSignInPageNotSignedIn" = "Not signed in to %1$@. You can close this tab and go back to Infinitary.";
 "integrationsSignInPageSignedIn" = "Signed in to %1$@. You can close this tab and go back to Infinitary.";
+"integrationsSignInTimedOut" = "The sign-in to %1$@ timed out: nothing came back from its page in 15 minutes. Try again.";
 "integrationsSignInWaiting" = "Finish signing in to %1$@ in your browser.";
 "keptCap" = "Cannot merge yet: it is waiting for your answer about its repair attempts. Your merge is kept for after that.";
 "keptChecks" = "Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again; otherwise the merge runs when its checks pass.";

@@ -144,5 +144,6 @@
   "integrationsSignInPageAt": "페이지 주소는 {host}예요.",
   "integrationsSignInPageNotSignedIn": "{name}에 로그인하지 않았어요. 이 탭을 닫고 Infinitary로 돌아가도 돼요.",
   "integrationsSignInPageSignedIn": "{name}에 로그인했어요. 이 탭을 닫고 Infinitary로 돌아가도 돼요.",
+  "integrationsSignInTimedOut": "{name} 로그인 시간이 지났어요. 15분 동안 페이지에서 아무것도 돌아오지 않았어요. 다시 시도하세요.",
   "integrationsSignInWaiting": "브라우저에서 {name} 로그인을 마무리하세요."
 }

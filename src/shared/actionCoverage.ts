@@ -466,6 +466,10 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "credential",
       "Opens the server's sign-in in the captain's browser from Settings; the first mate's add never passes it, and integration-add hands the captain the form",
     ],
+    attempt: [
+      "not-a-setting",
+      "The window's own name for its sign-in wait, so a refilled form ends only that wait; the first mate's add starts no sign-in",
+    ],
   },
   "inf:settings:appearance:set": {
     cardView: [

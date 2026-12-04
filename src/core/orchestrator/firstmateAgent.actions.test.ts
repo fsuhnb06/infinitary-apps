@@ -1431,7 +1431,7 @@ describe("FirstmateAgent", () => {
         [{ ...appearance, theme: "light" }],
         expect.objectContaining({
           kind: "firstmate",
-          wake: "other",
+          wake: "captain", // the steered message makes it the captain's (INF-8837)
           action: "theme",
           evidence: "switch to the light theme",
         }),

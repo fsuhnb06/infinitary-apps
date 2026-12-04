@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "La página está en %1$@.";
 "integrationsSignInPageNotSignedIn" = "No se inició sesión en %1$@. Puedes cerrar esta pestaña y volver a Infinitary.";
 "integrationsSignInPageSignedIn" = "Sesión iniciada en %1$@. Puedes cerrar esta pestaña y volver a Infinitary.";
+"integrationsSignInTimedOut" = "El inicio de sesión en %1$@ caducó: su página no devolvió nada en 15 minutos. Vuelve a intentarlo.";
 "integrationsSignInWaiting" = "Termina de iniciar sesión en %1$@ en tu navegador.";
 "keptCap" = "Todavía no se puede fusionar: espera tu respuesta sobre sus intentos de reparación. Tu fusión queda pendiente para después.";
 "keptChecks" = "Tu fusión espera: no se superaron todas las comprobaciones. Tu aprobación se mantiene. Si una corrección cambia el trabajo, su tripulante te vuelve a preguntar; si no, la fusión se hace cuando se superen sus comprobaciones.";

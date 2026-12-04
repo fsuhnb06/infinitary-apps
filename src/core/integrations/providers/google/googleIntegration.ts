@@ -889,7 +889,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       await keep({ id, secret: Buffer.from(secret, "utf8") });
     },
     keepClient: (client) => keep(client),
-    signIn: async (signal) => {
+    signIn: async (signal, settle) => {
       const own = clients.read();
       const signAs = own ? { id: own.id } : options.client;
       if (!signAs) throw new Error(m.integrationsGoogleSetUpFirst());
@@ -909,7 +909,20 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         label: KEY_LABEL,
         value: Buffer.from(issued.refreshToken, "utf8"),
       });
+      // A wait that ended (Cancel, another sign-in, the time limit) undoes only
+      // this attempt and keeps the sign-in it would have replaced. Google is told
+      // to forget the grant only when no earlier sign-in stands on it, since
+      // forgetting it can end the earlier one's key too.
+      const ended = async (): Promise<never> => {
+        if (!earlier) await revoke(issued.accessToken);
+        if (key) await options.keys.forgetHidden(key);
+        throw new Error(m.integrationsSignInCancelled());
+      };
+      // A failure is final only once it takes the wait: then nothing ends the
+      // wait while Google forgets the grant and the earlier sign-in goes, and
+      // the failure's words are what the person reads.
       const forget = async (words: string): Promise<never> => {
+        if (!settle()) return ended();
         await revoke(issued.accessToken);
         if (key) await options.keys.forgetHidden(key);
         // A failed sign-in leaves none, as a replaced key always did; nothing is renewed to revoke it.
@@ -951,6 +964,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         );
       waits.clear();
       await letGo();
+      if (!settle()) return ended();
       access = { token: issued.accessToken, expiresAt: issued.expiresAt };
       store.write({
         account,

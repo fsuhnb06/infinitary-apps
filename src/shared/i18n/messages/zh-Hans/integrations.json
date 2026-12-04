@@ -144,5 +144,6 @@
   "integrationsSignInPageAt": "页面位于 {host}。",
   "integrationsSignInPageNotSignedIn": "未登录 {name}。你可以关闭此标签页，回到 Infinitary。",
   "integrationsSignInPageSignedIn": "已登录 {name}。你可以关闭此标签页，回到 Infinitary。",
+  "integrationsSignInTimedOut": "{name} 的登录已超时：15 分钟内页面没有返回任何内容。请重试。",
   "integrationsSignInWaiting": "请在浏览器中完成 {name} 的登录。"
 }

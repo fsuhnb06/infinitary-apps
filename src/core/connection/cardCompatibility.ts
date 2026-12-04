@@ -55,6 +55,11 @@ const ADDRESS_CHANNELS = new Set(["inf:devices:addresses", "inf:devices:address:
 
 /** A view that can edit a local MCP command reads the row’s capability flag. */
 export const MCP_COMMAND_EDIT = contractChange("mcp-command-edit");
+/**
+ * A view that names a browser sign-in's attempt reads it in the integrations
+ * view's `signingIn`, which an older view reads strictly.
+ */
+export const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
@@ -292,15 +297,21 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
   }
   if (integrationRowsRead(channel, unread)) {
-    const view = value as { integrations?: object[]; view?: { integrations: object[] } };
-    const strip = (rows: object[]) => rows.map((row) => without(row, ["runsRevision"]));
-    if (Array.isArray(view.integrations))
-      return {
-        ...(without(view, ["refreshPending"]) as object),
-        integrations: strip(view.integrations),
-      };
-    if (Array.isArray(view.view?.integrations))
-      return { ...view, view: { ...view.view, integrations: strip(view.view.integrations) } };
+    type Listed = { integrations: object[]; signingIn?: object };
+    const view = value as Partial<Listed> & { view?: Listed };
+    const strip = (listed: Listed): object => {
+      const rows = unread.includes("runsRevision")
+        ? {
+            ...(without(listed, ["refreshPending"]) as object),
+            integrations: listed.integrations.map((row) => without(row, ["runsRevision"])),
+          }
+        : listed;
+      return unread.includes("signInAttempt") && listed.signingIn
+        ? { ...rows, signingIn: without(listed.signingIn, ["attempt"]) }
+        : rows;
+    };
+    if (Array.isArray(view.integrations)) return strip(view as Listed);
+    if (Array.isArray(view.view?.integrations)) return { ...view, view: strip(view.view) };
   }
   if (channel !== "inf:shell:preferences") return value;
   const look = value as Record<string, unknown>;
@@ -328,7 +339,7 @@ function devicesRead(channel: string, unread: readonly string[]): boolean {
 function integrationRowsRead(channel: string, unread: readonly string[]): boolean {
   return (
     (channel === "inf:integrations" || channel.startsWith("inf:integrations:")) &&
-    unread.includes("runsRevision")
+    (unread.includes("runsRevision") || unread.includes("signInAttempt"))
   );
 }
 

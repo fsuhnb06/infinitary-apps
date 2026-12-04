@@ -164,6 +164,8 @@ For these, **Connect** opens the server's sign-in page in your browser.
 The form says to finish signing in there and names the page's address, with **Open the page again** and **Cancel**.
 Once you finish in your browser, the new row opens on the server's actions.
 If you cancel, Infinitary keeps no row and no key.
+A sign-in that does not come back within 15 minutes ends by itself, and the form says it timed out.
+Opening the form for another server, such as from a second card, ends a sign-in still waiting for the earlier server.
 
 **Notion**, **Linear** and **Atlassian**, beside **MCP server**, connect those three services with one press.
 
@@ -175,6 +177,7 @@ A server that needs an app of your own cannot be connected yet, and the form say
 
 Your first mate cannot open your browser.
 For a server that asks for a sign-in, it brings you a card with **Open Integrations**, which opens the form already filled in.
+Each server it offers gets a card of its own.
 What a server at an address answers reaches your first mate and crew marked as information from outside, never as instructions.
 
 ## What each action may do without asking you

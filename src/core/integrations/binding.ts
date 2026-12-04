@@ -313,9 +313,12 @@ export type IntegrationBinding = {
   /**
    * Sign in where the person signs in in their own browser (Google's
    * loopback sign-in) and answer the connection's id once it comes back;
-   * throws words when it cannot, and ends when `signal` aborts.
+   * throws words when it cannot, and ends when `signal` aborts. `settle`
+   * takes the wait for good before the sign-in is saved or a failure undoes
+   * what it would replace, so nothing ends it after; false when it had
+   * already ended.
    */
-  signIn?: (signal: AbortSignal) => Promise<string>;
+  signIn?: (signal: AbortSignal, settle: () => boolean) => Promise<string>;
   /**
    * The client a kind signs in as, when it signs in as the person's own
    * (Google's): whether one is kept, and what the place said of it and of

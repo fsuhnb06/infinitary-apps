@@ -291,11 +291,12 @@ export class FirstmateAgent {
    */
   private wokenBy: string | undefined;
 
-  private expectRead(text: string, asks: string[], inboxIds: number[] = []): void {
+  private expectRead(text: string, asks: string[], inboxIds: number[] = [], steered = false): void {
     this.turn.pendingReads.push({
       sha: createHash("sha256").update(text).digest("hex"),
       asks,
       inboxIds,
+      ...(steered ? { steered } : {}),
     });
     this.context.delivery.expect(text);
   }
@@ -752,7 +753,7 @@ export class FirstmateAgent {
   ): Promise<void> {
     const { words, askId } = steer;
     const id = this.park(steer);
-    this.expectRead(input.framed.text, askId ? [askId] : []);
+    this.expectRead(input.framed.text, askId ? [askId] : [], [], true);
     if (askId) this.takeBacks.handing(askId, true);
     try {
       await session.steer(input.framed.text, images);
@@ -1525,8 +1526,11 @@ export class FirstmateAgent {
     const batchImages = choice ? this.pictures.serve([choice]).images : served.images;
     const classified = classifyInboxBatch(batch);
     this.beginOriginTurn(classified.origin, classified.canCreate);
+    // A report passing on captain's words the host read lets a hands card go up
+    // (INF-8837); only `captain-choice` limits more than `captain`.
+    const relayed = batch.some((row) => row.facts?.kind === "report" && row.facts.captainWords);
     this.turn.appWake =
-      classified.kind === "captain"
+      classified.kind === "captain" || relayed
         ? choice
           ? "captain-choice"
           : "captain"
@@ -1685,6 +1689,7 @@ export class FirstmateAgent {
         if (origin) this.turn.originsRead.push(origin);
       }
       for (const id of input.asks) this.turn.read.add(id);
+      if (input.steered && this.turn.appWake === "other") this.turn.appWake = "captain";
       this.asks.select([...this.turn.read].at(-1));
       if (input.asks.includes(this.options.tasks.capture.latestAskId() ?? ""))
         this.turn.replyFacts = {};

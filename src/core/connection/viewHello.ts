@@ -18,6 +18,7 @@ import {
   PACKAGE_INSTALL_ORDER,
   PACKAGE_KEPT_COPY,
   SETTINGS_CURRENT,
+  SIGN_IN_ATTEMPTS,
   SYSTEM_PACKAGE_HELLO,
   UPDATE_LET_GO_CHANGE,
   WORK_UPDATE_SAVING,
@@ -121,5 +122,7 @@ export function unreadLook(hello: ViewHello): string[] {
     // A computer's package install order and its line, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PACKAGE_INSTALL_ORDER) ? [] : ["packageOrder", "packageLine"]),
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
+    // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
   ];
 }

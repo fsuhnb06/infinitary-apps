@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: 71bc9bb98ba8d061
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -165,6 +165,8 @@ Pour ceux-là, **Connecter** ouvre la page de connexion du serveur dans votre na
 Le formulaire vous dit d’y terminer la connexion et indique l’adresse de la page, avec **Rouvrir la page** et **Annuler**.
 Une fois que vous avez terminé dans votre navigateur, la nouvelle ligne s’ouvre sur les actions du serveur.
 Si vous annulez, Infinitary ne garde ni ligne ni clé.
+Une connexion qui ne revient pas dans les 15 minutes prend fin d’elle-même, et le formulaire indique que le délai est dépassé.
+Ouvrir le formulaire pour un autre serveur, par exemple depuis une deuxième carte, met fin à une connexion qui attend encore pour le serveur précédent.
 
 **Notion**, **Linear** et **Atlassian**, à côté de **Serveur MCP**, connectent ces trois services en un seul appui.
 
@@ -176,6 +178,7 @@ Un serveur qui a besoin d’une app à vous ne peut pas encore être connecté, 
 
 Votre second ne peut pas ouvrir votre navigateur.
 Pour un serveur qui demande une connexion, il vous apporte une carte avec **Ouvrir Intégrations**, qui ouvre le formulaire déjà rempli.
+Chaque serveur qu’il propose a sa propre carte.
 Ce que répond un serveur situé à une adresse parvient à votre second et à votre équipage marqué comme des informations venues de l’extérieur, jamais comme des instructions.
 
 ## Ce que chaque action peut faire sans vous demander {#what-each-action-may-do-without-asking-you}

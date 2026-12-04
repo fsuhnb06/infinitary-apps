@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "페이지 주소는 %1$@예요.";
 "integrationsSignInPageNotSignedIn" = "%1$@에 로그인하지 않았어요. 이 탭을 닫고 Infinitary로 돌아가도 돼요.";
 "integrationsSignInPageSignedIn" = "%1$@에 로그인했어요. 이 탭을 닫고 Infinitary로 돌아가도 돼요.";
+"integrationsSignInTimedOut" = "%1$@ 로그인 시간이 지났어요. 15분 동안 페이지에서 아무것도 돌아오지 않았어요. 다시 시도하세요.";
 "integrationsSignInWaiting" = "브라우저에서 %1$@ 로그인을 마무리하세요.";
 "keptCap" = "아직 병합할 수 없어요: 수정 시도에 대한 답을 기다리고 있어요. 병합 승인은 그 뒤를 위해 유지돼요.";
 "keptChecks" = "병합이 기다려요: 검사가 아직 모두 통과하지 않았어요. 승인은 유지돼요. 수정으로 작업이 바뀌면 선원이 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.";

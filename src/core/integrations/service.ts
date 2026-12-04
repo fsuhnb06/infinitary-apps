@@ -97,6 +97,13 @@ type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationA
 /** A connection's reference as `reconcileRows` gives it. */
 const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/**
+ * How long a sign-in waits for the person's browser to come back before it
+ * ends on its own. `integrationsSignInTimedOut` names the 15 minutes in
+ * every language, so the two change together.
+ */
+export const SIGN_IN_WAIT_MS = 15 * 60_000;
+
 /** A fence's random value: 64 bits, which nobody who wrote the fenced words could guess. */
 const FENCE_VALUE_BYTES = 8;
 
@@ -107,8 +114,16 @@ export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
 export class IntegrationsService {
   /** The sign-in waiting for the person's browser, at most one at a time. */
   private signingIn: AbortController | undefined;
+  /**
+   * That sign-in's attempt, which Cancel and Open the page again may name so
+   * they act on it alone: the window's own for an MCP server it adds, since
+   * another window or a retry may start one for the same name meanwhile.
+   */
+  private signingInAttempt: string | undefined;
   /** The page that sign-in opened, when its kind says (an MCP server's), and how to open it again. */
-  private signInPage: { name: string; page: string; again: () => Promise<void> } | undefined;
+  private signInPage:
+    | { name: string; attempt: string; page: string; again: () => Promise<void> }
+    | undefined;
   /** `withholdFromFirstmateWhile`; until named, the first mate's conversation is one deletion reaches. */
   private firstmateUndeletable: () => boolean = () => false;
 
@@ -150,7 +165,13 @@ export class IntegrationsService {
         events: source.events.map(eventView),
       })),
       ...(this.signInPage
-        ? { signingIn: { name: this.signInPage.name, page: this.signInPage.page } }
+        ? {
+            signingIn: {
+              name: this.signInPage.name,
+              attempt: this.signInPage.attempt,
+              page: this.signInPage.page,
+            },
+          }
         : {}),
     };
   }
@@ -1107,6 +1128,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     kind: IntegrationKind,
     input: { name: string } & Record<string, unknown>,
     signIn = false,
+    /** The window's id for the sign-in this addition may wait on. */
+    attempt?: string,
   ) {
     const binding = this.options.bindings.find((entry) => entry.kind === kind);
     if (!binding?.add)
@@ -1120,7 +1143,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.names.claim(input.name, kind, by);
     // Only Settings' own form signs in, in the person's browser; the first
     // mate's addition of a server that asks for one is refused with words.
-    const waiting = signIn ? this.waitForSignIn(input.name) : undefined;
+    const waiting = signIn ? this.waitForSignIn(input.name, attempt) : undefined;
     let id: string;
     try {
       id = await binding.add(
@@ -1134,8 +1157,8 @@ Do not repeat this call; read ${name} to check what happened first.`
         waiting?.handle,
       );
     } catch (error) {
-      if (waiting?.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting?.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
       this.names.release(by);
@@ -1157,8 +1180,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     try {
       await row.binding.signInAgain(row.connection.id, waiting.handle);
     } catch (error) {
-      if (waiting.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
       waiting.done();
@@ -1170,10 +1193,14 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
-  /** Open the page the waiting sign-in opened once more, as when the person closed it. */
-  async openSignInPage(): Promise<IntegrationsView> {
+  /**
+   * Open the page the waiting sign-in opened once more, as when the person
+   * closed it; with `attempt`, only that attempt's page.
+   */
+  async openSignInPage(attempt?: string): Promise<IntegrationsView> {
     const page = this.signInPage;
-    if (!page) throw new IntegrationRefusal(m.integrationsSignInNoneWaiting());
+    if (!page || (attempt !== undefined && page.attempt !== attempt))
+      throw new IntegrationRefusal(m.integrationsSignInNoneWaiting());
     await page.again();
     return this.view();
   }
@@ -1182,28 +1209,53 @@ Do not repeat this call; read ${name} to check what happened first.`
    * One sign-in waiting for the person's browser, ending any before it;
    * the page it opens shows in the view until `done`.
    */
-  private waitForSignIn(name: string) {
+  private waitForSignIn(name: string, attempt: string = randomUUID()) {
     this.signingIn?.abort();
     this.signInPage = undefined;
     const controller = new AbortController();
     this.signingIn = controller;
+    this.signingInAttempt = attempt;
+    // A page that shows an error and never comes back would otherwise hold
+    // the wait, and the form's Connect, until the person cancels.
+    let timedOut = false;
+    const limit = setTimeout(() => {
+      if (this.signingIn !== controller) return;
+      timedOut = true;
+      this.cancelSignIn();
+    }, SIGN_IN_WAIT_MS);
+    limit.unref?.();
+    controller.signal.addEventListener("abort", () => clearTimeout(limit), { once: true });
+    // The wait stops being this sign-in's to end: Cancel, the limit or
+    // another sign-in no longer reach it. False when one already had.
+    const settle = () => {
+      clearTimeout(limit);
+      if (this.signingIn !== controller || controller.signal.aborted) return false;
+      this.signingIn = undefined;
+      this.signingInAttempt = undefined;
+      if (this.signInPage) {
+        this.signInPage = undefined;
+        this.changed();
+      }
+      return true;
+    };
     return {
+      /** The words an ended wait refuses with, or undefined while it was not ended. */
+      ended: () =>
+        controller.signal.aborted
+          ? timedOut
+            ? m.integrationsSignInTimedOut({ name })
+            : m.integrationsSignInCancelled()
+          : undefined,
       handle: {
         signal: controller.signal,
         opened: (page: { page: string; again: () => Promise<void> }) => {
           if (this.signingIn !== controller) return;
-          this.signInPage = { name, ...page };
+          this.signInPage = { name, attempt, ...page };
           this.changed();
         },
       },
-      done: () => {
-        if (this.signingIn !== controller) return;
-        this.signingIn = undefined;
-        if (this.signInPage) {
-          this.signInPage = undefined;
-          this.changed();
-        }
-      },
+      settle,
+      done: () => void settle(),
     };
   }
 
@@ -1253,11 +1305,11 @@ Do not repeat this call; read ${name} to check what happened first.`
     const by = Symbol(kind);
     this.names.claim(name, kind, by);
     try {
-      const id = await binding.signIn(waiting.handle.signal);
+      const id = await binding.signIn(waiting.handle.signal, waiting.settle);
       return { id, view: this.changed() };
     } catch (error) {
-      if (waiting.handle.signal.aborted)
-        throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      const ended = waiting.ended();
+      if (ended) throw new IntegrationRefusal(ended);
       throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
     } finally {
       this.names.release(by);
@@ -1285,9 +1337,16 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
-  cancelSignIn(): void {
+  /**
+   * End the waiting sign-in. With `attempt`, only that attempt ends: a form
+   * replacing its own server's attempt never ends one another window or a
+   * retry started since, under any name.
+   */
+  cancelSignIn(attempt?: string): void {
+    if (attempt !== undefined && this.signingInAttempt !== attempt) return;
     this.signingIn?.abort();
     this.signingIn = undefined;
+    this.signingInAttempt = undefined;
     if (this.signInPage) {
       this.signInPage = undefined;
       this.changed();

@@ -1581,7 +1581,8 @@ describe("an MCP server that asks for a sign-in", () => {
     world.answer("wait");
     const adding = world.service.add("mcp", { name: "Notes", runs: world.standIn.url }, true);
     await expect.poll(() => world.pages.length).toBe(2);
-    expect(world.service.view().signingIn).toEqual({ name: "Notes", page: world.pages[1] });
+    const waiting = { name: "Notes", attempt: expect.any(String), page: world.pages[1] };
+    expect(world.service.view().signingIn).toEqual(waiting);
     world.service.cancelSignIn();
     await expect(adding).rejects.toThrow(/^The sign-in was cancelled\.$/);
     expect(world.service.view().signingIn).toBeUndefined();

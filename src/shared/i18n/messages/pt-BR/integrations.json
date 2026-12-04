@@ -152,5 +152,6 @@
   "integrationsSignInPageAt": "A página está em {host}.",
   "integrationsSignInPageNotSignedIn": "Login não feito no {name}. Você pode fechar esta aba e voltar ao Infinitary.",
   "integrationsSignInPageSignedIn": "Login feito no {name}. Você pode fechar esta aba e voltar ao Infinitary.",
+  "integrationsSignInTimedOut": "O login no {name} expirou: a página não devolveu nada em 15 minutos. Tente de novo.",
   "integrationsSignInWaiting": "Termine de fazer login no {name} no seu navegador."
 }

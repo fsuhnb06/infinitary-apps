@@ -208,11 +208,12 @@ export async function startGoogleStandIn() {
   let delivered = 0;
   const codes = new Map<
     string,
-    { challenge: string; redirect: string; scopes: string[]; client: string }
+    { challenge: string; redirect: string; scopes: string[]; client: string; account: string }
   >();
   const live = new Map<string, string>(); // access key -> refresh key
   const grants = new Map<string, string[]>(); // refresh key -> scopes
   const grantedTo = new Map<string, string>(); // refresh key -> the client it was issued to
+  const grantedFor = new Map<string, string>(); // refresh key -> the account that consented
   /** Changes the MCP servers took: a draft, a send, a label change or an event written. */
   let taken = 0;
   const knobs = {
@@ -241,6 +242,8 @@ export async function startGoogleStandIn() {
     lasts: 604_799 as number | undefined,
     /** Runs as each code exchange arrives, before Google answers it: what the person does meanwhile. */
     onExchange: undefined as (() => void) | undefined,
+    /** Runs as each revoke arrives, before Google forgets anything: what happens meanwhile. */
+    onRevoke: undefined as (() => void) | undefined,
     /**
      * The client is not marked "Use this client for an AI-powered agent":
      * Google's MCP servers answer every key 401, fresh or not.
@@ -488,6 +491,7 @@ export async function startGoogleStandIn() {
           redirect,
           scopes,
           client: params.get("client_id") ?? "",
+          account: knobs.account,
         });
         back.searchParams.set("code", code);
         back.searchParams.set("scope", scopes.join(" "));
@@ -526,6 +530,7 @@ export async function startGoogleStandIn() {
         const refresh = `1//0g${randomBytes(30).toString("base64url")}`;
         grants.set(refresh, issued.scopes);
         grantedTo.set(refresh, issued.client);
+        grantedFor.set(refresh, issued.account);
         return json(response, 200, {
           access_token: issue(refresh),
           expires_in: 3599,
@@ -558,11 +563,24 @@ export async function startGoogleStandIn() {
       return json(response, 400, { error: "unsupported_grant_type" });
     }
     if (request.method === "POST" && url.pathname === "/revoke") {
+      knobs.onRevoke?.();
       const token = new URLSearchParams(body).get("token") ?? "";
       revoked.push(token);
       const refresh = live.get(token) ?? token;
-      if (!grants.delete(refresh)) return json(response, 400, { error: "invalid_token" });
-      for (const [access, owner] of live) if (owner === refresh) live.delete(access);
+      if (!grants.has(refresh)) return json(response, 400, { error: "invalid_token" });
+      // Google's revoke ends the account's whole grant to the client, so every
+      // lasting key one account's sign-ins with that client hold ends with it.
+      const account = grantedFor.get(refresh);
+      const client = grantedTo.get(refresh);
+      const ended = [...grants.keys()].filter(
+        (other) =>
+          other === refresh ||
+          (account !== undefined &&
+            grantedFor.get(other) === account &&
+            grantedTo.get(other) === client),
+      );
+      for (const other of ended) grants.delete(other);
+      for (const [access, owner] of live) if (ended.includes(owner)) live.delete(access);
       return json(response, 200, {});
     }
     return json(response, 404, NOT_FOUND);

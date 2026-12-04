@@ -1,5 +1,5 @@
 ---
-source: a43b7d24f4331dce
+source: 71bc9bb98ba8d061
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -165,6 +165,8 @@ Para estos, **Conectar** abre la página de inicio de sesión del servidor en tu
 El formulario dice que termines de iniciar sesión ahí y nombra la dirección de la página, con **Abrir la página otra vez** y **Cancelar**.
 Cuando terminas en tu navegador, la nueva fila se abre en las acciones del servidor.
 Si cancelas, Infinitary no guarda ninguna fila ni ninguna clave.
+Un inicio de sesión que no vuelve en 15 minutos termina por sí solo, y el formulario dice que se agotó el tiempo.
+Abrir el formulario para otro servidor, por ejemplo desde una segunda tarjeta, termina un inicio de sesión que aún espera por el servidor anterior.
 
 **Notion**, **Linear** y **Atlassian**, junto a **Servidor MCP**, conectan esos tres servicios con solo presionarlos.
 
@@ -176,6 +178,7 @@ Un servidor que necesita tu propia app todavía no se puede conectar, y el formu
 
 Tu primer oficial no puede abrir tu navegador.
 Para un servidor que pide un inicio de sesión, te trae una tarjeta con **Abrir Integraciones**, que abre el formulario ya completo.
+Cada servidor que ofrece tiene su propia tarjeta.
 Lo que responde un servidor en una dirección llega a tu primer oficial y a tu tripulación marcado como información de fuera, nunca como instrucciones.
 
 ## Lo que cada acción puede hacer sin preguntarte {#what-each-action-may-do-without-asking-you}

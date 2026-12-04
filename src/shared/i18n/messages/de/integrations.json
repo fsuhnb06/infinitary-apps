@@ -148,5 +148,6 @@
   "integrationsSignInPageAt": "Die Seite liegt auf {host}.",
   "integrationsSignInPageNotSignedIn": "Nicht bei {name} angemeldet. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.",
   "integrationsSignInPageSignedIn": "Bei {name} angemeldet. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.",
+  "integrationsSignInTimedOut": "Die Anmeldung bei {name} ist abgelaufen: Von der Seite kam 15 Minuten lang nichts zurück. Versuch es noch einmal.",
   "integrationsSignInWaiting": "Schließe die Anmeldung bei {name} in deinem Browser ab."
 }

@@ -148,5 +148,6 @@
   "integrationsSignInPageAt": "The page is at {host}.",
   "integrationsSignInPageNotSignedIn": "Not signed in to {name}. You can close this tab and go back to Infinitary.",
   "integrationsSignInPageSignedIn": "Signed in to {name}. You can close this tab and go back to Infinitary.",
+  "integrationsSignInTimedOut": "The sign-in to {name} timed out: nothing came back from its page in 15 minutes. Try again.",
   "integrationsSignInWaiting": "Finish signing in to {name} in your browser."
 }

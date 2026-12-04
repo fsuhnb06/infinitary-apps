@@ -144,5 +144,6 @@
   "integrationsSignInPageAt": "ページは {host} にあります。",
   "integrationsSignInPageNotSignedIn": "{name} にサインインしていません。このタブを閉じて Infinitary に戻れます。",
   "integrationsSignInPageSignedIn": "{name} にサインインしました。このタブを閉じて Infinitary に戻れます。",
+  "integrationsSignInTimedOut": "{name} のサインインがタイムアウトしました。15 分以内にページから応答がありませんでした。もう一度お試しください。",
   "integrationsSignInWaiting": "ブラウザで {name} へのサインインを完了してください。"
 }

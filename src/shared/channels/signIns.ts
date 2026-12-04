@@ -35,6 +35,7 @@ import {
   integrationPlacesViewSchema,
   integrationSecretNameSchema,
   integrationSecretValueSchema,
+  integrationSignInAttemptSchema,
   integrationSignInConsentSchema,
   integrationsViewSchema,
 } from "../integrations";
@@ -462,12 +463,13 @@ export const signInChannels = {
     request: z.tuple([integrationIdSchema]),
     response: integrationsViewSchema,
   },
-  // Open the waiting sign-in's page once more (`IntegrationsView.signingIn`).
+  // Open the waiting sign-in's page once more (`IntegrationsView.signingIn`);
+  // with an attempt, only that attempt's page.
   "inf:integrations:sign-in-page": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([]),
+    request: z.tuple([z.strictObject({ attempt: integrationSignInAttemptSchema }).optional()]),
     response: integrationsViewSchema,
   },
   // Sign in to a kind that signs in in the person's browser (Google): the
@@ -495,11 +497,13 @@ export const signInChannels = {
       .object({ status: z.number().int().min(100).max(599), page: z.string().max(16_384) })
       .strict(),
   },
+  // With an attempt, only that attempt ends: a refilled MCP form ends its
+  // own server's attempt, never one another window or a retry started since.
   "inf:integrations:sign-in-cancel": {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([]),
+    request: z.tuple([z.strictObject({ attempt: integrationSignInAttemptSchema }).optional()]),
     response: integrationsViewSchema,
   },
   // The inbox's one-click link of its command into /usr/local/bin

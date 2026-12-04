@@ -119,6 +119,15 @@ import "./forges.css";
 
 const EMPTY: IntegrationsView = { integrations: [], addable: [] };
 const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null };
+
+/** The MCP form whose connect waits on a browser sign-in: its key, its server's name and its attempt. */
+type McpFormWait = { form: number; name: string; attempt?: string };
+/**
+ * The attempt this window's MCP form still waits on, kept past the tab: the
+ * person leaves Settings to press a card, and the card's arrival at the
+ * form ends that attempt as it would with the tab still open.
+ */
+let mcpFormAttempt: string | undefined;
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
 
 export function IntegrationsTab() {
@@ -136,8 +145,14 @@ export function IntegrationsTab() {
     null,
   );
   const mcpForm = useRef(0);
-  /** Where an MCP server's sign-in waits for the browser: the form, or the row signing in again. */
-  const [mcpWait, setMcpWait] = useState<"form" | string | null>(null);
+  /**
+   * Where an MCP server's sign-in waits for the browser: the form that
+   * connected, by its key and the server's name, or the row signing in
+   * again, by its id.
+   */
+  const [mcpWait, setMcpWait] = useState<McpFormWait | string | null>(null);
+  const mcpWaitNow = useRef(mcpWait);
+  mcpWaitNow.current = mcpWait;
   const [error, setError] = useState<string | null>(null);
   /** The kind whose sign-in waits for the person's browser. */
   const [browser, setBrowser] = useState<IntegrationKind | null>(null);
@@ -342,6 +357,17 @@ export function IntegrationsTab() {
   };
   const openMcpForm = useCallback((preset: { server: IntegrationMcpAdd; go: boolean } | null) => {
     setError(null);
+    // The form it replaces may still wait on its own sign-in, whose page
+    // names another server: the new form offers Connect rather than the old
+    // server's wait (INF-8837), and that attempt alone ends, never one
+    // another window or a retry started since. An older home names no
+    // attempt, so its sign-in goes on until the person ends it. A blank form
+    // names no server yet, so the wait goes on until the person picks one.
+    if (typeof mcpWaitNow.current === "object") setMcpWait(null);
+    const attempt = preset ? mcpFormAttempt : undefined;
+    if (attempt) mcpFormAttempt = undefined;
+    if (attempt)
+      void window.infinitary.integrations.cancelSignIn({ attempt }).then(setView, () => undefined);
     mcpForm.current++;
     setMcpPreset(preset);
     setAdding(true);
@@ -358,13 +384,26 @@ export function IntegrationsTab() {
       )
       .finally(() => setMcpWait((current) => (current === id ? null : current)));
   };
-  const mcpSignInWait = mcpWait !== null && view.signingIn && (
+  // Read at render, so a form's own callbacks keep its key after it is replaced.
+  const mcpFormKey = mcpForm.current;
+  // The panel acts on the attempt it shows; an older home names none.
+  const shown = view.signingIn;
+  const shownAttempt = shown?.attempt ? { attempt: shown.attempt } : undefined;
+  const mcpSignInWait = mcpWait !== null && shown && (
     <McpSignInWait
-      signingIn={view.signingIn}
-      onAgain={() => change(() => window.infinitary.integrations.openSignInPage())}
-      onCancel={() => void window.infinitary.integrations.cancelSignIn().then(setView)}
+      signingIn={shown}
+      onAgain={() => change(() => window.infinitary.integrations.openSignInPage(shownAttempt))}
+      onCancel={() => void window.infinitary.integrations.cancelSignIn(shownAttempt).then(setView)}
     />
   );
+  // A form's wait shows only its own attempt's page.
+  const formWait =
+    typeof mcpWait === "object" &&
+    mcpWait?.form === mcpFormKey &&
+    shown &&
+    (shown.attempt === undefined ? shown.name === mcpWait.name : shown.attempt === mcpWait.attempt)
+      ? mcpSignInWait
+      : null;
 
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
   // filled in; connecting stays the captain's press.
@@ -747,11 +786,20 @@ export function IntegrationsTab() {
               <McpAddForm
                 key={mcpForm.current}
                 preset={mcpPreset}
-                waiting={mcpWait === "form" ? mcpSignInWait : null}
-                onSigningIn={(waiting) =>
-                  setMcpWait((current) => (waiting ? "form" : current === "form" ? null : current))
+                attempts={!isView(thisMac) || thisMac.signInAttempts === true}
+                waiting={formWait}
+                onSigningIn={(attempt) =>
+                  setMcpWait((current) =>
+                    attempt !== null
+                      ? { form: mcpFormKey, ...attempt }
+                      : typeof current === "object" && current?.form === mcpFormKey
+                        ? null
+                        : current,
+                  )
                 }
                 onAdded={(id) => {
+                  // A replaced form's late addition leaves the form that replaced it open.
+                  if (mcpForm.current !== mcpFormKey) return;
                   setAdding(false);
                   setEditing(null);
                   setOpen(id);
@@ -1555,6 +1603,7 @@ const TOO_LONG_STYLE = { fontSize: "var(--text-sm)", color: "var(--danger)" } as
  */
 function McpAddForm({
   preset,
+  attempts,
   waiting,
   onSigningIn,
   onAdded,
@@ -1562,10 +1611,12 @@ function McpAddForm({
 }: {
   /** The server it opens with, and whether it connects at once (a pick). */
   preset: { server: IntegrationMcpAdd; go: boolean } | null;
+  /** The home names a sign-in's attempt, so each connect makes its own. */
+  attempts: boolean;
   /** The sign-in its connect waits on, which takes the place of Connect and Cancel. */
   waiting: ReactNode;
-  /** Its connect may wait for the browser's sign-in, from start to answer. */
-  onSigningIn: (waiting: boolean) => void;
+  /** Its connect may wait for the browser's sign-in, from start (the server's name and attempt) to answer (null). */
+  onSigningIn: (attempt: Omit<McpFormWait, "form"> | null) => void;
   onAdded: (id: string) => void;
   onCancel: () => void;
 }) {
@@ -1583,14 +1634,20 @@ function McpAddForm({
     if (!ready || connecting) return;
     setConnecting(true);
     setProblem("");
-    onSigningIn(true);
+    const attempt = attempts ? crypto.randomUUID() : undefined;
+    mcpFormAttempt = attempt;
+    onSigningIn({ name: name.trim(), ...(attempt ? { attempt } : {}) });
     try {
-      const { id } = await window.infinitary.integrations.addMcp({ name, runs }, { signIn: true });
+      const { id } = await window.infinitary.integrations.addMcp(
+        { name, runs },
+        { signIn: true, ...(attempt ? { attempt } : {}) },
+      );
       onAdded(id);
     } catch (caught) {
       setProblem(caught instanceof Error ? caught.message : String(caught));
     } finally {
-      onSigningIn(false);
+      if (mcpFormAttempt === attempt) mcpFormAttempt = undefined;
+      onSigningIn(null);
       setConnecting(false);
     }
   };

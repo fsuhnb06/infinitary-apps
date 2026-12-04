@@ -1884,6 +1884,7 @@
   {"said":{"m":"integrationsSignInPageAt","a":{"host":"‹host›"}},"words":"The page is at ‹host›."},
   {"said":{"m":"integrationsSignInPageNotSignedIn","a":{"name":"‹name›"}},"words":"Not signed in to ‹name›. You can close this tab and go back to Infinitary."},
   {"said":{"m":"integrationsSignInPageSignedIn","a":{"name":"‹name›"}},"words":"Signed in to ‹name›. You can close this tab and go back to Infinitary."},
+  {"said":{"m":"integrationsSignInTimedOut","a":{"name":"‹name›"}},"words":"The sign-in to ‹name› timed out: nothing came back from its page in 15 minutes. Try again."},
   {"said":{"m":"integrationsSignInWaiting","a":{"name":"‹name›"}},"words":"Finish signing in to ‹name› in your browser."},
   {"said":{"m":"keptCap"},"words":"Cannot merge yet: it is waiting for your answer about its repair attempts. Your merge is kept for after that."},
   {"said":{"m":"keptChecks"},"words":"Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again; otherwise the merge runs when its checks pass."},

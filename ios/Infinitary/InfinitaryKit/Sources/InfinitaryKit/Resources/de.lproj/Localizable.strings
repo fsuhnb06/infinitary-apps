@@ -1762,6 +1762,7 @@
 "integrationsSignInPageAt" = "Die Seite liegt auf %1$@.";
 "integrationsSignInPageNotSignedIn" = "Nicht bei %1$@ angemeldet. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.";
 "integrationsSignInPageSignedIn" = "Bei %1$@ angemeldet. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.";
+"integrationsSignInTimedOut" = "Die Anmeldung bei %1$@ ist abgelaufen: Von der Seite kam 15 Minuten lang nichts zurück. Versuch es noch einmal.";
 "integrationsSignInWaiting" = "Schließe die Anmeldung bei %1$@ in deinem Browser ab.";
 "keptCap" = "Noch kein Zusammenführen möglich: Es wartet auf deine Antwort zu seinen Reparaturversuchen. Dein Zusammenführen bleibt für danach vorgemerkt.";
 "keptChecks" = "Dein Zusammenführen wartet: Noch sind nicht alle Überprüfungen erfolgreich. Deine Bestätigung bleibt bestehen. Verändert eine Korrektur die Arbeit, fragt dich sein Crewmitglied erneut; sonst läuft das Zusammenführen, sobald die Überprüfungen erfolgreich sind.";

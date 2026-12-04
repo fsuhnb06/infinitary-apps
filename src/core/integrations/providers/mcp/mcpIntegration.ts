@@ -156,6 +156,9 @@ const RENEW_EARLY_MS = 30_000;
  */
 export const MCP_DATA_FENCE = "mcp-data";
 
+/** One attempt's sign-in, made in the browser and not saved yet, with its access key. */
+type PendingSignIn = { record: McpSavedSignIn; token: string };
+
 /** A server's program or connection while it runs. */
 type Link = {
   client: Client;
@@ -588,6 +591,7 @@ export function mcpIntegration(
    * Sign in to a server at `url` in the person's browser, keep its keys -
    * the lasting key and any client key in Secrets, the access key in
    * memory - and hold the sign-in as pending under `id` until it is saved.
+   * It answers this attempt's own sign-in, which `dropPending` undoes.
    */
   const signInFor = async (
     id: string,
@@ -596,7 +600,7 @@ export function mcpIntegration(
     network: NonNullable<McpSavedServer["network"]>,
     challenge: McpChallenge,
     handle: IntegrationSignInHandle,
-  ): Promise<McpSavedSignIn> => {
+  ): Promise<PendingSignIn> => {
     const open = options.open;
     const keys = options.keys;
     if (!open || !keys?.shown())
@@ -653,22 +657,35 @@ export function mcpIntegration(
         "Infinitary keeps a server's sign-in in Secrets, which is locked, not set up or cannot open now. Unlock or set it up in Settings → Secrets.",
       );
     }
+    // An attempt whose wait ended while it kept its keys never takes the
+    // pending sign-in a later attempt for the same server may hold by now.
+    if (handle.signal.aborted) {
+      await forgetSignIn(record, network, issued.accessToken);
+      handle.signal.throwIfAborted();
+    }
     pendingSignIns.set(id, record);
     access.set(id, {
       token: issued.accessToken,
       ...(issued.expiresAt !== undefined ? { expiresAt: issued.expiresAt } : {}),
     });
-    return record;
+    return { record, token: issued.accessToken };
   };
 
-  /** A sign-in just made that did not lead to a working server: the server forgets it too. */
-  const dropPending = async (id: string, network: NonNullable<McpSavedServer["network"]>) => {
-    const record = pendingSignIns.get(id);
-    if (!record) return;
-    pendingSignIns.delete(id);
-    const token = access.get(id)?.token;
-    access.delete(id);
-    await forgetSignIn(record, network, token);
+  /**
+   * An attempt's sign-in that did not lead to a working server: the server
+   * forgets it too. A later attempt for the same server (Sign in again
+   * pressed twice) may hold `id`'s pending sign-in and access key by now,
+   * so only this attempt's own are let go.
+   */
+  const dropPending = async (
+    id: string,
+    network: NonNullable<McpSavedServer["network"]>,
+    mine: PendingSignIn | undefined,
+  ) => {
+    if (!mine || signIns.includes(mine.record)) return;
+    if (pendingSignIns.get(id) === mine.record) pendingSignIns.delete(id);
+    if (access.get(id)?.token === mine.token) access.delete(id);
+    await forgetSignIn(mine.record, network, mine.token);
   };
   let registered = false;
   /**
@@ -1031,6 +1048,7 @@ export function mcpIntegration(
       // Its values go into Secrets first, so the line it saves names them.
       adding.set(id, { name, runs: typed, ...(network ? { network } : {}) });
       let kept: string[] = [];
+      let mine: PendingSignIn | undefined;
       try {
         let runs = typed;
         const keys = options.keys;
@@ -1066,11 +1084,14 @@ export function mcpIntegration(
             throw new McpConnectError(
               `${name} asks for a sign-in, which you make in your browser from Settings → Integrations → ${INTEGRATION_KIND_NAMES.mcp}.`,
             );
-          await signInFor(id, name, address, network ?? "public", challenge, signIn);
+          mine = await signInFor(id, name, address, network ?? "public", challenge, signIn);
           link = await connectSignedIn({ id, name, runs, network });
         }
         try {
           const lists = savedLists(await listed(link.client));
+          // A sign-in its wait ended (cancelled, replaced or past its time
+          // limit) while the server answered is never saved.
+          if (pendingSignIns.has(id)) signIn?.signal.throwIfAborted();
           // The sign-in first: one left without its server is forgotten at the next start.
           const made = pendingSignIns.get(id);
           if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
@@ -1094,7 +1115,7 @@ export function mcpIntegration(
         installLink(id, link);
         return id;
       } finally {
-        await dropPending(id, network ?? "public");
+        await dropPending(id, network ?? "public", mine);
         adding.delete(id);
         if (kept.length > 0 && options.keys) await forgetKept(options.keys, kept);
       }
@@ -1182,11 +1203,15 @@ export function mcpIntegration(
         challenge = heard;
       }).catch(() => undefined);
       await probe?.client.close().catch(() => undefined);
+      // A later Sign in again may have signed in while the server answered.
+      handle.signal.throwIfAborted();
       access.delete(id);
+      let mine: PendingSignIn | undefined;
       try {
-        await signInFor(id, server.name, url, network, challenge, handle);
+        mine = await signInFor(id, server.name, url, network, challenge, handle);
         const link = await connectSignedIn(server);
         try {
+          handle.signal.throwIfAborted();
           const made = pendingSignIns.get(id);
           if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
           pendingSignIns.delete(id);
@@ -1197,7 +1222,7 @@ export function mcpIntegration(
           throw error;
         }
       } catch (error) {
-        await dropPending(id, network);
+        await dropPending(id, network, mine);
         throw error;
       }
       // The sign-in this one replaced: the server forgets it, and so does Secrets.

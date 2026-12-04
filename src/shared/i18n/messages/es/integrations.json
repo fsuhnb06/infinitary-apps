@@ -152,5 +152,6 @@
   "integrationsSignInPageAt": "La página está en {host}.",
   "integrationsSignInPageNotSignedIn": "No se inició sesión en {name}. Puedes cerrar esta pestaña y volver a Infinitary.",
   "integrationsSignInPageSignedIn": "Sesión iniciada en {name}. Puedes cerrar esta pestaña y volver a Infinitary.",
+  "integrationsSignInTimedOut": "El inicio de sesión en {name} caducó: su página no devolvió nada en 15 minutos. Vuelve a intentarlo.",
   "integrationsSignInWaiting": "Termina de iniciar sesión en {name} en tu navegador."
 }

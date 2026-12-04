@@ -57594,6 +57594,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Signed in to ${name}. You can close this tab and go back to Infinitary.`;
   }
+  function integrationsSignInTimedOut(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت مهلة تسجيل الدخول إلى ${name}: لم يرجع شيء من صفحته خلال 15 دقيقة. حاول مرة أخرى.`;
+      case "de":
+        return `Die Anmeldung bei ${name} ist abgelaufen: Von der Seite kam 15 Minuten lang nichts zurück. Versuch es noch einmal.`;
+      case "es":
+        return `El inicio de sesión en ${name} caducó: su página no devolvió nada en 15 minutos. Vuelve a intentarlo.`;
+      case "fr":
+        return `La connexion à ${name} a expiré : sa page n’a rien renvoyé en 15 minutes. Réessayez.`;
+      case "ja":
+        return `${name} のサインインがタイムアウトしました。15 分以内にページから応答がありませんでした。もう一度お試しください。`;
+      case "ko":
+        return `${name} 로그인 시간이 지났어요. 15분 동안 페이지에서 아무것도 돌아오지 않았어요. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O login no ${name} expirou: a página não devolveu nada em 15 minutos. Tente de novo.`;
+      case "zh-Hans":
+        return `${name} 的登录已超时：15 分钟内页面没有返回任何内容。请重试。`;
+      case "zh-Hant":
+        return `${name} 的登入已逾時：15 分鐘內頁面沒有傳回任何內容。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé šîĝñ-îñ ţö ${name} ţîɱéð öûţ: ñöţĥîñĝ çáɱé ƀáçķ ƒŕöɱ îţš þáĝé îñ 15 ɱîñûţéš. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The sign-in to ‬${name}‮ timed out: nothing came back from its page in 15 minutes. Try again.‬`;
+    }
+    return `The sign-in to ${name} timed out: nothing came back from its page in 15 minutes. Try again.`;
+  }
   function integrationsSignInWaiting(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -145516,6 +145544,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsSignInPageAt,
     integrationsSignInPageNotSignedIn,
     integrationsSignInPageSignedIn,
+    integrationsSignInTimedOut,
     integrationsSignInWaiting,
     keptCap,
     keptChecks,
@@ -150174,6 +150203,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsSignInPageAt": ["host"],
     "integrationsSignInPageNotSignedIn": ["name"],
     "integrationsSignInPageSignedIn": ["name"],
+    "integrationsSignInTimedOut": ["name"],
     "integrationsSignInWaiting": ["name"],
     "keptCap": [],
     "keptChecks": [],
@@ -161623,6 +161653,12 @@ ${FRAME_KEYBOARD_SCRIPT}
        * carry more than four (docs/composer.md, "Paste and limits").
        */
       pictureSets: literal(true).optional(),
+      /**
+       * The first mate's computer names each browser sign-in's attempt (the
+       * `integration-sign-in-attempts` contract change), so Settings →
+       * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
+       */
+      signInAttempts: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**
