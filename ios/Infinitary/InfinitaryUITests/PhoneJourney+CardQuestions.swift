@@ -55,7 +55,8 @@ extension PhoneJourney {
         let previewTitle = try XCTUnwrap(preview["title"] as? String)
         XCTAssertTrue(cardHeading(previewTitle).waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
-        waitForCount("0 of 3 answered")
+        // INF-8777's approved plan: a playable card counts in a decision's words, its required questions still to answer.
+        waitForCount("3 to answer")
         XCTAssertTrue(previous.exists && next.exists, app.debugDescription)
         picture("preview-card-questions-footer")
         tapOnPhone(previous)
@@ -70,7 +71,8 @@ extension PhoneJourney {
         let settingsTitle = try XCTUnwrap(settings["title"] as? String)
         XCTAssertTrue(cardHeading(settingsTitle).waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
-        XCTAssertTrue(app.staticTexts["2 of 2 answered · 1 changed"].waitForPresence(timeout: 10), app.debugDescription)
+        // Its hidden field and staged setting count as picked (INF-8777).
+        XCTAssertTrue(app.staticTexts["2 of 2 picked · 1 changed"].waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertFalse(count.exists || previous.exists || next.exists, app.debugDescription)
         // A native shortcut would give the WebView first responder even when there is no question to focus.
         let reply = keyboardInput("card-reply")
@@ -93,6 +95,16 @@ extension PhoneJourney {
         XCTAssertTrue(app.webViews.staticTexts[defaultLine].firstMatch.waitForPresence(timeout: 10), app.debugDescription)
         waitForCount("1 to answer · 1 default")
         picture("card-questions-default")
+
+        // INF-8777's approved plan: the same card with a drawing of its own asks its questions the same way, so its
+        // select still reads Default: Friday and the count 1 to answer · 1 default.
+        let previewDefaults = try await home("preview-default-card")
+        let previewDefaultTitle = try XCTUnwrap(previewDefaults["title"] as? String)
+        XCTAssertTrue(cardHeading(previewDefaultTitle).waitForPresence(timeout: 10), app.debugDescription)
+        waitForShownBodyRevealed()
+        XCTAssertTrue(app.webViews.staticTexts[defaultLine].firstMatch.waitForPresence(timeout: 10), app.debugDescription)
+        waitForCount("1 to answer · 1 default")
+        picture("preview-card-questions-default")
 
         // INF-7092's approved plan: Google's question shows its choices as footer buttons in Google's own labels, checked
         // "at phone width with Gmail's four labels". Data: the phone home's `google-question-card`, Gmail's question about

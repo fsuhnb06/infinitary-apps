@@ -1851,6 +1851,7 @@ export async function startPhoneHome(
           break;
         case "POST reader-card":
         case "POST default-card":
+        case "POST preview-default-card":
         case "POST plan-careful-card":
         case "POST question-card":
         case "POST preview-question-card":

@@ -94,17 +94,19 @@ export function raiseGoogleQuestionCard(core: Core): {
 
 /**
  * INF-4425: a decision with one required question and one the captain may
- * skip, its Default marked. Answers its title and the Default line it shows.
+ * skip, its Default marked; with `preview`, the same card under a drawing of
+ * its own (INF-8777). Answers its title and the Default line it shows.
  */
 export async function raiseDefaultCard(
   core: Core,
+  preview = false,
 ): Promise<{ title: string; defaultLine: string }> {
   await clearPhoneCards(core);
-  const title = "Send the harbour report";
+  const title = preview ? "Preview and send the harbour report" : "Send the harbour report";
   core.services.supervisor.addFirstmateCard({
-    id: "phone-default-card",
+    id: preview ? "phone-preview-default-card" : "phone-default-card",
     title,
-    body: `<p>The harbour report is ready once these two calls are made.</p>
+    body: `${preview ? '<figure aria-label="Harbour chart"><canvas width="240" height="40"></canvas></figure>' : ""}<p>The harbour report is ready once these two calls are made.</p>
               <fieldset data-inf-options-only><legend>Who reads the report?</legend>
               <label><input type="radio" name="audience" required value="crew" data-inf-recommended> The crew</label>
               <label><input type="radio" name="audience" required value="harbour"> The harbour office</label></fieldset>
@@ -270,7 +272,8 @@ async function raiseSurveyPreviewSettings(core: Core) {
 /** The crew-card fixtures the phone home raises by their command's name. */
 export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>> = {
   "reader-card": raiseReaderCard,
-  "default-card": raiseDefaultCard,
+  "default-card": (core) => raiseDefaultCard(core),
+  "preview-default-card": (core) => raiseDefaultCard(core, true),
   "plan-careful-card": raisePlanCarefulCard,
   "question-card": (core) => raiseSurveyQuestions(core, false),
   "preview-question-card": (core) => raiseSurveyQuestions(core, true),
