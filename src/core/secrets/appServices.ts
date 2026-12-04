@@ -47,6 +47,13 @@ export class SecretAppServices {
   sweeping: Promise<void> = Promise.resolve();
   /** Host consumers awaiting a use's end (`use`), by request. */
   readonly ending = new Map<string, (receipt: UseReceipt) => void>();
+  /**
+   * Fresh references handed out (`keepHidden`, `reference`) whose entry is
+   * not written yet. Two keeps under one label at the same moment would
+   * otherwise both read the entries before either writes, pick the same
+   * reference, and the second write would replace the first's value.
+   */
+  private readonly unwritten = new Set<string>();
 
   constructor(private readonly host: AppServicesHost) {}
 
@@ -146,26 +153,48 @@ export class SecretAppServices {
   /**
    * A host consumer's own credential (docs/secrets.md, "App services"),
    * kept hidden from the crew's catalog and shown in Settings by its label.
-   * Without a reference, the controller makes a fresh one no entry, rule or
-   * history names. Answers the reference, or undefined when protection
-   * cannot keep it now.
+   * Without a reference, the controller makes a fresh one no entry, rule,
+   * history or other unwritten fresh reference names, and writes it only
+   * where no entry stands. Answers the reference, or undefined when
+   * protection cannot keep it now.
    */
   async keepHidden(input: HiddenEntryInput): Promise<string | undefined> {
     try {
       const owner = await this.host.ready(true);
       if (!owner) return undefined;
-      const current = input.ref
-        ? (await owner.protected.metadata()).find((entry) => entry.ref === input.ref)
-        : undefined;
-      // A consumer replaces only its own hidden entry, never one the captain added.
-      if (current?.discoverable) return undefined;
-      const ref = input.ref ?? (await this.freshReference(owner, input.label));
-      const written = await owner.protected.putSecret(ref, input.label, input.value, {
+      const hidden = {
         discoverable: false,
         ...(input.forProgram ? { forProgram: true as const } : {}),
         ...(input.consumer ? { consumer: input.consumer } : {}),
-      });
-      return written?.ref;
+      };
+      if (input.ref) {
+        const current = (await owner.protected.metadata()).find((entry) => entry.ref === input.ref);
+        // A consumer replaces only its own hidden entry, never one the captain added.
+        if (current?.discoverable) return undefined;
+        const written = await owner.protected.putSecret(
+          input.ref,
+          input.label,
+          input.value,
+          hidden,
+        );
+        if (written) this.unwritten.delete(written.ref);
+        return written?.ref;
+      }
+      for (;;) {
+        const ref = await this.freshReference(owner, input.label);
+        const written = await owner.protected
+          .putSecret(ref, input.label, input.value, {
+            ...hidden,
+            expectedVersion: 0,
+            expectedRevision: null,
+          })
+          .finally(() => this.unwritten.delete(ref));
+        if (written) return written.ref;
+        // Refused because another writer, such as the captain saving a secret,
+        // took the reference after it was picked: the next pick passes it.
+        if (!(await owner.protected.metadata()).some((entry) => entry.ref === ref))
+          return undefined;
+      }
     } catch {
       return undefined;
     } finally {
@@ -174,7 +203,10 @@ export class SecretAppServices {
     }
   }
 
-  /** A reference for a hidden entry before it is written, so a move can record it first. */
+  /**
+   * A reference for a hidden entry before it is written, so a move can record
+   * it first. No other fresh reference takes it until a keep writes it.
+   */
   async reference(label: string): Promise<string | undefined> {
     const owner = await this.host.ready(true);
     return owner ? this.freshReference(owner, label) : undefined;
@@ -213,10 +245,15 @@ export class SecretAppServices {
   }
 
   private async freshReference(owner: Owner, label: string): Promise<string> {
-    return newReference(label, [
-      ...(await owner.protected.metadata()).map((entry) => entry.ref),
+    const entries = await owner.protected.metadata();
+    const ref = newReference(label, [
+      ...entries.map((entry) => entry.ref),
       ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
       ...owner.protected.history().flatMap((item) => item.secrets),
+      ...this.unwritten,
     ]);
+    // Taken in the same step it is picked, with no await between, so an overlapping pick passes it.
+    this.unwritten.add(ref);
+    return ref;
   }
 }

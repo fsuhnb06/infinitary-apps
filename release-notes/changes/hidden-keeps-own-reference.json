@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "hidden-keeps-own-reference",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Two sign-ins saved at the same moment each keep their own key",
+      "body": "When two sign-ins with the same name finished at the same moment, the second could replace the first one's key in Secrets, so an integration could lose its sign-in and ask you to sign in again. A secret you saved under that name at the same moment could be replaced too. Each one now keeps its own entry.",
+      "noPicture": "Secrets and the integration forms look the same; the fix only keeps two saves that land together from writing to one entry.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
