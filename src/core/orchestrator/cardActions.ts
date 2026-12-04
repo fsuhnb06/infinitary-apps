@@ -725,8 +725,7 @@ export class CardActions {
     // waited (INF-2993 piece 2): a click answers exactly the asks of the
     // offer it showed, so a click on an older offer, or a yes that names no
     // offer, is refused and the card shows its current list. A Not now that
-    // names no offer stands only while it refuses nothing on another card,
-    // since that refusal is disclosed by the offer it never named.
+    // names no offer stands: it refuses only the card's own asks.
     if (
       card.taskId &&
       card.author === "host" &&
@@ -736,8 +735,7 @@ export class CardActions {
       const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
       if (
         gesture === undefined
-          ? effect.integration !== "deny" ||
-            this.core.integrationAsks.declineReachesOtherCards(card.taskId, card.id)
+          ? effect.integration !== "deny"
           : !gesture.success || gesture.data.remounted || gesture.data.offerId !== card.offerId
       ) {
         this.core.cards.showOpenCard(card.id);
@@ -847,7 +845,6 @@ export class CardActions {
               card.taskId,
               effect.integration,
               notAllowedAsks(answers),
-              answers,
             );
           if (validationDecision && card.taskId && card.offerId)
             checkYes = this.core.options.tasks.delivery.decideLiveValidation(card.taskId, {

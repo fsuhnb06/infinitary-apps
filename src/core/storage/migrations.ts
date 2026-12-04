@@ -31,6 +31,7 @@ import { addNotesCarried } from "./notesCarriedMigration";
 import { stampPlanChainTicks } from "./planChainTicks";
 import { addProjectFileRuleColumns } from "./projectFileMigration";
 import { addProjectFileSettingsColumn } from "./projectFileSettingsMigration";
+import { guardReaderOffers } from "./readerOffersMigration";
 import { moveReleaseWaitsToTags } from "./releaseWaitMigration";
 import { retireKeepOpen } from "./retireKeepOpen";
 import {
@@ -1675,6 +1676,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // A repository's settings from its own files (docs/project-files.md); its own comment says what and how to undo it.
   addProjectFileSettingsColumn,
   addNotesCarried,
+  guardReaderOffers,
 ];
 
 /**
