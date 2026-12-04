@@ -213,9 +213,66 @@ export async function raisePlanCarefulCard(core: Core): Promise<{
   return { title, opening, approaches, ticks, step, part: "Watch each task's disk use", fold };
 }
 
+/** The reading before each survey question puts the last one below the phone's initial view. */
+async function raiseSurveyQuestions(core: Core, preview: boolean) {
+  await clearPhoneCards(core);
+  const title = preview ? "Preview and plan the harbour survey" : "Plan the harbour survey";
+  const questions = [
+    "Which day should the survey run?",
+    "Which boat goes out?",
+    "What should the crew measure first?",
+  ];
+  const reading = (text: string) => `<p>${text}</p>`.repeat(6);
+  core.services.supervisor.addFirstmateCard({
+    id: preview ? "phone-preview-question-card" : "phone-question-card",
+    title,
+    body: `${preview ? '<figure aria-label="Harbour chart"><canvas width="240" height="40"></canvas></figure>' : ""}<p>The harbour survey needs three answers before the crew books the boat.</p>
+      ${reading("Tuesday has the calmest forecast. Thursday has the lowest tide, which shows more of the north wall.")}
+      <fieldset data-inf-options-only><legend>${questions[0]}</legend>
+      <label><input type="radio" name="day" required value="tuesday" data-inf-recommended> Tuesday</label>
+      <label><input type="radio" name="day" required value="thursday"> Thursday</label></fieldset>
+      ${reading("The pilot boat is faster. The survey launch carries the depth sounder without moving it between boats.")}
+      <fieldset data-inf-options-only><legend>${questions[1]}</legend>
+      <label><input type="radio" name="boat" required value="pilot"> The pilot boat</label>
+      <label><input type="radio" name="boat" required value="launch" data-inf-recommended> The survey launch</label></fieldset>
+      ${reading("Depth is the reading the chart needs. Silt and the wall's condition can wait for the spring survey.")}
+      <fieldset data-inf-options-only><legend>${questions[2]}</legend>
+      <label><input type="radio" name="measure" required value="depth"> Depth</label>
+      <label><input type="radio" name="measure" required value="silt"> Silt</label>
+      <label><input type="radio" name="measure" required value="wall"> The north wall</label></fieldset>`,
+    actions: [
+      { id: "book", label: "Book the survey", default: true },
+      { id: "wait", label: "Not now" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title, questions };
+}
+
+async function raiseSurveyPreviewSettings(core: Core) {
+  await clearPhoneCards(core);
+  const title = "Try a harbour chart scale";
+  core.services.supervisor.addFirstmateCard({
+    id: "phone-preview-settings-card",
+    title,
+    body: '<label>Chart scale <input type="range" min="1" max="3" value="2"></label><input type="hidden" name="scale" value="2"><script>inf.stage("chart", { scale: 2 });</script>',
+    actions: [
+      { id: "keep", label: "Keep this scale", default: true },
+      { id: "wait", label: "Not now" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title };
+}
+
 /** The crew-card fixtures the phone home raises by their command's name. */
 export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>> = {
   "reader-card": raiseReaderCard,
   "default-card": raiseDefaultCard,
   "plan-careful-card": raisePlanCarefulCard,
+  "question-card": (core) => raiseSurveyQuestions(core, false),
+  "preview-question-card": (core) => raiseSurveyQuestions(core, true),
+  "preview-settings-card": raiseSurveyPreviewSettings,
 };

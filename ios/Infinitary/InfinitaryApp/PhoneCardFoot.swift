@@ -126,11 +126,11 @@ extension PhoneCardPane {
             }
     }
 
-    /// The Mac's count of the picks, as a stepper through a decision's questions (docs/keyboard.md, "Moving between a
+    /// The Mac's count of the picks, as a stepper through the frame's reachable questions (docs/keyboard.md, "Moving between a
     /// card's questions"; design skill ResponseCard footer rule): a tap on the count goes to the next question with no
     /// answer, and from two questions on an arrow before it goes to the previous question and one after it to the next.
     /// A step brings the question into view and marks it; ⌘J and ⇧⌘J from a keyboard also give it focus, so the body's own
-    /// keys answer it. A playable preview's count reads as its settings and steps nowhere.
+    /// keys answer it. The count still uses preview wording on a playable body.
     @ViewBuilder func answersCount(_ count: Int) -> some View {
         // As the Mac counts: picks a person made, the required questions still waiting, and those left to their Default (INF-4425).
         let answered = Int(host.reading["answered"].numeric ?? 0)
@@ -138,11 +138,13 @@ extension PhoneCardPane {
         let words = PhoneCardWords.answersLine(answered: host.preview ? answered : picked, of: count,
                                                changed: Int(host.reading["changed"].numeric ?? 0), toAnswer: max(0, count - answered),
                                                defaults: Int(host.reading["defaults"].numeric ?? 0), preview: host.preview)
-        if host.preview {
+        let steps = Int(host.reading["steps"].numeric ?? 0)
+        if steps == 0 {
             Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+                .accessibilityIdentifier("card-answers")
         } else {
             HStack(spacing: 0) {
-                if count > 1 {
+                if steps > 1 {
                     questionArrow(PhoneMessages.uiCardPreviousQuestion(), symbol: "chevron.backward", id: "card-question-previous") {
                         stepQuestion(-1, unpicked: false, keyboard: false)
                     }
@@ -154,7 +156,7 @@ extension PhoneCardPane {
                 .buttonStyle(.plain)
                 .accessibilityHint(PhoneMessages.commandCardsUnansweredQuestion())
                 .accessibilityIdentifier("card-answers")
-                if count > 1 {
+                if steps > 1 {
                     questionArrow(PhoneMessages.uiCardNextQuestion(), symbol: "chevron.forward", id: "card-question-next") {
                         stepQuestion(1, unpicked: false, keyboard: false)
                     }

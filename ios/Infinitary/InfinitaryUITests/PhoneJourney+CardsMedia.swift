@@ -56,7 +56,7 @@ extension PhoneJourney {
         let note = try XCTUnwrap(fixture["note"] as? String)
         // INF-1879: put the staged choice aside without discarding it or answering it.
         showCard(choice)
-        let reported = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", #"[0-9]+ of [0-9]+ answered · 1 changed"#)).firstMatch
+        let reported = phoneFormCount(in: app, matching: #"[0-9]+ of [0-9]+ answered · 1 changed"#)
         XCTAssertTrue(reported.waitForPresence(timeout: 10), app.debugDescription)
         tapOnPhone(app.buttons["put-aside-card"])
         XCTAssertTrue(cardHeading(choice).waitForAbsence(timeout: 10), app.debugDescription)

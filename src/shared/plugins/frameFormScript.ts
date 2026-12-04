@@ -10,7 +10,8 @@
  * every named control (radios, checkboxes, a `<select>`, a `<textarea>`, a
  * text or hidden field) on each `input` and `change` and on each change to
  * the document, and posts the one-way `answers` message: how many named
- * questions there are (`of`), how many are answered (non-empty, or not
+ * questions there are (`of`), how many are reachable (`steps`), how many
+ * are answered (non-empty, or not
  * `required`), how many differ from the state the author wrote (`changed`:
  * `defaultChecked`, `defaultValue`, the `selected` option, a hidden field's
  * first value), and the answers themselves, which are only the shell's
@@ -320,7 +321,12 @@ ${FRAME_QUESTION_SCRIPT}
     definition.complete = gaps.length === 0;
     return definition;
   }
-  function readForm(seq) {
+  function refreshSteps() {
+    if (!form.on) return;
+    var steps = askable().length;
+    if (steps !== form.steps) readForm(undefined, steps);
+  }
+  function readForm(seq, steps) {
     var answers = [];
     var answered = 0;
     var changed = 0;
@@ -339,7 +345,8 @@ ${FRAME_QUESTION_SCRIPT}
       // authored default is not one.
       if (tagged(group) ? hasAnswer(answer) : answer.changed) picked += 1;
     });
-    var message = { type: "answers", answered: answered, of: answers.length, changed: changed, picked: picked, defaults: defaults, answers: answers };
+    form.steps = steps === undefined ? askable(groups).length : steps;
+    var message = { type: "answers", answered: answered, of: answers.length, steps: form.steps, changed: changed, picked: picked, defaults: defaults, answers: answers };
     var key = JSON.stringify(message);
     if (seq === undefined && key === form.last) return;
     form.last = key;
@@ -620,11 +627,16 @@ ${FRAME_TAG_SCRIPT}
       // Focus leaves on the next turn, once the next element holds it.
       document.addEventListener("focusout", function () { setTimeout(settleWaiting, 0); });
       window.addEventListener("blur", settleWaiting);
-      new MutationObserver(watch).observe(document.documentElement, {
+      // Visibility can change without changing a draft, including on an ancestor of a question.
+      var visibility = ["hidden", "class", "style", "open", "inert"];
+      new MutationObserver(function (changes) {
+        if (changes.some(function (change) { return visibility.indexOf(change.attributeName) < 0; })) watch();
+        else resize();
+      }).observe(document.documentElement, {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["name", "value", "disabled", "required", "checked", "selected", "data-inf-recommended", "data-inf-current", "data-inf-write-in"]
+        attributeFilter: visibility.concat(["name", "value", "disabled", "required", "checked", "selected", "data-inf-recommended", "data-inf-current", "data-inf-write-in"])
       });
     }
     readForm();

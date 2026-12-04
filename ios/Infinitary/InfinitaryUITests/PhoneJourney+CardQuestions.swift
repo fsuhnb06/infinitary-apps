@@ -50,6 +50,38 @@ extension PhoneJourney {
         try await pressPhoneKey("j", modifiers: [.command, .shift], in: app)
         waitInView(legends[0], "⇧⌘J twice from the third question")
 
+        // INF-8777's approved plan: even a playable card steps through named questions, but staged settings do not.
+        let preview = try await home("preview-question-card")
+        let previewTitle = try XCTUnwrap(preview["title"] as? String)
+        XCTAssertTrue(cardHeading(previewTitle).waitForPresence(timeout: 10), app.debugDescription)
+        waitForShownBodyRevealed()
+        waitForCount("0 of 3 answered")
+        XCTAssertTrue(previous.exists && next.exists, app.debugDescription)
+        picture("preview-card-questions-footer")
+        tapOnPhone(previous)
+        waitInView(legends[2], "the previous arrow on a playable card")
+        try await pressPhoneKey("j", modifiers: .command, in: app)
+        waitInView(legends[0], "⌘J wraps to the playable card's first question")
+        try await pressPhoneKey("j", modifiers: [.command, .shift], in: app)
+        waitInView(legends[2], "⇧⌘J returns to the playable card's last question")
+        picture("preview-card-questions-stepped")
+
+        let settings = try await home("preview-settings-card")
+        let settingsTitle = try XCTUnwrap(settings["title"] as? String)
+        XCTAssertTrue(cardHeading(settingsTitle).waitForPresence(timeout: 10), app.debugDescription)
+        waitForShownBodyRevealed()
+        XCTAssertTrue(app.staticTexts["2 of 2 answered · 1 changed"].waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(count.exists || previous.exists || next.exists, app.debugDescription)
+        // A native shortcut would give the WebView first responder even when there is no question to focus.
+        let reply = keyboardInput("card-reply")
+        focusForPhoneTyping(reply, in: app)
+        let questionChords: [XCUIElement.KeyModifierFlags] = [.command, [.command, .shift]]
+        for modifiers in questionChords {
+            app.typeKey("j", modifierFlags: modifiers)
+            XCTAssertEqual(reply.value(forKey: "hasKeyboardFocus") as? Bool, true, "A settings-only shortcut moved focus out of the reply")
+        }
+        try await dismissKeyboardForProbe()
+
         // INF-4425, the captain: "change the pill to "default" in such cases ... and footer says "2 defaults"?". Data: the
         // phone home's `default-card`, one required question and a select the captain may skip with Friday marked.
         // Completion: the select's line reads Default: Friday and the count 1 to answer · 1 default, as on the Mac.

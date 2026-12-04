@@ -56,7 +56,9 @@ It is not a separate kind.
 Such a card is a decision because it has actions: the same chrome, exactly the declared actions, one `default`.
 Two things read the body's shape instead (`isPreviewBody` in `src/shared/cards.ts`: the body carries a `<style>` sheet, a `<canvas>`, or a `<script>` outside every `<figure>`) - the change bars leave a preview alone, and the first mate's on-screen-card line quotes no excerpt from it.
 A body without one of those is prose, and is held to the prose rules however it is laid out.
-Its questions follow a narrower test (`isPlayableBody`: a `<canvas>`, or a `<script>` outside every `<figure>`): only a body that runs controls of its own is a playable preview, whose form controls are settings - the question lint leaves them alone, the footer counts them answered, and none is tagged Default or stepped through.
+Its questions follow a narrower test (`isPlayableBody`: a `<canvas>`, or a `<script>` outside every `<figure>`): only a body that runs controls of its own is a playable preview, whose form controls are settings - the question lint leaves them alone, the footer counts them answered, and none is tagged Default.
+Navigation is separate: a named question with a reachable control is a step, even on a playable preview.
+Use unnamed controls with a hidden field or `inf.stage` for settings the preview handles itself.
 A body that only brings a `<style>` sheet asks its questions as every other decision does.
 A script inside a figure only moves that figure (FI3-796, the captain's yes), so its card keeps the shape lint, the change bars, the excerpt and the width rule; it still runs on the mount path, as every scripted body does.
 
@@ -888,10 +890,11 @@ It joins the answers as one more question, always `changed`, and is worded as JS
 The host side (`src/shared/plugins/bridge.ts`, `FrameController`, `StackedCard` in `src/renderer/src/app/stage/StackedCard.tsx`):
 
 - The bridge watches the named controls only after the host's `form` message, which only a card body's mount sends.
-  On every `input`, `change` and document change it posts the one-way `answers` message: `answered`, `of`, `changed`, `picked`, `defaults` (the skippable questions left untouched, whose Default a click would send), and the answers themselves, which are the shell's draft.
+  On every `input`, `change` and document change it posts the one-way `answers` message: `answered`, `of`, `steps`, `changed`, `picked`, `defaults` (the skippable questions left untouched, whose Default a click would send), and the answers themselves, which are the shell's draft.
 - The footer shows the count as its queue group: "1 to answer" while required questions lack an answer, else "2 of 3 picked", then " · 2 defaults" for the skipped questions and " · 1 changed"; words written under Something else count as a pick.
-  On a card whose body is not a playable preview (`isPlayableBody`; a style sheet alone does not make one) the count is a stepper through the questions, in the order the body draws them: the count goes to the next unanswered question, arrows beside it go to the previous and the next, and ⌘J and ⇧⌘J, Enter, Shift+Enter and the number keys answer them from the keyboard (`docs/keyboard.md`, "Moving between a card's questions").
-  An author needs nothing more than the facts above for it: each named question is a stop, its picked or Recommended option where focus lands.
+  When the frame reports reachable questions, the count is a stepper through them, in the order the body draws them: the count goes to the next unanswered question, arrows beside it go to the previous and the next when there are at least two, and ⌘J and ⇧⌘J, Enter, Shift+Enter and the number keys answer them from the keyboard (`docs/keyboard.md`, "Moving between a card's questions").
+  `of` counts collected answers, including staged settings; `steps` counts only named questions with a reachable control and updates when visibility changes.
+  Focus lands on the reachable picked or Recommended option, or the first reachable control.
   Only the default closing button waits for required answers; it stays focusable and clicking or pressing Enter focuses the first empty required question without sending.
   Other choices send whatever is picked.
   Options marked `data-inf-recommended` get an app-drawn tag without changing their selected state; unmarked legacy cards still use their authored defaults.

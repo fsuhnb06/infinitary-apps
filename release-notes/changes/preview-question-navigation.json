@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "preview-question-navigation",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Question keys work on preview cards",
+      "body": "Use ⌘J, ⇧⌘J or the footer stepper to move between questions on cards that draw a live preview, on desktop and on iPhone and iPad. Vim’s question keys work on desktop, and the preview keeps its own controls and shortcuts.",
+      "picture": {
+        "dark": "preview-question-navigation-dark.webp",
+        "light": "preview-question-navigation-light.webp",
+        "alt": "A workshop layout preview above two unpicked questions, with two arrows beside the footer count of 0 of 2 answered."
+      },
+      "noDocsSite": "The public keyboard reference already lists these commands; no binding changed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

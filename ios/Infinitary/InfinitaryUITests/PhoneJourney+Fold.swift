@@ -258,7 +258,7 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(unselected, object: toggle, timeout: 10), .completed,
                        "Escape clears the selection after the Conversation closes, before Home receives another touch")
         // The touch that tucks the reply stays the card's own: on a choice's words it picks that choice as well.
-        let answered = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", phoneAnsweredFormPattern)).firstMatch
+        let answered = answeredPhoneForm(in: app)
         XCTAssertFalse(answered.exists, "The card reads answered before any pick")
         let choice = app.webViews.staticTexts["North Basin"].firstMatch
         XCTAssertTrue(choice.waitForPresence(timeout: 10), "The card shows its choices: \(app.debugDescription)")

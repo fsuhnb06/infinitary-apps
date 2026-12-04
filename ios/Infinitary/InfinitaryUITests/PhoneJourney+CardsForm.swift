@@ -177,7 +177,7 @@ extension PhoneJourney {
         // INF-1337: a finger held on a choice's words picks it, however long it stays down. WebKit can send a press it
         // holds past its own press moment no click, so before the fix this choice could stay unpicked. The tap on North
         // Basin below then moves the pick, and the answer that leaves is North Basin.
-        let formAnswered = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", phoneAnsweredFormPattern)).firstMatch
+        let formAnswered = answeredPhoneForm(in: app)
         XCTAssertFalse(formAnswered.exists, "The form read answered before any pick\n\(app.debugDescription)")
         let south = app.webViews.staticTexts["South Basin"].firstMatch
         reveal(south); waitForSteadyTarget(south)

@@ -607,8 +607,9 @@ The window's own keys (F6, ⌘L, ⌘K) are the main process's, so a script that 
 
 ## Moving between a card's questions
 
-A decision whose body asks several questions is answered from the keyboard alone, one question after another (INF-3963; the captain: "a user to easily switch between decisions, and change their options all using keyboards smoothly").
-A question is one named group of the body's controls, as the footer's picked count counts them, in the order the body draws them.
+A card whose body asks several questions can be answered from the keyboard alone, one question after another (INF-3963; the captain: "a user to easily switch between decisions, and change their options all using keyboards smoothly").
+The frame steps through named questions with a reachable control, in the order the body draws them, regardless of how the card is drawn.
+A preview's unnamed controls, hidden fields and staged settings are not steps; a script's own keys still work.
 
 - ⌘J goes to the next question and ⇧⌘J to the previous one, from anywhere in the window while a card whose body asks questions is shown; each preset adds its own keys beside them ("Presets").
   Focus lands on the question's picked option, else its Recommended option, else its first control, and landing picks nothing.
@@ -620,8 +621,8 @@ A question is one named group of the body's controls, as the footer's picked cou
 - Inside the body the bridge adds the question keys a form lacks (`src/shared/plugins/frameScript.ts`): Enter on a radio option takes it and goes on, Shift+Enter goes back and takes nothing, and Enter on a checkbox, a closed select or a one-line field goes on without changing it; a multi-line field keeps Enter for a new line, and a Something else row stops at its own field.
   The number keys 1 to 9 on a radio or checkbox question take that option, a checkbox's as a tick or an untick; the arrows move between a question's checkboxes without ticking them, and ↑ at the start of a Something else field goes back to its row.
   A key a modifier holds, one an input method composes, one the body's own script took, and every key once the card is answered pass these by.
-- On a card whose body is not a playable preview (`isPlayableBody`) the footer's picked count is the pointer's stepper (`QuestionStepper.tsx`): the count goes to the next unanswered question, and from two questions on the arrows beside it go to the previous and the next, round past either end; a pointer's step brings the question into view and leaves focus where it was, the main message's caret included.
-- The commands are refused, with the reason command search shows, while no card is shown, while the shown card's body asks no questions or is a playable preview, and while a key is being recorded (`commandRefusals.ts`).
+- With one or more reachable questions, the footer's count is the pointer's stepper (`QuestionStepper.tsx`): the count goes to the next unanswered question, and from two questions on the arrows beside it go to the previous and the next, round past either end; a pointer's step brings the question into view and leaves focus where it was, the main message's caret included.
+- The commands are refused, with the reason command search shows, while no card is shown, while the frame reports no reachable questions or has not reported a count, and while a key is being recorded (`commandRefusals.ts`).
 
 The shell asks the shown body through `askQuestionStep` (`questionEvent.ts`), and the card takes the step through its frame's `question` message, which the bridge answers with `questioned`: the box of the question it landed on, or the end (`bridge.ts`).
 A frame's own script cannot take focus, so a step by a key gives the frame focus first and its bridge then moves focus to the question (`useQuestions` in `PrototypeBody.tsx`).

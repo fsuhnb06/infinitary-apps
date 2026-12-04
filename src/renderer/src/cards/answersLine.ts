@@ -9,7 +9,7 @@ import * as m from "@shared/i18n/messages.generated";
  * (INF-4425, "2 defaults"); then how many answers differ from what the card
  * proposed, only when any do: "1 of 3 picked · 2 defaults · 1 changed". A
  * playable preview body (`isPlayableBody`) counts its settings answered and
- * has no defaults.
+ * has no defaults. The frame counts reachable steps separately.
  */
 export function answersLine(
   count: {

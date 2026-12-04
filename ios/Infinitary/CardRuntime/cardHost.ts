@@ -147,6 +147,7 @@ window.addEventListener("message", (event: MessageEvent) => {
   if (!documentID || ("document" in message && message.document && message.document !== documentID)) return;
   switch (message.type) {
     case "answers": {
+      if (message.steps !== undefined && message.steps > message.of) return;
       const { questions: raw, ...reading } = message;
       const questions = cardQuestionsSchema.safeParse(raw);
       const answers = { ...reading, ...(questions.success ? { questions: questions.data } : { questionsGap: "invalid" as const }) };

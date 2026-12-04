@@ -285,6 +285,7 @@ export type FrameMountSpec = {
   form?: {
     fill: () => CardAnswer[] | undefined;
     onAnswers: (answers: FrameAnswers) => void;
+    onDocumentChange?: () => void;
     /**
      * A past card's body (FI3-579): the document fills the draft, then
      * disables every control it holds and any that arrive later, except a
@@ -629,7 +630,10 @@ export class FrameController {
     switch (message.type) {
       case "ready":
         if (message.document && this.retiredDocuments.has(message.document)) return;
-        if (this.documentId !== message.document) this.retireDocument();
+        if (this.documentId !== message.document) {
+          this.retireDocument();
+          this.spec.form?.onDocumentChange?.();
+        }
         // The bridge posts this before any template code runs, so it marks
         // a document's birth: a fresh document (a card body rebuilt) starts
         // with no subscriptions, and whatever the old one held is void.
@@ -852,8 +856,9 @@ export class FrameController {
       }
       case "answers": {
         if (!this.spec.form) return;
-        const { answered, of, changed, picked, defaults, answers, seq } = message;
+        const { answered, of, changed, picked, defaults, steps, answers, seq } = message;
         if (answered > of || changed > of || picked > of || answers.length !== of) return;
+        if (steps !== undefined && steps > of) return;
         if (defaults !== undefined && defaults > of) return;
         const reading = {
           answered,
@@ -861,6 +866,7 @@ export class FrameController {
           changed,
           picked,
           ...(defaults ? { defaults } : {}),
+          ...(steps !== undefined ? { steps } : {}),
           answers,
         };
         this.spec.form.onAnswers(reading);
@@ -1164,6 +1170,7 @@ export class FrameController {
     if (this.disposed) return;
     this.retireDocument();
     this.documentId = undefined;
+    this.spec.form?.onDocumentChange?.();
     this.births += 1;
     this.ready = false;
     this.dropSubscriptions();

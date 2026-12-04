@@ -1,4 +1,4 @@
-import { cardTakesReplies, isPlayableBody } from "@shared/cards";
+import { cardTakesReplies } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CARD_CHOICE_COMMANDS,
@@ -218,18 +218,16 @@ function pageRefusal(s: RefusalState): string | null {
 /**
  * Moving between the shown card's questions (docs/keyboard.md, "Moving
  * between a card's questions"): a card whose body asks some, while no
- * recording keeps focus where its words will go. A playable preview's
- * settings are its own controls', and a card still being written has no reading yet.
+ * recording keeps focus where its words will go. Until the frame reports
+ * reachable questions, there is nowhere to step.
  */
 function questionRefusal(s: RefusalState): string | null {
   const refused = cardRefusal(s);
   if (refused) return refused;
   if (s.recording) return m.refuseARecordingIsRunning();
   const entry = shownEntry(s);
-  const asked = entry && !isHeldEntry(entry) ? s.cardAnswers?.[entry.id]?.of : undefined;
-  return asked && entry && !isHeldEntry(entry) && !isPlayableBody(entry.body)
-    ? null
-    : m.refuseThisCardAsksNoQuestions();
+  const steps = entry && !isHeldEntry(entry) ? (s.cardAnswers?.[entry.id]?.steps ?? 0) : 0;
+  return steps > 0 ? null : m.refuseThisCardAsksNoQuestions();
 }
 
 function choiceRefusal(s: RefusalState, index: number): string | null {

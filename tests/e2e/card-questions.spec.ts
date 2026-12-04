@@ -65,7 +65,10 @@ import {
   stageAtRest,
 } from "./stack";
 import {
+  commandSearch,
   focusOn,
+  frameHoldsWindowFocus,
+  pickKeyPreset,
   pressKey,
   pressWindowKey,
   runFromSearch,
@@ -994,67 +997,193 @@ test("a question the captain may skip tags its Default, rings it until touched, 
   }
 });
 
-/**
- * A decision whose body brings its own style sheet asks its questions as
- * every other decision does (INF-5452; the captain: "we need to make this
- * consistent with regular decision cards"). Only a body that runs controls
- * of its own is a playable preview whose controls are settings.
- *
- * Promised result: the footer counts picks with its Defaults line, each
- * skippable question tags its Default, and the count steps through the
- * questions. Data: a first mate plan card shaped like the one the captain
- * read - a leading style sheet, figures, and two skippable radio questions
- * with a Recommended option each. Completion signal: the footer's words
- * after a pick. Platform: the hermetic launcher; in-frame picks are
- * dispatched clicks. Shared resources: none; the test owns its userData.
- */
-const STYLED_TITLE = "Two calls settle the plugin skills plan";
-
-test("a decision whose body brings a style sheet counts picks and Defaults like every decision", async () => {
-  const userDataDir = scratchDir("infinitary-styled-questions-");
-  const db = openDatabase(userDataDir);
-  new CardStore(db).upsert({
-    id: "card-fm-styled-questions",
-    title: STYLED_TITLE,
-    author: "firstmate",
-    priority: 50,
-    meta: "firstmate",
-    status: "ready",
-    createdAt: Date.now(),
-    body: `<style>.pf fieldset label{display:block;margin:6px 0}.pf .lit{fill:var(--accent-dim)}</style>
-      <div class="pf"><p>One change gives crewmates the skills of turned-on plugins.</p>
-      <figure aria-label="Where skills come from"><svg viewBox="0 0 750 40" width="100%"><rect class="lit" width="200" height="30"/><text x="10" y="20">Plugins</text></svg></figure>
-      <fieldset><legend>1. What travels with a plugin's skills?</legend>
+const PLUGIN_PLAN_TITLE = "Two calls settle the plugin skills plan";
+const PLUGIN_PLAN_LEAD = `<div class="pf"><p>One change gives crewmates the skills of turned-on plugins.</p>
+      <figure aria-label="Where skills come from"><svg viewBox="0 0 750 40" width="100%"><rect class="lit" width="200" height="30"/><text x="10" y="20">Plugins</text></svg></figure>`;
+const PLUGIN_FILES = `<fieldset><legend>1. What travels with a plugin's skills?</legend>
       <label><input type="radio" name="plugin_files" value="skill-folders"> Only its skill folders</label>
       <label><input type="radio" name="plugin_files" value="own-files" data-inf-recommended> Its own files too</label>
-      <label><input type="radio" name="plugin_files" value="other" data-inf-write-in> Something else</label></fieldset>
-      <fieldset><legend>2. Whose plugins?</legend>
+      <label><input type="radio" name="plugin_files" value="other" data-inf-write-in> Something else</label></fieldset>`;
+const PLUGIN_SOURCES = `<fieldset><legend>2. Whose plugins?</legend>
       <label><input type="radio" name="plugin_sources" value="claude-code" data-inf-recommended> Claude Code only</label>
       <label><input type="radio" name="plugin_sources" value="both"> Claude Code and Codex</label>
-      <label><input type="radio" name="plugin_sources" value="other" data-inf-write-in> Something else</label></fieldset></div>`,
-    actions: [
-      { id: "abandon", label: "Abandon", variant: "secondary" },
-      { id: "build", label: "Approve and build", default: true, variant: "primary" },
-    ],
+      <label><input type="radio" name="plugin_sources" value="other" data-inf-write-in> Something else</label></fieldset>`;
+const PLUGIN_PLAN_STYLE = `<style>.pf fieldset label{display:block;margin:6px 0}.pf .lit{fill:var(--accent-dim)}</style>`;
+const PREVIEW_DRAWING = `<figure aria-label="Preview the plugin list">
+  <button type="button" id="zoom" aria-keyshortcuts="=">Increase preview size</button>
+  <output id="preview-size">100%</output>
+  <button type="button" id="toggle-sources">Show or hide the source question</button></figure>`;
+const PREVIEW_SCRIPT = `<script>
+  const zoom = document.getElementById("zoom");
+  const size = document.getElementById("preview-size");
+  const increase = () => { size.textContent = "125%"; };
+  zoom.addEventListener("click", increase);
+  document.getElementById("toggle-sources").addEventListener("click", () => {
+    const question = document.querySelector('[name="plugin_sources"]')?.closest("fieldset");
+    if (question) question.hidden = !question.hidden;
   });
-  db.close();
-  const launched = await launchApp({ userDataDir, withMockProvider: true });
-  const { page } = launched;
+  zoom.addEventListener("keydown", (event) => {
+    if (event.key !== "=") return;
+    event.preventDefault();
+    increase();
+  });
+</script>`;
+
+function seedPluginPlan(userDataDir: string, title: string, body: string) {
+  const db = openDatabase(userDataDir);
   try {
-    await showCard(page, STYLED_TITLE);
-    const frame = cardBody(page, STYLED_TITLE);
-    // Nothing is picked: both questions are left to send their Default.
-    await expect(frame.locator("input:checked")).toHaveCount(0);
-    await expect(frame.locator("[data-inf-default-label]")).toHaveCount(2);
-    await expect(answersLine(page)).toHaveText(pickedLine(0, 2, 0, { defaults: 2 }));
-    // The count is the stepper through the two questions.
-    const entry = shownEntry(page);
-    await expect(entry.locator('[data-card-question-step="next"]')).toBeVisible();
-    // A pick counts as one, and its question no longer sends a Default.
-    await pick(frame, 'input[value="both"]');
-    await expect(answersLine(page)).toHaveText(pickedLine(1, 2, 1, { defaults: 1 }));
+    new CardStore(db).upsert({
+      id: "card-fm-plugin-plan",
+      title,
+      author: "firstmate",
+      priority: 50,
+      meta: "firstmate",
+      status: "ready",
+      createdAt: Date.now(),
+      body,
+      actions: [
+        { id: "abandon", label: "Abandon", variant: "secondary" },
+        { id: "build", label: "Approve and build", default: true, variant: "primary" },
+      ],
+    });
   } finally {
-    await launched.close();
+    db.close();
+  }
+}
+
+// INF-8777: keyboard and pointer steps follow the frame, not the shape of the plan.
+// INF-5452 still owns the styled decision's picked words and Default tags.
+for (const { shape, decoration, folded } of [
+  { shape: "plain", decoration: "" },
+  { shape: "style sheet", decoration: PLUGIN_PLAN_STYLE },
+  { shape: "script outside a figure", decoration: PREVIEW_DRAWING + PREVIEW_SCRIPT },
+  {
+    shape: "script inside a figure",
+    decoration: PREVIEW_DRAWING.replace("</figure>", `${PREVIEW_SCRIPT}</figure>`),
+  },
+  {
+    shape: "canvas in a figure",
+    decoration:
+      '<figure aria-label="Preview the plugin list"><canvas width="250" height="40"></canvas></figure>',
+  },
+  { shape: "closed details", decoration: "", folded: true },
+]) {
+  test(`reachable questions step on a plan with ${shape}`, async () => {
+    const userDataDir = scratchDir("infinitary-plugin-plan-questions-");
+    const first = folded
+      ? PLUGIN_FILES.replace(
+          "</legend>",
+          "</legend><details><summary>Which files travel</summary>",
+        ).replace("</fieldset>", "</details></fieldset>")
+      : PLUGIN_FILES;
+    seedPluginPlan(
+      userDataDir,
+      PLUGIN_PLAN_TITLE,
+      `${decoration}${PLUGIN_PLAN_LEAD}${first}${PLUGIN_SOURCES}</div>`,
+    );
+    const { app, page, close } = await launchApp({ userDataDir, withMockProvider: true });
+    try {
+      await pickKeyPreset(page, "vim");
+      await showCard(page, PLUGIN_PLAN_TITLE);
+      const frame = cardBody(page, PLUGIN_PLAN_TITLE);
+      const entry = shownEntry(page);
+      const recommended = frame.locator('input[value="own-files"]');
+      const approve = entry.getByRole("button", { name: "Approve and build", exact: true });
+      await expect(entry.locator("[data-card-question-step]")).toHaveCount(2);
+      if (shape === "style sheet") {
+        await expect(frame.locator("input:checked")).toHaveCount(0);
+        await expect(frame.locator("[data-inf-default-label]")).toHaveCount(2);
+        await expect(answersLine(page)).toHaveText(pickedLine(0, 2, 0, { defaults: 2 }));
+      }
+      await focusOn(approve);
+      await pressWindowKey(app, "J", ["meta"]);
+      await untilFocused(recommended);
+      if (folded) {
+        await expect(frame.locator("details")).toHaveAttribute("open", "");
+        await frame
+          .getByText("Which files travel", { exact: true })
+          .evaluate((summary: HTMLElement) => summary.click());
+      }
+      await focusOn(approve);
+      await pressWindowKey(app, "}", ["shift"]);
+      await untilFocused(recommended);
+      if (shape === "style sheet") {
+        await pick(frame, 'input[value="both"]');
+        await expect(answersLine(page)).toHaveText(pickedLine(1, 2, 1, { defaults: 1 }));
+      }
+      if (shape === "script outside a figure") {
+        await expect(answersLine(page)).toHaveText(answeredLine(2, 2));
+        const zoom = frame.getByRole("button", { name: "Increase preview size" });
+        await focusOn(approve);
+        await pressWindowKey(app, "J", ["meta", "shift"]);
+        await untilFocused(frame.locator('input[value="claude-code"]'));
+        await pressKey(zoom, "=");
+        await expect(frame.locator("#preview-size")).toHaveText("125%");
+        await frameHoldsWindowFocus(zoom);
+        await pressWindowKey(app, "{", ["shift"]);
+        await pressKey(zoom, "Shift+BracketLeft");
+        await untilFocused(recommended);
+        await focusOn(zoom);
+        await pressWindowKey(app, "}", ["shift"]);
+        await pressKey(zoom, "Shift+BracketRight");
+        await untilFocused(frame.locator('input[value="claude-code"]'));
+        await pressWindowKey(app, "J", ["meta", "shift"]);
+        await untilFocused(recommended);
+        const sources = frame.getByRole("button", { name: "Show or hide the source question" });
+        await pressKey(sources, "Enter");
+        await expect(entry.locator("[data-card-question-step]")).toHaveCount(0);
+        await expect(entry.locator("button[data-card-answers]")).toBeVisible();
+        await pressKey(sources, "Enter");
+        await expect(entry.locator("[data-card-question-step]")).toHaveCount(2);
+        await runFromSearch(app, page, "cards.maximize");
+        await expect(page.locator(":root")).toHaveAttribute("data-card-maximized", "");
+        await expect(entry.locator("[data-card-question-step]")).toHaveCount(2);
+        await runFromSearch(app, page, "cards.next-question");
+        await untilFocused(frame.locator('input[value="claude-code"]'));
+        await pressWindowKey(app, "J", ["meta", "shift"]);
+        await untilFocused(recommended);
+        await entry.getByRole("button", { name: m.uiCardNextQuestion() }).click();
+        await expect(frame.locator("[data-inf-revision-highlight]")).toContainText(
+          "Whose plugins?",
+        );
+      }
+    } finally {
+      await close();
+    }
+  });
+}
+
+// INF-8777: settings alone neither enable the navigation commands nor make a footer stepper.
+test("a preview's staged plugin settings do not become question steps", async () => {
+  const userDataDir = scratchDir("infinitary-plugin-plan-settings-");
+  const title = "Try the plugin list at another size";
+  seedPluginPlan(
+    userDataDir,
+    title,
+    `${PREVIEW_DRAWING}
+    <input type="hidden" name="density" value="compact">
+    ${PREVIEW_SCRIPT.replace("const zoom", 'inf.stage("layout", { columns: 2 }); const zoom')}`,
+  );
+  const { app, page, close } = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    await pickKeyPreset(page, "vim");
+    await showCard(page, title);
+    const entry = shownEntry(page);
+    await expect(answersLine(page)).toHaveText(answeredLine(2, 2, 1));
+    await expect(entry.locator("[data-card-questions]")).toHaveCount(0);
+    const approve = entry.getByRole("button", { name: "Approve and build", exact: true });
+    await focusOn(approve);
+    await pressWindowKey(app, "J", ["meta"]);
+    await pressWindowKey(app, "}", ["shift"]);
+    await expect(approve).toBeFocused();
+    const search = commandSearch(page);
+    await pressWindowKey(app, "K", ["meta"]);
+    await search.field.fill(m.commandCardsNextQuestion());
+    const command = search.row("cards.next-question");
+    await expect(command).toHaveAttribute("aria-disabled", "true");
+    await expect(command).toContainText(m.refuseThisCardAsksNoQuestions());
+  } finally {
+    await close();
   }
 });
 

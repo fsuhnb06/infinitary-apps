@@ -16,7 +16,7 @@ const ARROW = {
 const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
 /**
- * The footer's count of a card's picks as a stepper through its questions
+ * The footer's count as a stepper through the frame's reachable questions
  * (docs/keyboard.md, "Moving between a card's questions"; design skill
  * ResponseCard footer rule): the count in its own words is a quiet button
  * that goes to the next question with no answer, and from two questions on
@@ -31,7 +31,7 @@ export function QuestionStepper({
 }: {
   /** The count, as `answersLine` words it. */
   words: string;
-  /** How many questions the body asks. */
+  /** How many questions the frame can step to, not how many answers it collects. */
   questions: number;
   onStep: (step: 1 | -1, unpicked: boolean) => void;
 }) {

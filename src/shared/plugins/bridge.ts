@@ -296,6 +296,8 @@ export const frameAnswersSchema = z.object({
   picked: answerCount,
   /** The questions the captain may skip and has left untouched, each sending its Default (INF-4425). */
   defaults: answerCount.optional(),
+  /** Named questions with a control the frame can step to. */
+  steps: answerCount.optional(),
   answers: z.array(frameAnswerSchema).max(CARD_MAX_ANSWERS),
 });
 /**

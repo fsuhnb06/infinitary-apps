@@ -107,8 +107,8 @@ export function isPreviewBody(body: string): boolean {
 /**
  * Whether a body is a playable preview, running controls of its own: its
  * form controls are settings, so its footer counts them answered, tags no
- * Default, steps through none, and the question lint lets it be. A style
- * sheet alone asks questions as every decision does (INF-5452).
+ * Default, and the question lint lets it be. A style sheet alone does not
+ * make a body playable (INF-5452). Question navigation uses the frame reading.
  */
 export function isPlayableBody(body: string): boolean {
   return bodyShape(body).playable;
