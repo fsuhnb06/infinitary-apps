@@ -34,6 +34,7 @@ import {
 import { z } from "zod";
 import { writePiece } from "../files/pieces";
 import type { JobRows } from "../jobs/jobManager";
+import { KeyedTurns } from "../keyedTurns";
 import { rm } from "../plainFs";
 import { receiveEvidenceFile } from "../tasks/evidenceFile";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
@@ -140,7 +141,7 @@ export class PlacedTasks {
   private readonly trashDir: string;
   /** Kept working files here, outside every task's folder (`KeptFilesStore`). */
   readonly kept: KeptFilesStore;
-  private readonly sourceTransfers = new Map<string, Promise<unknown>>();
+  private readonly sourceTransfers = new KeyedTurns();
 
   /**
    * `worktreesDir` is where this computer's working copies are
@@ -194,16 +195,7 @@ export class PlacedTasks {
     input: WorkOrderRequest<"inf:session:source-file">[0],
   ): Promise<WorkOrderResponse<"inf:session:source-file">> {
     const key = `${input.task}/${input.evidence ? "evidence" : (input.into ?? "")}/${input.name}`;
-    const run = (this.sourceTransfers.get(key) ?? Promise.resolve())
-      .catch(() => {})
-      .then(() => this.writeSourceFile(input));
-    this.sourceTransfers.set(key, run);
-    void run
-      .finally(() => {
-        if (this.sourceTransfers.get(key) === run) this.sourceTransfers.delete(key);
-      })
-      .catch(() => {});
-    return run;
+    return this.sourceTransfers.run(key, () => this.writeSourceFile(input));
   }
 
   private async writeSourceFile(
