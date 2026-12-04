@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
-import { recordOwnCutOff } from "../accounts/ownAccounts";
 import {
   accessFlagSettings,
   readClaudeAccess,
@@ -23,7 +22,6 @@ import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { diskPausesAt } from "../placed/diskPauses";
-import { sensedLeftOf, sensedRoomOf } from "../quota/spentAllowance";
 import { AccountSelector } from "../routing/accountRouter";
 import type { SessionBinding } from "../session/session";
 import { placedLeftovers } from "../tasks/leftoverPrograms";
@@ -147,9 +145,7 @@ async function pickHere(
  * and that account's own store, where a typed cut-off a turn met is recorded.
  */
 export function ownAccounts(
-  accounts: () => Promise<
-    (Pick<ComputerAccounts, "vault"> & Partial<Pick<ComputerAccounts, "allowance">>) | undefined
-  >,
+  accounts: () => Promise<Pick<ComputerAccounts, "noteCutOff"> | undefined>,
   log: (line: string) => void,
 ): OwnAccounts {
   return {
@@ -162,35 +158,17 @@ export function ownAccounts(
 }
 
 /**
- * A typed cut-off a turn met, recorded on its account here by the rule every
- * computer records one by (`OwnAllowance.noteCutOff`), once this computer's
- * sign-ins have loaded. A spent allowance with no reset of its own (xAI's
- * 402) takes the limiting window of this computer's latest reading of the
- * account; a computer that runs work has no meter of its own to lay a
- * refusal over.
+ * A typed cut-off a turn met, recorded on its account here once this
+ * computer's sign-ins have loaded, by the rule every computer records one by
+ * (`OwnAllowance.noteCutOff`).
  */
 function recordedWhenLoaded(
-  accounts: () => Promise<
-    (Pick<ComputerAccounts, "vault"> & Partial<Pick<ComputerAccounts, "allowance">>) | undefined
-  >,
+  accounts: () => Promise<Pick<ComputerAccounts, "noteCutOff"> | undefined>,
   log: (line: string) => void,
 ): OwnAccounts["noteCutOff"] {
   return (accountId, cutOff) => {
     void accounts()
-      .then((loaded) => {
-        if (!loaded) return;
-        const reading = loaded.allowance?.();
-        recordOwnCutOff(
-          {
-            vault: loaded.vault,
-            sensedLeft: (id) => sensedLeftOf(reading, id),
-            sensedRoom: (id) => sensedRoomOf(reading, id),
-          },
-          accountId,
-          cutOff,
-          reading,
-        );
-      })
+      .then((loaded) => loaded?.noteCutOff(accountId, cutOff))
       .catch((error: unknown) =>
         log(`a cut-off on ${accountId} was not recorded: ${messageOf(error)}`),
       );
