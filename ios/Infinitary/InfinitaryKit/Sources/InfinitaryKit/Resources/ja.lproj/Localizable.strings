@@ -5463,6 +5463,7 @@
 "taskTagsRemovedByFirstMate" = "一等航海士がこのタスクから %1$@ を外しました。";
 "taskTagsRemovedByYou" = "あなたがこのタスクから %1$@ を外しました。";
 "taskTagsTagRemoved" = "タグ %1$@ はこのプロジェクトから削除されたため、このタスクにはもう付いていません。";
+"taskWaitBackgroundRunningSince" = "バックグラウンド処理 · %1$@ から実行中";
 "taskWaitChainUntil" = "%2$@ 待ち · %1$@ は %3$@ まで待機";
 "taskWaitChainUpdate" = "%2$@ 待ち · %1$@ はアプリのアップデート待ち";
 "taskWaitChainVia" = "%2$@ 待ち · その先は %1$@ 待ち";

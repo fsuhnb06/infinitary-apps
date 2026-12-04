@@ -5465,6 +5465,7 @@
 "taskTagsRemovedByFirstMate" = "일등항해사가 이 작업에서 %1$@ 태그를 뗐어요.";
 "taskTagsRemovedByYou" = "이 작업에서 %1$@ 태그를 뗐어요.";
 "taskTagsTagRemoved" = "%1$@ 태그가 이 프로젝트에서 제거되어 이 작업에는 더 이상 붙어 있지 않아요.";
+"taskWaitBackgroundRunningSince" = "백그라운드 작업 · %1$@부터 실행 중";
 "taskWaitChainUntil" = "%2$@ 기다리는 중 · %1$@은(는) %3$@까지 대기";
 "taskWaitChainUpdate" = "%2$@ 기다리는 중 · %1$@은(는) 앱 업데이트 대기";
 "taskWaitChainVia" = "%2$@ 기다리는 중 · 그 작업은 %1$@ 대기";
