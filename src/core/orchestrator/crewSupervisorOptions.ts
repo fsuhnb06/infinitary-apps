@@ -176,41 +176,58 @@ export type FirstmateHooks = {
 
 /** The account-selection surface the supervisor consumes (AccountSelector). */
 export type AccountAttachment = {
-  /** `crew` names the routed model, so its accounts rank in that model's scope (INF-1714). */
+  /**
+   * `crew` names the routed model, so its accounts rank in that model's
+   * scope (INF-1714). `deviceId` names the computer that runs work the task
+   * starts on (absent or null, this Mac): that computer's own account is
+   * chosen by the same rule and its comparison recorded, by its id there.
+   */
   selectForSpawn(
     taskId: string,
     piProviderId: string,
     crew?: { model: string },
+    deviceId?: string | null,
   ): string | undefined | Promise<string | undefined>;
   /**
    * `selectForSpawn` with its writes kept apart (`AccountSelector.pickForSpawn`):
    * a move writes the decision in its own transaction and marks the account
-   * selected once that committed. Absent on a stand-in, which a move then
-   * asks `selectForSpawn`.
+   * selected once that committed, on the computer the task runs on (absent
+   * or null, this Mac). Absent on a stand-in, which a move then asks
+   * `selectForSpawn`.
    */
   pickForSpawn?(
     taskId: string,
     piProviderId: string,
     crew?: { model: string; passing?: readonly string[] },
+    deviceId?: string | null,
   ): Promise<{ accountId?: string; record(): void; selected(): void }>;
   /**
-   * The account a resume binds: the recorded one while healthy, else a
-   * serving sibling, its decision written by `record` and the account marked
-   * selected by `selected` only once the resumed conversation is accepted.
+   * The account a resume binds, on the computer the task runs on (absent or
+   * null, this Mac): the recorded one while healthy and serving `model`,
+   * else a serving sibling there, its decision written by `record` and the
+   * account marked selected by `selected` only once the resumed
+   * conversation is accepted (`AccountSelector.reselectForResume`).
    */
   reselectForResume(
     taskId: string,
     accountId: string | null,
+    model?: { provider: string; id: string },
+    deviceId?: string | null,
   ): ResumeAccount | Promise<ResumeAccount>;
-  labelOf(accountId: string): string | undefined;
-  /** Where a Claude account's access comes from when it is not a subscription. */
+  /** An account's label, on the computer the task runs on (absent or null, this Mac). */
+  labelOf(accountId: string, deviceId?: string | null): string | undefined;
+  /**
+   * Where a Claude account's access comes from when it is not a
+   * subscription: one of this Mac's by its id, a computer's by its key there.
+   */
   accessOf?(accountId: string): ClaudeAccessSource | undefined;
   /**
-   * What a pick reads of this Mac's accounts, as one comparable string - each
-   * account, whether it is on, connected or withheld, and the models it
-   * lists - so a wait for a model tries again once one could serve.
+   * What a pick reads of the accounts on the computer the task runs on
+   * (absent or null, this Mac), as one comparable string - each account,
+   * whether it is on, connected, withheld or spent, and the models it lists
+   * - so a wait for a model tries again once one could serve.
    */
-  servingState?(): string;
+  servingState?(deviceId?: string | null): string;
   /**
    * Whether the account serves the model now - on, connected, withheld by
    * nothing, and listing it, or listing nothing while no sibling's list
@@ -419,11 +436,12 @@ export type CrewSupervisorOptions = {
   }) => void;
   paths: AppPaths;
   /**
-   * Whether a quota-reset gate's scope has headroom again (R1). Refs are a
-   * quota provider id or `bucket:<intelligence>`; absent means such gates
-   * never clear on their own.
+   * Whether a quota-reset gate's scope has headroom again (R1), on the
+   * computer the task runs on (null, this Mac). Refs are a quota provider
+   * id or `bucket:<intelligence>`; absent means such gates never clear on
+   * their own.
    */
-  quotaGateCleared?: (ref: string) => boolean;
+  quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
   /**
    * Whether a quota-reset ref names a real scope. Absent means refs are
    * accepted unchecked (tests); wired in the composition root beside

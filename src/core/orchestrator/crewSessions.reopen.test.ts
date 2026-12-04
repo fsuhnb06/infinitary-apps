@@ -13,7 +13,9 @@ import { HOME } from "@shared/deviceNames";
 import type { FmEvent } from "@shared/events";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { levelDefaultReasoning, type WorkShape } from "@shared/routingPolicy";
+import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
+import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import {
   catalogLessRouter,
   type FakeCrewmate,
@@ -106,7 +108,7 @@ describe("CrewSupervisor", () => {
       });
       await tick();
       // The account is ranked for the routed model (INF-1714).
-      expect(selectForSpawn).toHaveBeenCalledWith(taskId, provider, { model: model.id });
+      expect(selectForSpawn).toHaveBeenCalledWith(taskId, provider, { model: model.id }, null);
       expect(sessionSpecs).toHaveLength(1);
       expect(sessionSpecs[0]?.model).toEqual(model);
       expect(sessionSpecs[0]?.binding).toMatchObject({ accountId: "acct_signed_in" });
@@ -169,7 +171,7 @@ describe("CrewSupervisor", () => {
       intent: intentOf("read the project without changing it"),
     });
     await tick();
-    expect(selectForSpawn).toHaveBeenCalledWith(taskId, "openrouter", { model: model.id });
+    expect(selectForSpawn).toHaveBeenCalledWith(taskId, "openrouter", { model: model.id }, null);
     expect(sessionSpecs).toHaveLength(1);
     expect(sessionSpecs[0]?.model).toEqual(model);
     expect(sessionSpecs[0]?.binding).toMatchObject({ accountId: "acct_openrouter" });
@@ -232,7 +234,7 @@ describe("CrewSupervisor", () => {
       intent: intentOf("do the work"),
     });
     await tick();
-    expect(selectForSpawn).toHaveBeenCalledWith(taskId, "openai-codex", { model: "gpt-5.5" });
+    expect(selectForSpawn).toHaveBeenCalledWith(taskId, "openai-codex", { model: "gpt-5.5" }, null);
     // The account is the session's binding: its own store, direct injection.
     expect(sessionSpecs[0]?.binding).toMatchObject({ accountId: "acct_work2" });
     expect(tasks.get(taskId)?.accountId).toBe("acct_work2");
@@ -370,7 +372,12 @@ describe("CrewSupervisor", () => {
 
     await supervisor.steer.steerCrewmate("t-resume", "carry on");
     await tick();
-    expect(accounts.reselectForResume).toHaveBeenCalledWith("t-resume", "acct_dead");
+    expect(accounts.reselectForResume).toHaveBeenCalledWith(
+      "t-resume",
+      "acct_dead",
+      undefined,
+      null,
+    );
     expect(specs[0]).toMatchObject({ resumeToken: "/tmp/old-session.jsonl" });
     expect(reasoningChoice).not.toHaveBeenCalled();
     expect(specs[0]?.thinkingLevel).toBeUndefined();
@@ -389,7 +396,12 @@ describe("CrewSupervisor", () => {
     const fable = { provider: CLAUDE_PROVIDER_ID, id: "claude-fable-5-1" };
 
     /** The next launch: a new supervisor over the same record and routing ledger. */
-    function relaunch(h: ReturnType<typeof setup>, boot: FakeCrewmate, machines?: CrewMachines) {
+    function relaunch(
+      h: ReturnType<typeof setup>,
+      boot: FakeCrewmate,
+      machines?: CrewMachines,
+      accounts?: AccountAttachment,
+    ) {
       const specs: CrewmateSpec[] = [];
       const fresh = reboot(
         h,
@@ -400,6 +412,7 @@ describe("CrewSupervisor", () => {
             ? { router: h.router as unknown as import("../routing/router").Router }
             : {}),
           ...(machines ? { machines } : {}),
+          ...(accounts ? { accounts } : {}),
         },
       );
       return { fresh, specs };
@@ -1182,6 +1195,8 @@ describe("CrewSupervisor", () => {
         nameOf: () => "Kun's Mac mini",
         placeOf: () => ({ where: "on Kun's Mac mini", name: "Kun's Mac mini" }),
         served: async () => ({ accounts: new Map() }),
+        // It has said nothing of its sign-ins yet.
+        signInsOf: async () => null,
         servingAccount: () => undefined,
         accountOf: () => undefined,
         cutOffOf: () => undefined,
@@ -1204,11 +1219,11 @@ describe("CrewSupervisor", () => {
     // It keeps that account only while it still lists the task's model there
     // (docs/helper.md, "Its own sign-ins").
     it.each([
-      { workLists: "claude-fable-5-1", binds: "claude-work" },
-      { workLists: "claude-sonnet-5-5", binds: "claude-personal" },
+      { workLists: "claude-fable-5-1", binds: "claude-work", moves: false },
+      { workLists: "claude-sonnet-5-5", binds: "claude-personal", moves: true },
     ])(
       "reopens a task on a computer that runs work on the Claude account it ran on there while it lists the model ($workLists binds $binds)",
-      async ({ workLists, binds }) => {
+      async ({ workLists, binds, moves }) => {
         const crewmate = fakeCrewmate({ model: fable });
         const h = setup(crewmate, {
           routeResult: { choice: fable, bucket: "premium", rule: "R0" },
@@ -1244,6 +1259,41 @@ describe("CrewSupervisor", () => {
           claudeLogin: "own-folder" as const,
         });
         const resetsAt = Date.now() + 3_600_000;
+        const report: ComputerSignIns = {
+          providers: [],
+          quota: null,
+          accounts: [
+            {
+              ...claudeRow("claude-work"),
+              cutOff: { class: "no_headroom", since: Date.now(), resetsAt },
+            },
+            claudeRow("claude-personal"),
+          ],
+          served: [
+            {
+              accountId: "claude-work",
+              models: [{ provider: CLAUDE_PROVIDER_ID, id: workLists }],
+            },
+            { accountId: "claude-personal", models: [fable] },
+          ],
+        };
+        // The resume is chosen by that computer's selector, over what it said, as the home wires it.
+        // Its ledger names the model the task routed to, which a resume picks again for.
+        const recordAccount = vi.fn(() => 0);
+        const selectors = computerSelectors(() => report, {
+          decisions: {
+            recordAccount,
+            latestRouting: () => ({ provider: CLAUDE_PROVIDER_ID, model: fable.id }) as never,
+          },
+        });
+        const accounts: AccountAttachment = {
+          selectForSpawn: () => undefined,
+          reselectForResume: (id, accountId, model, deviceId) =>
+            selectors.at(deviceId ?? null).reselectForResume(id, accountId, model),
+          labelOf: vi.fn((accountId: string, deviceId?: string | null) =>
+            selectors.at(deviceId ?? null).labelOf(accountId),
+          ),
+        };
         const machines = {
           computers: () => [],
           folders: () => ({ work: "/Users/kun/work/wt", sessions: "/Users/kun/work/sessions" }),
@@ -1253,33 +1303,26 @@ describe("CrewSupervisor", () => {
           placeOf: () => ({ where: "on Kun's Mac mini", name: "Kun's Mac mini" }),
           // The work account's allowance there is spent, so the personal one ranks first now.
           served: async () => ({ accounts: new Map([[CLAUDE_PROVIDER_ID, "claude-personal"]]) }),
-          signInsOf: async () => ({
-            providers: [],
-            quota: null,
-            accounts: [
-              {
-                ...claudeRow("claude-work"),
-                cutOff: { class: "no_headroom", since: Date.now(), resetsAt },
-              },
-              claudeRow("claude-personal"),
-            ],
-            served: [
-              {
-                accountId: "claude-work",
-                models: [{ provider: CLAUDE_PROVIDER_ID, id: workLists }],
-              },
-              { accountId: "claude-personal", models: [fable] },
-            ],
-          }),
+          signInsOf: async () => report,
           servingAccount: () => undefined,
           accountOf: () => "claude-work@mac-mini",
           cutOffOf: () => undefined,
           knows: () => false,
         } as unknown as CrewMachines;
-        const { fresh } = relaunch(h, boot, machines);
+        const { fresh } = relaunch(h, boot, machines, accounts);
         await fresh.steer.steerCrewmate(taskId, "carry on");
         await tick();
         expect(opened[0]?.binding).toMatchObject({ backend: "claude", accountId: binds });
+        // A move there is written to the record by that computer's id for the
+        // account, and its note names the account as that computer labels it.
+        if (moves) expect(h.tasks.get(taskId)?.accountId).toBe("claude-personal");
+        expect(recordAccount).toHaveBeenCalledTimes(moves ? 1 : 0);
+        if (moves)
+          expect(recordAccount).toHaveBeenCalledWith(
+            expect.objectContaining({ accountId: "claude-personal@mac-mini" }),
+          );
+        expect(accounts.labelOf).toHaveBeenCalledTimes(moves ? 1 : 0);
+        if (moves) expect(accounts.labelOf).toHaveBeenCalledWith("claude-personal", "mac-mini");
         await fresh.disposeAll();
       },
     );

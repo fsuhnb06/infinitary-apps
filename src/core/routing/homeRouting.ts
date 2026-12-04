@@ -3,6 +3,7 @@ import { backendForProvider, CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { antigravityReasoningCapabilities } from "../antigravity/antigravityModels";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
+import { AccountSelectors, runAccountWhere, SelectionMarks } from "../computers/accountChoice";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { ServedModels } from "../models/servedModels";
 import { createServedStarters } from "../models/servedStarters";
@@ -19,7 +20,7 @@ import { AccountSelector } from "./accountRouter";
 import { computerBoardModels } from "./computerPool";
 import { ModelSlots } from "./modelSlots";
 import type { PlacedWorkScores } from "./placedWork";
-import { type ProjectTasks, projectAccounts, projectSides } from "./projectSide";
+import { type ProjectTasks, projectSides } from "./projectSide";
 import { Router } from "./router";
 
 /**
@@ -39,10 +40,20 @@ export type HomeRouting = {
   decisionServedModels: () => ReturnType<ModelSlots["routable"]>["models"];
   /** What a named decision offering may bind. */
   decisionNamedModels: () => { provider: string; id: string }[];
+  /** The home's own account selector (`selectors.at(null)`). */
   accounts: AccountSelector;
+  /** Every computer's account selector, the home's included, by one rule. */
+  selectors: AccountSelectors;
   router: Router;
-  /** Each computer's sign-ins reach the slot record once they exist. */
-  attachComputerSignIns: (view: () => ReturnType<DeviceSignIns["view"]>) => void;
+  /**
+   * Each computer's sign-ins reach the slot record and its account choice
+   * once they exist: what each last said, and the account a task there
+   * runs on by its key (`PlacedSessions.accountOf`).
+   */
+  attachComputerSignIns: (
+    signIns: Pick<DeviceSignIns, "view" | "lastSaid">,
+    accountOf: (deviceId: string, taskId: string) => string | undefined,
+  ) => void;
 };
 
 export function startHomeRouting(options: {
@@ -89,7 +100,11 @@ export function startHomeRouting(options: {
   // own, and as what. Seeded from the starter map per offering; live-catalog
   // newcomers arrive off unless the map names them.
   // Filled once device sign-ins exist. The board reads it when it draws, not now.
-  const computerSignIns: { view?: () => ReturnType<DeviceSignIns["view"]> } = {};
+  const computerSignIns: {
+    view?: () => ReturnType<DeviceSignIns["view"]>;
+    lastSaid?: DeviceSignIns["lastSaid"];
+    accountOf?: (deviceId: string, taskId: string) => string | undefined;
+  } = {};
   const slots = new ModelSlots({
     settings,
     speeds: () => {
@@ -200,7 +215,12 @@ export function startHomeRouting(options: {
    */
   const decisionNamedModels = () =>
     availableModels().filter((model) => model.provider !== "anthropic");
-  const projectAccount = projectAccounts(options.tasks, vault);
+  const runAccount = runAccountWhere(vault, {
+    accountOf: (deviceId, taskId) => computerSignIns.accountOf?.(deviceId, taskId),
+    said: (deviceId) => computerSignIns.lastSaid?.(deviceId) ?? null,
+  });
+  const projectSide = projectSides(options.tasks, runAccount);
+  const crossings = new Map<string, string>();
   const accounts = new AccountSelector({
     pool: vault,
     placedWork,
@@ -208,8 +228,17 @@ export function startHomeRouting(options: {
     flagshipAccountId: () => settings.getFirstmateAccount(),
     decisions: ledger,
     accountModels: () => vault.availableModelsByAccount(),
-    projectSide: projectSides(options.tasks, vault, projectAccount),
-    projectAccount,
+    projectSide: (taskId, provider) => projectSide(taskId, provider)?.side,
+    crossings,
+  });
+  const selectors = new AccountSelectors({
+    home: accounts,
+    said: (deviceId) => computerSignIns.lastSaid?.(deviceId) ?? null,
+    projectSide,
+    decisions: ledger,
+    marks: new SelectionMarks(ticker.now),
+    crossings,
+    now: ticker.now,
   });
   const router = new Router({
     quota,
@@ -234,9 +263,12 @@ export function startHomeRouting(options: {
     decisionServedModels,
     decisionNamedModels,
     accounts,
+    selectors,
     router,
-    attachComputerSignIns: (view) => {
-      computerSignIns.view = view;
+    attachComputerSignIns: (signIns, accountOf) => {
+      computerSignIns.view = () => signIns.view();
+      computerSignIns.lastSaid = (deviceId) => signIns.lastSaid(deviceId);
+      computerSignIns.accountOf = accountOf;
     },
   };
 }

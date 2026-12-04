@@ -5,7 +5,7 @@ import type { placedTaskFolders, WorkingCopyBase, WorkOrderResponse } from "@sha
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { JobExit } from "../jobs/jobManager";
-import type { ComputerPool } from "../routing/computerPool";
+import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
 import type { ModelSession, SessionFactories } from "../session/session";
 import type { DependencyInstall } from "../workspace/workspaceService";
@@ -198,12 +198,6 @@ export type CrewMachines = {
    * (`reattach-only-open.md`), so the home routes before anything new opens.
    */
   reattachOnly?(machine: string): boolean;
-  /**
-   * What that computer last said it serves, for a wait for a model to
-   * compare (`TaskMoves.waitsForModel`); a sign-in it adds or an allowance
-   * it reads again changes it.
-   */
-  servedState?(machine: string): string;
   /**
    * Since when the task's computer, in reach, has been catching up with it:
    * from the contact that brought the computer back, or from when its
@@ -470,9 +464,9 @@ export type CrewMachines = {
    * open is accepted on what it serves now, not a report a change outran,
    * and throws when it did not answer. `taskId` names a task starting
    * there, whose project keeps to one plan side: a Claude account there on
-   * the other side is left out (`keptToSide`).
+   * the other side is left out (`AccountSelector.offers`).
    */
-  served(machine: string, fresh?: boolean, taskId?: string): Promise<ComputerPool>;
+  served(machine: string, fresh?: boolean, taskId?: string): Promise<ServedPool>;
   /**
    * Marks, or clears, that the conversation the task's computer holds was
    * refused words here (`TaskMoves.refuseOpened`), kept across a restart of
@@ -489,8 +483,8 @@ export type CrewMachines = {
   signInsOf(machine: string): Promise<ComputerSignIns | null>;
   /**
    * The computer's own account a conversation held there is bound to, as
-   * that computer last said (`PlacedState.accountId`): the one its usage is
-   * booked on. Never one of this Mac's accounts; undefined when it named none.
+   * that computer last said (`PlacedState.accountId`). Never one of this
+   * Mac's accounts; undefined when it named none.
    */
   servingAccount(session: ModelSession): string | undefined;
   /**
@@ -512,6 +506,12 @@ export type CrewMachines = {
    * a key of this Mac's own.
    */
   cutOffOf(account: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined;
+  /**
+   * The hold that computer last said stands on one model of an account
+   * `accountOf` keyed (docs/quota.md, "A hold on one model"), until its
+   * reset; undefined for none, and for a key of this Mac's own.
+   */
+  modelHeldOf?(account: string, model: string): { since: number; resetsAt: number } | undefined;
   /**
    * Whether that computer has said anything of its sign-ins since this Mac
    * started, so a cut-off on the account is known to stand or to be over;

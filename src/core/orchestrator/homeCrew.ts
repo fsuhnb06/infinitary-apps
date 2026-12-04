@@ -7,6 +7,8 @@ import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import { claudeRunOutTargetThere } from "../accounts/claudeAccountCardsThere";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
+import { selectorsAttachment } from "../computers/accountChoice";
+import { quotaGateWhere } from "../computers/quotaGateWhere";
 import type { DecisionModels } from "../decisions/decisionModel";
 import { cardReader } from "../decisions/homeDecisions";
 import type { CaptainPlaces } from "../devices/captainPlaces";
@@ -36,7 +38,7 @@ import type { DecisionKindClassifier } from "../routing/decisionKindClassifier";
 import type { HomeRouting } from "../routing/homeRouting";
 import type { ModelSlots } from "../routing/modelSlots";
 import { waitingApart } from "../routing/projectSide";
-import { quotaGateCleared, quotaGateRefValid } from "../routing/quotaGate";
+import { quotaGateRefValid } from "../routing/quotaGate";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SecretBrings } from "../secrets/bring";
 import type { SecretsSettings } from "../secrets/settings";
@@ -105,6 +107,7 @@ export function startHomeCrew({
   router,
   auth,
   accounts,
+  selectors,
   recordReader,
   noteCutOff,
   costLimitStore,
@@ -170,6 +173,8 @@ export function startHomeCrew({
   router: HomeRouting["router"];
   auth: Pick<PiAuthService, "accountless">;
   accounts: HomeRouting["accounts"];
+  /** Every computer's account selector (`HomeRouting.selectors`). */
+  selectors: HomeRouting["selectors"];
   recordReader: Pick<RecordReader, "tasks">;
   noteCutOff: HomeQuota["noteCutOff"];
   costLimitStore: CostLimitStore;
@@ -232,6 +237,7 @@ export function startHomeCrew({
   const runOutTarget = claudeRunOutTarget({ vault, accounts, servedModel });
   const runOutTargetThere = claudeRunOutTargetThere({
     saidSignIns: (deviceId) => homeDevices.signIns.lastSaid(deviceId),
+    selectors: () => selectors,
     servedModel,
     now: ticker.now,
   });
@@ -283,20 +289,17 @@ export function startHomeCrew({
     router,
     ...auth.accountless(),
     accounts: {
-      selectForSpawn: (taskId, provider, crew) => accounts.selectForSpawn(taskId, provider, crew),
-      pickForSpawn: (taskId, provider, crew) => accounts.pickForSpawn(taskId, provider, crew),
-      reselectForResume: (taskId, accountId) => accounts.reselectForResume(taskId, accountId),
-      labelOf: (accountId) => accounts.labelOf(accountId),
-      accessOf: (accountId) => vault.accessSync(accountId),
-      servingState: () => accounts.servingState(),
-      serves: (accountId, model) => accounts.servesNow(accountId, model),
+      ...selectorsAttachment(selectors),
+      // An account a computer that runs work holds is named by its key there.
+      accessOf: (accountId) => placed.accessOf(accountId) ?? vault.accessSync(accountId),
       waitingApart: (from) =>
         waitingApart(
           tasks.listOpen(),
-          (taskId, account) => accounts.waitsApartOn(taskId, account),
+          (taskId, account) =>
+            selectors.waitsApartOn(taskId, tasks.get(taskId)?.deviceId ?? null, account),
           from,
         ).map((record) => record.id),
-      cross: (taskId, accountId) => accounts.cross(taskId, accountId),
+      cross: (taskId, accountId) => selectors.cross(taskId, accountId),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
@@ -456,8 +459,10 @@ export function startHomeCrew({
         }
       : {}),
     quotaGateRefValid,
-    quotaGateCleared: (ref) =>
-      quotaGateCleared(ref, { availableModels, slotsOf: (model) => slots.slotsOf(model), quota }),
+    quotaGateCleared: quotaGateWhere({
+      home: { availableModels, slotsOf: (model) => slots.slotsOf(model), quota },
+      pool: (deviceId) => placed.served(deviceId),
+    }),
     broadcastEvent,
     presentationChanged: () => tasks.invalidatePresentation(),
     broadcastCards: (cards) => {

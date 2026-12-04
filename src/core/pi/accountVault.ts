@@ -277,6 +277,7 @@ export class AccountVault {
         const status = await this.status(account.id);
         // Read after the status, so the row says what stands as it is sent.
         const cutOff = this.cutOff(account.id);
+        const modelHolds = this.modelHolds.standing(account.id);
         return {
           id: account.id,
           providerId: account.providerId,
@@ -307,6 +308,7 @@ export class AccountVault {
                 },
               }
             : {}),
+          ...(modelHolds.length > 0 ? { modelHolds } : {}),
         };
       }),
     );
@@ -880,6 +882,15 @@ export class AccountVault {
       this.healthReadAt.delete(accountId);
       this.statusReadAt.delete(accountId);
     }
+  }
+
+  /**
+   * A standing spent allowance holds the whole account, whatever its
+   * reading says (`AccountPool.heldSpent`), as a computer that runs work's
+   * row holds its own: both are chosen by one rule.
+   */
+  heldSpent(accountId: string): boolean {
+    return this.cutOff(accountId)?.class === "no_headroom";
   }
 
   cutOff(accountId: string): AccountCutOff | undefined {
@@ -1467,7 +1478,7 @@ export class AccountVault {
   markSelected(accountId: string): void {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
     if (!account) return;
-    account.lastSelectedAt = Date.now();
+    account.lastSelectedAt = this.now();
     this.saveRegistry();
   }
 

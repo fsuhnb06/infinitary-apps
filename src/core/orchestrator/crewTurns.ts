@@ -406,7 +406,7 @@ export class CrewTurns {
       where: device ? this.core.options.machines?.placeOf(device).where : undefined,
       provider: signInProvider(task.session?.modelRef()?.provider, record?.model),
       label,
-      access: this.localAccess(task),
+      access: this.accessOf(task),
     });
   }
 
@@ -909,7 +909,7 @@ export class CrewTurns {
       let typed: TypedFailure | undefined;
       // A lost sign-in on Claude access set up for Claude Code says so, so
       // its line asks to renew it there, never to sign in here.
-      const access = cutOff?.class === "signed_out" ? this.localAccess(task) : undefined;
+      const access = cutOff?.class === "signed_out" ? this.accessOf(task) : undefined;
       if (providerError !== undefined && task.session?.controlProfile.failureSignals === "typed") {
         typed = cutOff ? { cutOff, ...(access ? { access } : {}) } : {};
       } else if (providerError !== undefined && cutOff) {
@@ -1165,15 +1165,13 @@ export class CrewTurns {
   }
 
   /**
-   * The task's Claude access set up for Claude Code, when it runs here. Only
-   * this Mac's access is known here: a task on another computer ran on that
-   * computer's own sign-in (docs/helper.md, "Its own sign-ins").
+   * The Claude access set up for Claude Code on the account the task's turns
+   * are served by, on whichever computer holds it (docs/helper.md, "Its own
+   * sign-ins").
    */
-  private localAccess(task: TaskRuntime): ClaudeAccessSource | undefined {
-    const local = this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID;
-    return task.accountId && local
-      ? this.core.options.accounts?.accessOf?.(task.accountId)
-      : undefined;
+  private accessOf(task: TaskRuntime): ClaudeAccessSource | undefined {
+    const account = this.servingAccount(task);
+    return account ? this.core.options.accounts?.accessOf?.(account) : undefined;
   }
 
   /**
@@ -1311,7 +1309,7 @@ export class CrewTurns {
     }
     const record = this.core.options.tasks.get(task.id);
     if (!record || TaskService.isClosed(record) || this.core.tasks.get(task.id) !== task) return;
-    const access = this.localAccess(task);
+    const access = this.accessOf(task);
     this.core.cards.hostCards.addAuthDecisionCard(
       crewSignInCardId(task.id),
       task.title,
@@ -1692,7 +1690,7 @@ export class CrewTurns {
     observed = false,
   ): void {
     const model = task.session?.modelRef();
-    const accountId = this.servingAccount(task);
+    const accountId = this.usageAccount(task);
     const wokenBy = wakeTakenBy(usage.request, task.wokenBy);
     if (wokenBy !== undefined) task.wokenBy = undefined;
     this.core.options.recordUsage?.({
@@ -1708,14 +1706,18 @@ export class CrewTurns {
   }
 
   /**
-   * The account a task's turns are served by: the account picked here for a
-   * task on this Mac, and for a task on another computer that computer's
-   * own, as it said - never the account this Mac picked for it
-   * (docs/helper.md, "Its own sign-ins").
+   * The account a task's usage is booked on: the account picked here for a
+   * task on this Mac, and for a task on another computer that computer's own
+   * id as it said, unkeyed, as saved usage rows have always named it.
    */
-  private servingAccount(task: TaskRuntime): string | undefined {
+  private usageAccount(task: TaskRuntime): string | undefined {
     if (this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID) return task.accountId;
     return task.session ? this.core.options.machines?.servingAccount(task.session) : undefined;
+  }
+
+  /** The account a task's turns are served by, on whichever computer it runs (`IdleLadder.accountOf`). */
+  private servingAccount(task: TaskRuntime): string | undefined {
+    return this.core.ladder.accountOf(task.id);
   }
 
   /** A turn began or ended: nothing it had open, or was handed, waits any more. */

@@ -5,6 +5,7 @@ import type { FmEvent } from "@shared/events";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type ComputerSignIns, devicePlace } from "@shared/signIns";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { computerSelectors, homeAttachment } from "../../../tests/helpers/accountSelectors";
 import {
   beginAnthropicStream,
   finishAnthropicStream,
@@ -244,7 +245,15 @@ function startHome(options: {
     vault.noteCutOff(accountId, cutOff),
   );
   const recordUsage = vi.fn();
+  // What the computer said last, kept as `DeviceSignIns.lastSaid` keeps it.
+  let lastSaid: ComputerSignIns | null = null;
+  const signIns = async (deviceId: string) => {
+    lastSaid = await options.signIns(deviceId);
+    return lastSaid;
+  };
+  const accountSelectors = computerSelectors(() => lastSaid, { home: selector });
   const placed = new PlacedSessions({
+    selectors: () => accountSelectors,
     tasks,
     paths,
     devices,
@@ -257,7 +266,7 @@ function startHome(options: {
         ? repos.get(repoId)?.path
         : await new WorkspaceService(paths, { pool: false }).ensureDefaultRepo(),
     projects: () => repos.list().map((repo) => repo.id),
-    signIns: options.signIns,
+    signIns,
     broadcastEvent: (event) => events.push(event),
     now,
     log: () => {},
@@ -293,7 +302,7 @@ function startHome(options: {
     cardStore: new CardStore(db),
     inbox,
     router,
-    accounts: options.accounts ?? selector,
+    accounts: options.accounts ?? homeAttachment(accountSelectors),
     noteCutOff,
     serveability: {
       cutOff: (accountId) => vault.cutOff(accountId),
@@ -624,7 +633,8 @@ describe("a task on another computer, on that computer's own sign-in", () => {
       routedTo: { provider: "fm-placed", id: "stub-1" },
       piRuntime: runtime,
       accounts: {
-        selectForSpawn: () => THIS_MAC,
+        // This Mac's pick; a start on Mac mini is chosen there, from what it said.
+        selectForSpawn: (_task, _provider, _crew, deviceId) => (deviceId ? undefined : THIS_MAC),
         reselectForResume: (_task, accountId) => ({
           ...(accountId ? { accountId } : {}),
           changed: false,
@@ -671,33 +681,5 @@ describe("a task on another computer, on that computer's own sign-in", () => {
     expect(at.home.recordUsage).not.toHaveBeenCalledWith(
       expect.objectContaining({ accountId: THIS_MAC }),
     );
-  });
-});
-
-// INF-5438 round 6 finding 9: a wait for a model on a computer that runs work
-// compares what that computer's sign-ins serve now; a cut-off for spent
-// allowance stops holding once its reset passes, with no new report.
-describe("what a computer's sign-ins serve now", () => {
-  it("changes once a sign-in's cut-off for spent allowance resets, with no new report", () => {
-    const clock = { now: 1_000_000 };
-    const said = {
-      providers: [],
-      accounts: [
-        { id: "there-codex", cutOff: { class: "no_headroom", resetsAt: clock.now + 60_000 } },
-      ],
-      quota: null,
-    } as unknown as ComputerSignIns;
-    const accounts = new PlacedAccounts({
-      saidSignIns: () => said,
-      placeOf: () => {
-        throw new Error("a place is not read here");
-      },
-      now: () => clock.now,
-    });
-    const cut = accounts.servedState("mini");
-    clock.now += 30_000;
-    expect(accounts.servedState("mini")).toBe(cut);
-    clock.now += 60_000;
-    expect(accounts.servedState("mini")).not.toBe(cut);
   });
 });
