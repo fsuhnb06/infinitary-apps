@@ -10,7 +10,6 @@
   "cardAnnotationKeys": "Enter 加入佇列 · {sendKey} 加入並送出 · 空白時按 Esc 關閉",
   "cardAnswerDone": "完成",
   "cardAnswerDoneRest": "完成 · 將 {key} 以已回答關閉；回答會留在它的紀錄中",
-  "cardAnswersAnswered": "已回答 {answered}/{total}",
   "cardAnswersChanged": "{counted} · {changed} 項已變更",
   "cardAnswersDefaults": {
     "plural": "count",

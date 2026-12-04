@@ -673,8 +673,6 @@ export type HostMessage =
       type: "form";
       fill: CardAnswer[] | null;
       readOnly?: true;
-      /** A playable preview's body (`isPlayableBody`): its questions are settings, so none is tagged Default. */
-      preview?: true;
     }
   /**
    * Another window changed these answers of the card's draft (docs/card-authoring.md,

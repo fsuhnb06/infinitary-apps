@@ -472,7 +472,7 @@ test("INF-2710: a put-aside decision keeps its picks across a restart", async ()
     ["scope", "source"],
     ["size_check", "yes"],
   ] as const;
-  const picked = answersWords({ answered: 3, of: 3, changed: 1 }, false);
+  const picked = answersWords({ answered: 3, of: 3, changed: 1 });
   const choice = (page: Page, name: string, value: string) =>
     cardBody(page, PLAN).locator(`input[name="${name}"][value="${value}"]`);
   let launched = await launchApp({ userDataDir, withMockProvider: true });

@@ -525,7 +525,6 @@ public enum PhoneMessages {
     public static func `cardAnnotationKeys`(`sendKey`: String) -> String { PhoneWords.format("cardAnnotationKeys", [`sendKey`]) }
     public static func `cardAnswerDone`() -> String { PhoneWords.format("cardAnswerDone", []) }
     public static func `cardAnswerDoneRest`(`key`: String) -> String { PhoneWords.format("cardAnswerDoneRest", [`key`]) }
-    public static func `cardAnswersAnswered`(`answered`: String, `total`: String) -> String { PhoneWords.format("cardAnswersAnswered", [`answered`, `total`]) }
     public static func `cardAnswersChanged`(`changed`: String, `counted`: String) -> String { PhoneWords.format("cardAnswersChanged", [`changed`, `counted`]) }
     public static func `cardAnswersDefaults`(`count`: Int, `counted`: String) -> String { PhoneWords.format("cardAnswersDefaults", [`count`, `counted`]) }
     public static func `cardAnswersPicked`(`answered`: String, `total`: String) -> String { PhoneWords.format("cardAnswersPicked", [`answered`, `total`]) }
@@ -6389,7 +6388,6 @@ extension PhoneWords {
         "cardAnnotationKeys": ["sendKey"],
         "cardAnswerDone": [],
         "cardAnswerDoneRest": ["key"],
-        "cardAnswersAnswered": ["answered", "total"],
         "cardAnswersChanged": ["changed", "counted"],
         "cardAnswersDefaults": ["count", "counted"],
         "cardAnswersPicked": ["answered", "total"],

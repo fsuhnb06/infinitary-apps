@@ -130,14 +130,14 @@ extension PhoneCardPane {
     /// card's questions"; design skill ResponseCard footer rule): a tap on the count goes to the next question with no
     /// answer, and from two questions on an arrow before it goes to the previous question and one after it to the next.
     /// A step brings the question into view and marks it; ⌘J and ⇧⌘J from a keyboard also give it focus, so the body's own
-    /// keys answer it. The count still uses preview wording on a playable body.
+    /// keys answer it. The count reads in a decision's words on every card, a preview's staged setting counting as picked.
     @ViewBuilder func answersCount(_ count: Int) -> some View {
         // As the Mac counts: picks a person made, the required questions still waiting, and those left to their Default (INF-4425).
         let answered = Int(host.reading["answered"].numeric ?? 0)
         let picked = host.reading["answers"].list.filter { !$0["skipped"].flag && (!$0["values"].list.isEmpty || $0["written"].text != nil) }.count
-        let words = PhoneCardWords.answersLine(answered: host.preview ? answered : picked, of: count,
+        let words = PhoneCardWords.answersLine(answered: picked, of: count,
                                                changed: Int(host.reading["changed"].numeric ?? 0), toAnswer: max(0, count - answered),
-                                               defaults: Int(host.reading["defaults"].numeric ?? 0), preview: host.preview)
+                                               defaults: Int(host.reading["defaults"].numeric ?? 0))
         let steps = Int(host.reading["steps"].numeric ?? 0)
         if steps == 0 {
             Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)

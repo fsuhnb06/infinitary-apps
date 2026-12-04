@@ -10,7 +10,6 @@
   "cardAnnotationKeys": "Enter で追加 · {sendKey} で追加して送信 · 空のとき Esc で閉じる",
   "cardAnswerDone": "完了",
   "cardAnswerDoneRest": "完了 · {key} を回答済みとして閉じます。回答は記録に残ります",
-  "cardAnswersAnswered": "{answered}/{total} 回答済み",
   "cardAnswersChanged": "{counted} · {changed}件変更",
   "cardAnswersDefaults": {
     "plural": "count",

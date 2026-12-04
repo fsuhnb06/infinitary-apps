@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter يضيف إلى القائمة · %1$@ يضيف ويرسل · Esc يغلق عندما يكون فارغًا";
 "cardAnswerDone" = "تم";
 "cardAnswerDoneRest" = "تم · يغلق %1$@ بوصفها مُجابة؛ تبقى الإجابة في سجلها";
-"cardAnswersAnswered" = "أُجيب عن %1$@ من %2$@";
 "cardAnswersChanged" = "%2$@ · تغيّر %1$@";
 "cardAnswersPicked" = "اختير %1$@ من %2$@";
 "cardAskNoticeAskAgain" = "الطلب مجددًا";

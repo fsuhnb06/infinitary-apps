@@ -12,7 +12,6 @@
   "cardAnnotationKeys": "Enter met en file · {sendKey} met en file et envoie · Esc ferme si vide",
   "cardAnswerDone": "Terminé",
   "cardAnswerDoneRest": "Terminé · clôt {key} comme traitée ; la réponse reste dans sa fiche",
-  "cardAnswersAnswered": "{answered} sur {total} avec réponse",
   "cardAnswersChanged": "{counted} · {changed} modifiées",
   "cardAnswersDefaults": {
     "plural": "count",

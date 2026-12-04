@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter 대기열에 추가 · %1$@ 추가하고 보내기 · 비어 있으면 Esc로 닫기";
 "cardAnswerDone" = "완료";
 "cardAnswerDoneRest" = "완료 · %1$@을(를) 답변됨으로 닫아요. 답변은 기록에 남아요";
-"cardAnswersAnswered" = "%2$@개 중 %1$@개 답함";
 "cardAnswersChanged" = "%2$@ · %1$@개 바뀜";
 "cardAnswersPicked" = "%2$@개 중 %1$@개 고름";
 "cardAskNoticeAskAgain" = "다시 요청";

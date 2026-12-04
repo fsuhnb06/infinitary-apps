@@ -1,5 +1,5 @@
 import { markNumbers, placeKey } from "@shared/cardNotes";
-import { anythingElseOf, type CardWidth, isPlayableBody, type PastCard } from "@shared/cards";
+import { anythingElseOf, type CardWidth, type PastCard } from "@shared/cards";
 import { formatDateTime, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedCardText } from "@shared/i18n/said";
@@ -108,9 +108,8 @@ export function PastCardColumn({
       fill: () => past.answers,
       onAnswers: noop,
       readOnly: true as const,
-      ...(isPlayableBody(past.body) ? { preview: true as const } : {}),
     }),
-    [past.answers, past.body],
+    [past.answers],
   );
   // The chosen button reads as the card's buttons do, in the view's language
   // when the card saved the fact it was worded from (`wordedCardText`).

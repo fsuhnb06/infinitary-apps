@@ -292,8 +292,6 @@ export type FrameMountSpec = {
      * demo's Play button, which only opens the viewer.
      */
     readOnly?: true;
-    /** A playable preview's body: its questions are settings, none tagged Default (INF-4425). */
-    preview?: true;
   };
 };
 
@@ -652,7 +650,6 @@ export class FrameController {
             type: "form",
             fill: this.spec.form.fill() ?? null,
             ...(this.spec.form.readOnly ? { readOnly: true as const } : {}),
-            ...(this.spec.form.preview ? { preview: true as const } : {}),
           });
         }
         if (this.spec.width) this.port.post({ fm: V, type: "width", width: this.spec.width });

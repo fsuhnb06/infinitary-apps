@@ -78,18 +78,16 @@ enum PhoneCardWords {
         default: ""
         }
     }
-    static func answersLine(answered: Int, of: Int, changed: Int, toAnswer: Int, defaults: Int, preview: Bool) -> String {
-        switch (preview, toAnswer > 0, defaults > 0, changed > 0) {
-        case (false, false, false, false): PhoneMessages.`cardAnswersPicked`(answered: "\(answered)", total: "\(of)")
-        case (false, false, false, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersPicked`(answered: "\(answered)", total: "\(of)"))
-        case (false, false, true, false): PhoneMessages.`cardAnswersDefaults`(count: defaults, counted: PhoneMessages.`cardAnswersPicked`(answered: "\(answered)", total: "\(of)"))
-        case (false, false, true, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersDefaults`(count: defaults, counted: PhoneMessages.`cardAnswersPicked`(answered: "\(answered)", total: "\(of)")))
-        case (false, true, false, false): PhoneMessages.`cardAnswersToAnswer`(count: toAnswer)
-        case (false, true, false, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersToAnswer`(count: toAnswer))
-        case (false, true, true, false): PhoneMessages.`cardAnswersDefaults`(count: defaults, counted: PhoneMessages.`cardAnswersToAnswer`(count: toAnswer))
-        case (false, true, true, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersDefaults`(count: defaults, counted: PhoneMessages.`cardAnswersToAnswer`(count: toAnswer)))
-        case (true, _, _, false): PhoneMessages.`cardAnswersAnswered`(answered: "\(answered)", total: "\(of)")
-        case (true, _, _, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersAnswered`(answered: "\(answered)", total: "\(of)"))
+    static func answersLine(answered: Int, of: Int, changed: Int, toAnswer: Int, defaults: Int) -> String {
+        switch (toAnswer > 0, defaults > 0, changed > 0) {
+        case (false, false, false): PhoneMessages.`cardAnswersPicked`(answered: "\(answered)", total: "\(of)")
+        case (false, false, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersPicked`(answered: "\(answered)", total: "\(of)"))
+        case (false, true, false): PhoneMessages.`cardAnswersDefaults`(count: defaults, counted: PhoneMessages.`cardAnswersPicked`(answered: "\(answered)", total: "\(of)"))
+        case (false, true, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersDefaults`(count: defaults, counted: PhoneMessages.`cardAnswersPicked`(answered: "\(answered)", total: "\(of)")))
+        case (true, false, false): PhoneMessages.`cardAnswersToAnswer`(count: toAnswer)
+        case (true, false, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersToAnswer`(count: toAnswer))
+        case (true, true, false): PhoneMessages.`cardAnswersDefaults`(count: defaults, counted: PhoneMessages.`cardAnswersToAnswer`(count: toAnswer))
+        case (true, true, true): PhoneMessages.`cardAnswersChanged`(changed: "\(changed)", counted: PhoneMessages.`cardAnswersDefaults`(count: defaults, counted: PhoneMessages.`cardAnswersToAnswer`(count: toAnswer)))
         }
     }
     /** `time` is the time of day, with the date in front when it was not today, as the Mac's clock writes it. */

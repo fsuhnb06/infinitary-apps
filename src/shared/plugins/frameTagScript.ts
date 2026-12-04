@@ -6,11 +6,11 @@ import { AS_BUILT_WORDS, DEFAULT_WORDS } from "./bridge";
  * with the hollow ring a skip sends - spliced into `FRAME_FORM_SCRIPT`
  * (./frameFormScript.ts) where it reads the form's own helpers.
  */
-export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425): not required, on a decision
-  // that is not a preview, with an option its author marked. A skip sends
-  // that option, so the app tags it Default rather than Recommended.
+export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425): not required, with an option
+  // its author marked, on every card whatever its shape (INF-8777). A skip
+  // sends that option, so the app tags it Default rather than Recommended.
   function skippable(group) {
-    return !form.preview && !group.required && !group.staged && tagged(group);
+    return !group.required && !group.staged && tagged(group);
   }
   // Nothing picked or written in it, and never changed by the captain: a
   // checkbox question emptied by hand is touched, and sends none.

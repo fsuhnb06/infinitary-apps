@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter で追加 · %1$@ で追加して送信 · 空のとき Esc で閉じる";
 "cardAnswerDone" = "完了";
 "cardAnswerDoneRest" = "完了 · %1$@ を回答済みとして閉じます。回答は記録に残ります";
-"cardAnswersAnswered" = "%1$@/%2$@ 回答済み";
 "cardAnswersChanged" = "%2$@ · %1$@件変更";
 "cardAnswersPicked" = "%1$@/%2$@ 選択済み";
 "cardAskNoticeAskAgain" = "もう一度尋ねる";

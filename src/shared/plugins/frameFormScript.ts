@@ -31,7 +31,7 @@
  * every named checkbox in its own fieldset, and shows ticked once all of
  * them are. It carries no name, so it is no question. The bridge, not a
  * body script, runs it, so the host's gap checklist (docs/delivery-rigor.md)
- * stays a card of questions rather than a playable preview.
+ * carries no script of its own.
  */
 import { FRAME_QUESTION_SCRIPT } from "./frameQuestionScript";
 import { FRAME_TAG_SCRIPT } from "./frameTagScript";

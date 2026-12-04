@@ -55,8 +55,6 @@ import SwiftUI
     private let keys: [String]
     /// The body's own fact strip, once the page has split it off; nil when the card takes none.
     var facts: String?
-    /// The body is a playable preview, so the count of its answers reads as settings.
-    var preview = false
     var onReading: ((PhoneJSON) -> Void)?
     var onDrawn: (() -> Void)?
     var onLink: ((URL) -> Void)?
@@ -467,7 +465,7 @@ import SwiftUI
         case "mac-only": notice = PhoneMessages.phoneCardWebMacOnly(computer: session.mac.name); replyHandler(true, nil)
         case "mounted":
             watch.pageMounted()
-            if part == .body { facts = payload["facts"].text; preview = payload["preview"] == .bool(true) }
+            if part == .body { facts = payload["facts"].text }
             replyHandler(true, nil)
         case "link":
             // The page checked the address against the Mac's own rule; this checks the scheme once more before it leaves.

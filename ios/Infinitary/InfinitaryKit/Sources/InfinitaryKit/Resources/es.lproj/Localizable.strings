@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter pone en cola · %1$@ pone en cola y envía · Esc cierra si está vacío";
 "cardAnswerDone" = "Hecho";
 "cardAnswerDoneRest" = "Hecho · cierra %1$@ como respondida; la respuesta queda en su registro";
-"cardAnswersAnswered" = "%1$@ de %2$@ respondidas";
 "cardAnswersChanged" = "%2$@ · con cambios: %1$@";
 "cardAnswersPicked" = "%1$@ de %2$@ elegidas";
 "cardAskNoticeAskAgain" = "Volver a preguntar";

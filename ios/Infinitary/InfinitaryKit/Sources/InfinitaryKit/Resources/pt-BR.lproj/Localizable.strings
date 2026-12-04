@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter põe na fila · %1$@ põe na fila e envia · Esc fecha quando vazio";
 "cardAnswerDone" = "Concluído";
 "cardAnswerDoneRest" = "Concluído · encerra %1$@ como respondida; a resposta fica no registro dela";
-"cardAnswersAnswered" = "%1$@ de %2$@ respondidas";
 "cardAnswersChanged" = "%2$@ · %1$@ alteradas";
 "cardAnswersPicked" = "%1$@ de %2$@ escolhidas";
 "cardAskNoticeAskAgain" = "Perguntar de novo";

@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter 加入佇列 · %1$@ 加入並送出 · 空白時按 Esc 關閉";
 "cardAnswerDone" = "完成";
 "cardAnswerDoneRest" = "完成 · 將 %1$@ 以已回答關閉；回答會留在它的紀錄中";
-"cardAnswersAnswered" = "已回答 %1$@/%2$@";
 "cardAnswersChanged" = "%2$@ · %1$@ 項已變更";
 "cardAnswersPicked" = "已選 %1$@/%2$@";
 "cardAskNoticeAskAgain" = "再問一次";

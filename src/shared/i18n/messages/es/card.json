@@ -12,7 +12,6 @@
   "cardAnnotationKeys": "Enter pone en cola · {sendKey} pone en cola y envía · Esc cierra si está vacío",
   "cardAnswerDone": "Hecho",
   "cardAnswerDoneRest": "Hecho · cierra {key} como respondida; la respuesta queda en su registro",
-  "cardAnswersAnswered": "{answered} de {total} respondidas",
   "cardAnswersChanged": "{counted} · con cambios: {changed}",
   "cardAnswersDefaults": {
     "plural": "count",

@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter queues · %1$@ queues and sends · Esc closes when empty";
 "cardAnswerDone" = "Done";
 "cardAnswerDoneRest" = "Done · closes %1$@ as answered; the answer stays on its record";
-"cardAnswersAnswered" = "%1$@ of %2$@ answered";
 "cardAnswersChanged" = "%2$@ · %1$@ changed";
 "cardAnswersPicked" = "%1$@ of %2$@ picked";
 "cardAskNoticeAskAgain" = "Ask again";

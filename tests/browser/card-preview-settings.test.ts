@@ -88,7 +88,7 @@ async function preview(script: string, fill: FrameAnswer[] | null, body = BODY) 
     heard.push(data);
     if (data.type === "ready") {
       post({ type: "initialize", document: data.document });
-      post({ type: "form", fill, preview: true });
+      post({ type: "form", fill });
     }
   });
   frame.srcdoc = buildFrameDocument({

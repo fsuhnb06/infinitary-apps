@@ -102,18 +102,16 @@ async function type(frame: FrameLocator, selector: string, text: string) {
 }
 
 /**
- * The footer's answers line for these counts: picks on a card, answers on a
- * preview. A card names the required questions still to answer, and the
- * skippable questions left untouched whose Default a click sends (INF-4425).
+ * The footer's answers line for these counts, the same on every card
+ * (INF-8777): the required questions still to answer, else the picks, and
+ * the skippable questions left untouched whose Default a click sends (INF-4425).
  */
 const pickedLine = (
   answered: number,
   of: number,
   changed = 0,
   left: { unanswered?: number; defaults?: number } = {},
-) => answersWords({ answered, of, changed, ...left }, false);
-const answeredLine = (answered: number, of: number, changed = 0) =>
-  answersWords({ answered, of, changed }, true);
+) => answersWords({ answered, of, changed, ...left });
 
 /** A footer choice on a crewmate's card, as its author reads it (`CAPTAIN_WORDS`). */
 const choiceWords = (
@@ -645,8 +643,9 @@ test("a scripted body stages a snapshot beside its form, and the close confirms 
     await expect(closeQuestion(page)).toHaveCount(0);
 
     await showCard(page, LOOK_TITLE);
-    // The body's own script runs and stages its snapshot; the bridge still reads its form.
-    await expect(answersLine(page)).toHaveText(answeredLine(2, 2, 1));
+    // The body's own script runs and stages its snapshot; the bridge still
+    // reads its form, and counts the staged setting picked (INF-8777).
+    await expect(answersLine(page)).toHaveText(pickedLine(2, 2, 1));
     const frame = cardBody(page, LOOK_TITLE);
     await frame.locator("#tilt").evaluate((input: HTMLInputElement) => {
       input.value = "42";
@@ -1051,8 +1050,8 @@ function seedPluginPlan(userDataDir: string, title: string, body: string) {
   }
 }
 
-// INF-8777: keyboard and pointer steps follow the frame, not the shape of the plan.
-// INF-5452 still owns the styled decision's picked words and Default tags.
+// INF-8777: keyboard and pointer steps, Default tags and the footer's picked
+// words follow the frame's named questions, not the shape of the plan.
 for (const { shape, decoration, folded } of [
   { shape: "plain", decoration: "" },
   { shape: "style sheet", decoration: PLUGIN_PLAN_STYLE },
@@ -1090,11 +1089,9 @@ for (const { shape, decoration, folded } of [
       const recommended = frame.locator('input[value="own-files"]');
       const approve = entry.getByRole("button", { name: "Approve and build", exact: true });
       await expect(entry.locator("[data-card-question-step]")).toHaveCount(2);
-      if (shape === "style sheet") {
-        await expect(frame.locator("input:checked")).toHaveCount(0);
-        await expect(frame.locator("[data-inf-default-label]")).toHaveCount(2);
-        await expect(answersLine(page)).toHaveText(pickedLine(0, 2, 0, { defaults: 2 }));
-      }
+      await expect(frame.locator("input:checked")).toHaveCount(0);
+      await expect(frame.locator("[data-inf-default-label]")).toHaveCount(2);
+      await expect(answersLine(page)).toHaveText(pickedLine(0, 2, 0, { defaults: 2 }));
       await focusOn(approve);
       await pressWindowKey(app, "J", ["meta"]);
       await untilFocused(recommended);
@@ -1107,12 +1104,7 @@ for (const { shape, decoration, folded } of [
       await focusOn(approve);
       await pressWindowKey(app, "}", ["shift"]);
       await untilFocused(recommended);
-      if (shape === "style sheet") {
-        await pick(frame, 'input[value="both"]');
-        await expect(answersLine(page)).toHaveText(pickedLine(1, 2, 1, { defaults: 1 }));
-      }
       if (shape === "script outside a figure") {
-        await expect(answersLine(page)).toHaveText(answeredLine(2, 2));
         const zoom = frame.getByRole("button", { name: "Increase preview size" });
         await focusOn(approve);
         await pressWindowKey(app, "J", ["meta", "shift"]);
@@ -1147,6 +1139,9 @@ for (const { shape, decoration, folded } of [
           "Whose plugins?",
         );
       }
+      await pick(frame, 'input[value="both"]');
+      await expect(answersLine(page)).toHaveText(pickedLine(1, 2, 1, { defaults: 1 }));
+      await expect(frame.locator("input[data-inf-default-ring]")).toHaveCount(1);
     } finally {
       await close();
     }
@@ -1169,7 +1164,9 @@ test("a preview's staged plugin settings do not become question steps", async ()
     await pickKeyPreset(page, "vim");
     await showCard(page, title);
     const entry = shownEntry(page);
-    await expect(answersLine(page)).toHaveText(answeredLine(2, 2, 1));
+    // Its settings count picked, in a decision's words, and none is tagged (INF-8777).
+    await expect(answersLine(page)).toHaveText(pickedLine(2, 2, 1));
+    await expect(cardBody(page, title).locator("[data-inf-default-label]")).toHaveCount(0);
     await expect(entry.locator("[data-card-questions]")).toHaveCount(0);
     const approve = entry.getByRole("button", { name: "Approve and build", exact: true });
     await focusOn(approve);

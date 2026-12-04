@@ -11,7 +11,6 @@
   "cardAnnotationKeys": "Enter merkt vor · {sendKey} merkt vor und sendet · Esc schließt, wenn leer",
   "cardAnswerDone": "Fertig",
   "cardAnswerDoneRest": "Fertig · schließt {key} als beantwortet; die Antwort bleibt im Protokoll",
-  "cardAnswersAnswered": "{answered} von {total} beantwortet",
   "cardAnswersChanged": "{counted} · {changed} geändert",
   "cardAnswersDefaults": {
     "plural": "count",

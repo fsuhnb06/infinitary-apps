@@ -379,18 +379,18 @@ async function phoneCardWords(runner: Awaited<ReturnType<typeof openModuleRunner
   /** The owner's words with each sample swapped for the Swift value it stands for; a sample must appear exactly once. */
   const fill = (words: string, samples: Record<string, string> | [string, string][]) =>
     swiftWords(words, Array.isArray(samples) ? Object.fromEntries(samples) : samples);
-  // A preview counts its settings answered and has no defaults; a decision says how many required
-  // questions wait, else how many are picked, then how many are left to their Default (INF-4425).
-  const answerCases = [false, true].flatMap((preview) => (preview ? [0] : [0, 6]).flatMap((unanswered) =>
-    (preview ? [0] : [0, 2]).flatMap((defaults) => [0, 4].map((changed) => {
-      const words = answers.answersLine({ answered: 3, of: 5, changed, unanswered, defaults }, preview);
+  // Every card says how many required questions wait, else how many are picked, then how many are
+  // left to their Default (INF-4425), whatever its shape (INF-8777).
+  const answerCases = [0, 6].flatMap((unanswered) =>
+    [0, 2].flatMap((defaults) => [0, 4].map((changed) => {
+      const words = answers.answersLine({ answered: 3, of: 5, changed, unanswered, defaults });
       const samples: Record<string, string> = {
         ...(unanswered ? { 6: "toAnswer" } : { 3: "answered", 5: "of" }),
         ...(defaults ? { 2: "defaults" } : {}),
         ...(changed ? { 4: "changed" } : {}),
       };
-      return `        case (${preview}, ${preview ? "_" : unanswered > 0}, ${preview ? "_" : defaults > 0}, ${changed > 0}): ${fill(words, samples)}`;
-    }))));
+      return `        case (${unanswered > 0}, ${defaults > 0}, ${changed > 0}): ${fill(words, samples)}`;
+    })));
   const at = new Date(2026, 0, 2, 9, 41).getTime();
   const time = revised.clock(at, at);
   const revisedCases = [0, 1, 7].flatMap((added) => [0, 1, 9].map((removed) => {
@@ -491,8 +491,8 @@ enum PhoneCardWords {
         default: ""
         }
     }
-    static func answersLine(answered: Int, of: Int, changed: Int, toAnswer: Int, defaults: Int, preview: Bool) -> String {
-        switch (preview, toAnswer > 0, defaults > 0, changed > 0) {
+    static func answersLine(answered: Int, of: Int, changed: Int, toAnswer: Int, defaults: Int) -> String {
+        switch (toAnswer > 0, defaults > 0, changed > 0) {
 ${answerCases.join("\n")}
         }
     }

@@ -10,7 +10,6 @@
   "cardAnnotationKeys": "Enter 대기열에 추가 · {sendKey} 추가하고 보내기 · 비어 있으면 Esc로 닫기",
   "cardAnswerDone": "완료",
   "cardAnswerDoneRest": "완료 · {key}을(를) 답변됨으로 닫아요. 답변은 기록에 남아요",
-  "cardAnswersAnswered": "{total}개 중 {answered}개 답함",
   "cardAnswersChanged": "{counted} · {changed}개 바뀜",
   "cardAnswersDefaults": {
     "plural": "count",

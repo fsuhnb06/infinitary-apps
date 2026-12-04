@@ -127,8 +127,7 @@ window.addEventListener("message", (event: MessageEvent) => {
     reuseReads = message.reuseReads === true;
     // INF-1338: the body can answer a ping from here on, so the native watchdog starts counting its own answers.
     void native({ type: "ready" }).catch(() => {});
-    // INF-4425: a playable preview's questions are settings, so none is tagged Default.
-    send({ type: "form", fill: cardAnswersSchema.parse(input.fill ?? []), readOnly: input.readOnly, ...(isPlayableBody(input.body) ? { preview: true } : {}) });
+    send({ type: "form", fill: cardAnswersSchema.parse(input.fill ?? []), readOnly: input.readOnly });
     // INF-3881: a part such as the map opens live in a cover of its own (`inf.expand`); inside the cover the same call
     // only tells the phone where the part now stands.
     // A card that may still be answered plays its sound clips in the strip under its body, so the bridge draws their
@@ -277,7 +276,7 @@ window.phoneCard = {
     const split = value.card && takesTaskFacts(value.card) ? splitSettleFacts(value.body) : undefined;
     const marks = (value.marks ?? []).map((mark) => (split && mark > split.at ? mark - split.facts.length : mark));
     linked = value.keys?.length ? taskKeysIn(value.body).filter((key) => value.keys!.includes(key)) : [];
-    void native({ type: "mounted", facts: split?.facts ?? null, preview: isPlayableBody(value.body) }).catch(() => {});
+    void native({ type: "mounted", facts: split?.facts ?? null }).catch(() => {});
     // INF-3296: the body carries the stamp the bridge's reveal asks for, as the Mac's revision navigation writes it,
     // after every part, so no part's offset moves. A plain-words body is drawn as the Mac draws it, its paragraphs parts.
     const shown = split?.body ?? value.body;

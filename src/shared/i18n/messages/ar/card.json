@@ -15,7 +15,6 @@
   "cardAnnotationKeys": "Enter يضيف إلى القائمة · {sendKey} يضيف ويرسل · Esc يغلق عندما يكون فارغًا",
   "cardAnswerDone": "تم",
   "cardAnswerDoneRest": "تم · يغلق {key} بوصفها مُجابة؛ تبقى الإجابة في سجلها",
-  "cardAnswersAnswered": "أُجيب عن {answered} من {total}",
   "cardAnswersChanged": "{counted} · تغيّر {changed}",
   "cardAnswersDefaults": {
     "plural": "count",

@@ -106,9 +106,10 @@ export function isPreviewBody(body: string): boolean {
 
 /**
  * Whether a body is a playable preview, running controls of its own: its
- * form controls are settings, so its footer counts them answered, tags no
- * Default, and the question lint lets it be. A style sheet alone does not
- * make a body playable (INF-5452). Question navigation uses the frame reading.
+ * drawings open as pictures only from a press, never from a tap that lands
+ * on one. It decides nothing about questions: a named control is a question
+ * on every card (INF-8777). A style sheet alone does not make a body
+ * playable (INF-5452).
  */
 export function isPlayableBody(body: string): boolean {
   return bodyShape(body).playable;

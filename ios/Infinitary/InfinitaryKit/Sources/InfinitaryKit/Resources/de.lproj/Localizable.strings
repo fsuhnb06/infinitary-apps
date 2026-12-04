@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter merkt vor · %1$@ merkt vor und sendet · Esc schließt, wenn leer";
 "cardAnswerDone" = "Fertig";
 "cardAnswerDoneRest" = "Fertig · schließt %1$@ als beantwortet; die Antwort bleibt im Protokoll";
-"cardAnswersAnswered" = "%1$@ von %2$@ beantwortet";
 "cardAnswersChanged" = "%2$@ · %1$@ geändert";
 "cardAnswersPicked" = "%1$@ von %2$@ gewählt";
 "cardAskNoticeAskAgain" = "Erneut fragen";

@@ -11,7 +11,6 @@
   "cardAnnotationKeys": "Enter queues · {sendKey} queues and sends · Esc closes when empty",
   "cardAnswerDone": "Done",
   "cardAnswerDoneRest": "Done · closes {key} as answered; the answer stays on its record",
-  "cardAnswersAnswered": "{answered} of {total} answered",
   "cardAnswersChanged": "{counted} · {changed} changed",
   "cardAnswersDefaults": {
     "plural": "count",

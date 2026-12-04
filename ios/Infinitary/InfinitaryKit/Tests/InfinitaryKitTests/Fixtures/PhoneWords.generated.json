@@ -432,7 +432,6 @@
   {"said":{"m":"cardAnnotationKeys","a":{"sendKey":"‹sendKey›"}},"words":"Enter queues · ‹sendKey› queues and sends · Esc closes when empty"},
   {"said":{"m":"cardAnswerDone"},"words":"Done"},
   {"said":{"m":"cardAnswerDoneRest","a":{"key":"‹key›"}},"words":"Done · closes ‹key› as answered; the answer stays on its record"},
-  {"said":{"m":"cardAnswersAnswered","a":{"answered":"‹answered›","total":"‹total›"}},"words":"‹answered› of ‹total› answered"},
   {"said":{"m":"cardAnswersChanged","a":{"changed":"‹changed›","counted":"‹counted›"}},"words":"‹counted› · ‹changed› changed"},
   {"said":{"m":"cardAnswersDefaults","a":{"count":0,"counted":"‹counted›"}},"words":"‹counted› · 0 defaults"},
   {"said":{"m":"cardAnswersDefaults","a":{"count":1,"counted":"‹counted›"}},"words":"‹counted› · 1 default"},

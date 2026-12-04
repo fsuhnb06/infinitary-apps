@@ -498,7 +498,6 @@
 "cardAnnotationKeys" = "Enter met en file · %1$@ met en file et envoie · Esc ferme si vide";
 "cardAnswerDone" = "Terminé";
 "cardAnswerDoneRest" = "Terminé · clôt %1$@ comme traitée ; la réponse reste dans sa fiche";
-"cardAnswersAnswered" = "%1$@ sur %2$@ avec réponse";
 "cardAnswersChanged" = "%2$@ · %1$@ modifiées";
 "cardAnswersPicked" = "%1$@ sur %2$@ choisies";
 "cardAskNoticeAskAgain" = "Redemander";
