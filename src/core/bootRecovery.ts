@@ -1,11 +1,32 @@
 import type { FmEvent } from "@shared/events";
 import { cutText } from "@shared/textCut";
-import type { JobExit } from "./jobs/jobManager";
+import { type JobExit, jobExitWake } from "./jobs/jobManager";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { CrewWatch } from "./orchestrator/crewWatch";
+import type { TypedWake } from "./orchestrator/wakes";
 import { PANELS_SAFE_MODE_NOTE } from "./personal/panelLines";
-import type { JobEnds } from "./session/conversationRules";
+import type { JobEnds, Told } from "./session/conversationRules";
 import { FIRSTMATE_RECIPIENT, type InboxStore, SUPERVISION_RECIPIENT } from "./storage/inboxStore";
+
+/**
+ * Where the first mate's own job end goes. One the last quit or crash
+ * stranded is status, not a decision: one feed line, never a wake (WI-13).
+ * Any other wakes the agent with the `[fm-op]` wording its prompt names for
+ * host operations; only the model is served it.
+ */
+export function tellFirstmateJobEnd(
+  end: JobExit,
+  to: {
+    note: (event: FmEvent) => void;
+    wake: (wake: TypedWake) => void;
+    taskTitle: (taskId: string) => string | undefined;
+  },
+): Told {
+  if (end.interrupted === "quit" || end.interrupted === "crash")
+    to.note(interruptedJobNote(end, to.taskTitle));
+  else to.wake(jobExitWake(end, "firstmate"));
+  return "kept";
+}
 
 /**
  * The feed line for a job the last quit or crash stranded that wakes

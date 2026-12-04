@@ -22,7 +22,7 @@ import { CredentialHealthService } from "./accounts/credentialHealthService";
 import { providerViewsOf } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
 import { initAttachmentsDir } from "./attachments";
-import { interruptedJobNote, recoverAtBoot } from "./bootRecovery";
+import { recoverAtBoot, tellFirstmateJobEnd } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
 import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
@@ -58,7 +58,7 @@ import { captureLoginPath } from "./hostEnv";
 import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
-import { type JobExit, JobManager, jobExitWake } from "./jobs/jobManager";
+import { type JobExit, JobManager } from "./jobs/jobManager";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import {
   CATALOG_REFRESH_EVERY_MS,
@@ -510,9 +510,7 @@ export async function createServices(
       ? { deltaTrigger: { rows: standIns.taskDeltaRows, bytes: BOARD_DELTA_TRIGGER.bytes } }
       : {}),
   });
-  // Background jobs (R2): the end is the wake, told once (`JobEnds`) from
-  // the job's row. Telling is late-bound because the agent and supervisor
-  // are built below; boot recovery tells the rows the last run left.
+  // Background jobs (R2): each end is told once (`JobEnds`), late-bound to the agent below.
   let tellJobEnd: (end: JobExit) => Told = () => "later";
   const jobRows = new JobStore(db);
   const jobEnds = new JobEnds({
@@ -1413,25 +1411,17 @@ export async function createServices(
     ticker,
   });
   if (!options.paused) ticker.start();
-  // R2 wakes: a job's end reaches its owner once - the agent through the
-  // durable inbox, a crewmate as its next turn.
-  tellJobEnd = (end) => {
-    if (end.ownerId !== "firstmate") return supervisor.watch.deliverJobEnd(end);
-    // A job of the first mate's the last quit or crash stranded is status,
-    // not a decision: one feed line, never a wake (WI-13).
-    if (end.interrupted === "quit" || end.interrupted === "crash")
-      broadcastEvent(interruptedJobNote(end, (id) => tasks.get(id)?.title));
-    // The `[fm-op]` label stays: it is the wording the Firstmate's prompt
-    // names for host operations and only the model is served it (Observe,
-    // a dev-only surface, is the one place a person can read it). Origin
-    // is the `agent` stamp, never the label.
-    else firstmate.notifyOp(jobExitWake(end, "firstmate"), "agent");
-    return "kept";
-  };
-  // Boot recovery (bootRecovery.ts): safe mode is said once, each job's
-  // end the last run left reaches its owner once, then the cut-off, inbox
-  // and idle sweeps run, and wakes parked on the retired supervision lane
-  // go to the first mate.
+  // R2 wakes: the agent through its inbox (origin the `agent` stamp), a crewmate's next turn.
+  tellJobEnd = (end) =>
+    end.ownerId === "firstmate"
+      ? tellFirstmateJobEnd(end, {
+          note: broadcastEvent,
+          wake: (wake) => firstmate.notifyOp(wake, "agent"),
+          taskTitle: (id) => tasks.get(id)?.title,
+        })
+      : supervisor.watch.deliverJobEnd(end);
+  // Boot recovery (bootRecovery.ts): safe mode once, each job end the last run left, then the
+  // cut-off, inbox and idle sweeps, and supervision-lane wakes go to the first mate.
   if (!options.paused)
     recoverAtBoot({
       enteredSafeMode,
