@@ -157590,7 +157590,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-Tf67BbYFbM6y472yAOOIWNwIpyjeFBXP89wOddmRpUE=";
+  const FRAME_BRIDGE_SHA256 = "sha256-kSE7+V7ge6tRnTycIMMt7HDJe+/KTK7jiIbRfsE44PE=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
