@@ -85,7 +85,6 @@ async function heldHome(options: { held?: boolean; plan?: string } = {}) {
     },
     claude: {
       access: async () => undefined,
-      configDir: () => join(dir, "default"),
       keychain: absentKeychain,
       mayAsk: true,
     },
