@@ -16,7 +16,8 @@ import { openSize, openWindow } from "./window";
  * Code access the not-measured line names the reader, command search and
  * the row's menu open the sheet, Check now shows what one run read, and
  * only the person's press on Run it and save, after the whole command is
- * shown, sets it. Once Settings, Intelligence is open, command search and
+ * shown, sets it. Its format button opens the docs site's section on the
+ * JSON a reader prints, which the captain asked the sheet to link. Once Settings, Intelligence is open, command search and
  * the row's menu are walked with the arrow keys and picked with Enter, and
  * each button on the sheet is reached with Tab and pressed with Enter. The
  * row's actions button is focused directly, in place of tabbing to it.
@@ -66,6 +67,7 @@ test("a Claude Code access row's allowance reader is checked and saved from the 
   ]);
   bridge.answer("inf:quota:snapshot", NOT_MEASURED);
   bridge.answer("inf:quota:opened", null);
+  bridge.answer("inf:app:open-external", undefined);
   bridge.answer("inf:accounts:allowance-reader-check", {
     ok: true,
     windows: [{ id: "seven_day", label: "weekly", percentRemaining: 62 }],
@@ -150,6 +152,18 @@ test("a Claude Code access row's allowance reader is checked and saved from the 
   await userEvent.keyboard("{Enter}");
   await expect.poll(() => document.activeElement === field() && field() !== null).toBe(true);
   expect(field()?.value).toBe(COMMAND);
+
+  // Section: the format button, before the command, opens the docs section
+  // that shows the JSON a reader prints.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  expect(document.activeElement?.hasAttribute("data-reader-format")).toBe(true);
+  expect(document.activeElement?.textContent).toBe(m.settingsReaderFormat());
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .poll(() => bridge.requests("inf:app:open-external"))
+    .toEqual([
+      ["https://docs.getinfinitary.com/subscriptions-and-quota/#claude-code-access-through-a-hub"],
+    ]);
   await userEvent.keyboard("{Escape}");
   await expect.poll(sheet).toBeNull();
   expect(bridge.requests("inf:accounts:allowance-reader")).toHaveLength(1);

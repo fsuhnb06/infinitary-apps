@@ -1410,6 +1410,7 @@
   "settingsReaderCheck": "تحقق الآن",
   "settingsReaderChecking": "جارٍ التحقق",
   "settingsReaderCommand": "الأمر",
+  "settingsReaderFormat": "عرض صيغة JSON",
   "settingsReaderIntro": "أمر يسأل المركز الخاص بك عن الرصيد المتبقي ويطبعه بصيغة JSON. يشغّله Infinitary كل خمس دقائق من المجلد الرئيسي للكمبيوتر الذي يحتفظ بهذا الحساب.",
   "settingsReaderNoWindows": "لم يقرأ رصيدًا لعرضه.",
   "settingsReaderRemove": "إزالة",

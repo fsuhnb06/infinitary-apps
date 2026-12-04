@@ -3933,6 +3933,7 @@
   {"said":{"m":"settingsReaderCheck"},"words":"Check now"},
   {"said":{"m":"settingsReaderChecking"},"words":"Checking"},
   {"said":{"m":"settingsReaderCommand"},"words":"Command"},
+  {"said":{"m":"settingsReaderFormat"},"words":"See the JSON format"},
   {"said":{"m":"settingsReaderIntro"},"words":"A command that asks your hub how much allowance is left and prints it as JSON. Infinitary runs it every five minutes from the home folder of the computer that keeps this account."},
   {"said":{"m":"settingsReaderNoWindows"},"words":"It read no allowance to show."},
   {"said":{"m":"settingsReaderRemove"},"words":"Remove"},

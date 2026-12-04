@@ -1250,6 +1250,7 @@
   "settingsReaderCheck": "立即檢查",
   "settingsReaderChecking": "正在檢查",
   "settingsReaderCommand": "指令",
+  "settingsReaderFormat": "查看 JSON 格式",
   "settingsReaderIntro": "一個指令，向你的中心服務詢問剩餘多少額度，並以 JSON 輸出。Infinitary 每五分鐘在保存這個帳號的電腦的個人資料夾中執行一次。",
   "settingsReaderNoWindows": "沒有讀取到可顯示的額度。",
   "settingsReaderRemove": "移除",

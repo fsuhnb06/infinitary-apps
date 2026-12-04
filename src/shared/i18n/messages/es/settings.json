@@ -1314,6 +1314,7 @@
   "settingsReaderCheck": "Comprobar ahora",
   "settingsReaderChecking": "Comprobando",
   "settingsReaderCommand": "Comando",
+  "settingsReaderFormat": "Ver el formato JSON",
   "settingsReaderIntro": "Un comando que pregunta a tu hub cuánta asignación queda y la muestra como JSON. Infinitary lo ejecuta cada cinco minutos desde la carpeta de inicio del ordenador que guarda esta cuenta.",
   "settingsReaderNoWindows": "No leyó ninguna asignación que mostrar.",
   "settingsReaderRemove": "Quitar",

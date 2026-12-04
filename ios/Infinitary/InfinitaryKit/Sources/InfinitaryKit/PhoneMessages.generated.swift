@@ -4793,6 +4793,7 @@ public enum PhoneMessages {
     public static func `settingsReaderCheck`() -> String { PhoneWords.format("settingsReaderCheck", []) }
     public static func `settingsReaderChecking`() -> String { PhoneWords.format("settingsReaderChecking", []) }
     public static func `settingsReaderCommand`() -> String { PhoneWords.format("settingsReaderCommand", []) }
+    public static func `settingsReaderFormat`() -> String { PhoneWords.format("settingsReaderFormat", []) }
     public static func `settingsReaderIntro`() -> String { PhoneWords.format("settingsReaderIntro", []) }
     public static func `settingsReaderNoWindows`() -> String { PhoneWords.format("settingsReaderNoWindows", []) }
     public static func `settingsReaderRemove`() -> String { PhoneWords.format("settingsReaderRemove", []) }
@@ -10697,6 +10698,7 @@ extension PhoneWords {
         "settingsReaderCheck": [],
         "settingsReaderChecking": [],
         "settingsReaderCommand": [],
+        "settingsReaderFormat": [],
         "settingsReaderIntro": [],
         "settingsReaderNoWindows": [],
         "settingsReaderRemove": [],

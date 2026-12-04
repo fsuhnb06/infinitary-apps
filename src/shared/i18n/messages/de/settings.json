@@ -1282,6 +1282,7 @@
   "settingsReaderCheck": "Jetzt prüfen",
   "settingsReaderChecking": "Wird geprüft",
   "settingsReaderCommand": "Befehl",
+  "settingsReaderFormat": "JSON-Format ansehen",
   "settingsReaderIntro": "Ein Befehl, der deinen Hub fragt, wie viel Kontingent übrig ist, und es als JSON ausgibt. Infinitary führt ihn alle fünf Minuten im Benutzerordner des Computers aus, der dieses Konto hat.",
   "settingsReaderNoWindows": "Er hat kein Kontingent zum Anzeigen gelesen.",
   "settingsReaderRemove": "Entfernen",

@@ -14,8 +14,8 @@ export const WORDS = new URL("./words/", import.meta.url);
 
 export { SOURCE_LANGUAGE, textDirection };
 
-/** Where the site is published; every page's canonical address and alternates name it. */
-export const SITE_ORIGIN = "https://docs.getinfinitary.com";
+/** Where the site is published; every page's canonical address and alternates name it, as do the app's links. */
+export { DOCS_SITE as SITE_ORIGIN } from "../src/shared/sitePages.ts";
 
 export function catalogLanguages(): string[] {
   const tags = readdirSync(CATALOG, { withFileTypes: true })

@@ -4602,6 +4602,7 @@
 "settingsReaderCheck" = "Check now";
 "settingsReaderChecking" = "Checking";
 "settingsReaderCommand" = "Command";
+"settingsReaderFormat" = "See the JSON format";
 "settingsReaderIntro" = "A command that asks your hub how much allowance is left and prints it as JSON. Infinitary runs it every five minutes from the home folder of the computer that keeps this account.";
 "settingsReaderNoWindows" = "It read no allowance to show.";
 "settingsReaderRemove" = "Remove";

@@ -1250,6 +1250,7 @@
   "settingsReaderCheck": "今すぐ確認",
   "settingsReaderChecking": "確認中",
   "settingsReaderCommand": "コマンド",
+  "settingsReaderFormat": "JSON の形式を見る",
   "settingsReaderIntro": "ハブに残りの利用枠を問い合わせ、JSON で出力するコマンドです。Infinitary はこのアカウントを持つコンピュータのホームフォルダから5分ごとに実行します。",
   "settingsReaderNoWindows": "表示できる利用枠は読み取れませんでした。",
   "settingsReaderRemove": "削除",

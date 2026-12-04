@@ -1314,6 +1314,7 @@
   "settingsReaderCheck": "Vérifier maintenant",
   "settingsReaderChecking": "Vérification",
   "settingsReaderCommand": "Commande",
+  "settingsReaderFormat": "Voir le format JSON",
   "settingsReaderIntro": "Une commande qui demande à votre hub combien d’allocation il reste et l’affiche en JSON. Infinitary l’exécute toutes les cinq minutes depuis le dossier personnel de l’ordinateur qui garde ce compte.",
   "settingsReaderNoWindows": "Il n’a lu aucune allocation à afficher.",
   "settingsReaderRemove": "Supprimer",

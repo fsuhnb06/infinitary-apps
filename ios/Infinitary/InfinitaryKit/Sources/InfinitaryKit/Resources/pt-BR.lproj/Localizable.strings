@@ -4602,6 +4602,7 @@
 "settingsReaderCheck" = "Verificar agora";
 "settingsReaderChecking" = "Verificando";
 "settingsReaderCommand" = "Comando";
+"settingsReaderFormat" = "Ver o formato JSON";
 "settingsReaderIntro" = "Um comando que pergunta ao seu hub quanto resta da franquia e mostra isso em JSON. O Infinitary o executa a cada cinco minutos a partir da pasta pessoal do computador que guarda esta conta.";
 "settingsReaderNoWindows" = "Ele não leu nenhuma franquia para mostrar.";
 "settingsReaderRemove" = "Remover";

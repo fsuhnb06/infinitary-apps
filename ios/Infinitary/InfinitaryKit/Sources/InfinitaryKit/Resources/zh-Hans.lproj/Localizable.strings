@@ -4602,6 +4602,7 @@
 "settingsReaderCheck" = "立即检查";
 "settingsReaderChecking" = "正在检查";
 "settingsReaderCommand" = "命令";
+"settingsReaderFormat" = "查看 JSON 格式";
 "settingsReaderIntro" = "一条命令，向你的中心服务询问剩余多少额度，并以 JSON 输出。Infinitary 每五分钟在保存此账户的电脑的个人文件夹中运行它一次。";
 "settingsReaderNoWindows" = "没有读取到可显示的额度。";
 "settingsReaderRemove" = "移除";

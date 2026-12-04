@@ -4604,6 +4604,7 @@
 "settingsReaderCheck" = "지금 확인";
 "settingsReaderChecking" = "확인 중";
 "settingsReaderCommand" = "명령";
+"settingsReaderFormat" = "JSON 형식 보기";
 "settingsReaderIntro" = "허브에 남은 한도를 물어 JSON으로 출력하는 명령입니다. Infinitary는 이 계정이 있는 컴퓨터의 홈 폴더에서 5분마다 실행합니다.";
 "settingsReaderNoWindows" = "보여 줄 한도를 읽지 못했습니다.";
 "settingsReaderRemove" = "제거";
