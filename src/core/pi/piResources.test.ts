@@ -808,9 +808,11 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-6614's approved plan names tradeoff headings positively so high is better (save cost), the suggestions examples only.
   // INF-6639 (the captain's yes) moves a preview's rules to an answer's brief and restores its app's-look sentence.
   // INF-7783's approved plan drops the say-instead and coined-term rules, keeping file or start and keys in mono.
+  // INF-8777's approved plan makes a named control a question on every card: no preview exemption from the Something else row,
+  // and a preview's own settings stay unnamed, in a hidden field or inf.stage.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   expect(hash(CARD_AUTHORING)).toBe(
-    "fa9576fcdddbd35a386ec47bfe0772039b8a3f03279a55e75705d67a4bb18b93",
+    "36fda71727ef2bd23a20a9d1a53eb77cfc204ef517f4c19793a9d7ad7219ef18",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.

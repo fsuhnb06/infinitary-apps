@@ -9,7 +9,7 @@ import {
   TIERED_STORY_HEADINGS,
   textOf,
 } from "@shared/cardHeadings";
-import { ANYTHING_ELSE_ANSWER, isPlayableBody, mergeEffectOf, settleEffectOf } from "@shared/cards";
+import { ANYTHING_ELSE_ANSWER, mergeEffectOf, settleEffectOf } from "@shared/cards";
 import { hasHook } from "@shared/codeNames";
 import type { Rigor } from "@shared/rigor";
 import { tradeoffProblem } from "@shared/tradeoffChart";
@@ -731,14 +731,10 @@ export function lintCardShape(card: ShapedCard): string | undefined {
   // A product fact: no figure text under 11 px, in a preview too.
   const figureRefusal = figureTypeRefusal(card.body);
   if (figureRefusal) return figureRefusal;
-  // A playable preview is the mock of a thing, whose controls carry its
-  // settings: the question rules below read a body as a question, so a
-  // playable preview returns before them. Shape, not kind, decides
-  // (isPlayableBody); a body that only brings a style sheet still asks
-  // questions (INF-5452). The action rules above still apply: a preview that
-  // offers a choice is still a decision.
-  if (isPlayableBody(card.body)) return undefined;
-
+  // A named control is a question on every card, whatever its shape
+  // (INF-8777's approved plan): a preview keeps its own settings out of these
+  // rules by leaving them unnamed and staging them with inf.stage, or by
+  // carrying them in a hidden field, which no rule below reads.
   const escaped = escapedBodyRefusal(card.body);
   if (escaped) return escaped;
 

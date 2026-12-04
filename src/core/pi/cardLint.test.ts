@@ -18,6 +18,7 @@ import {
   PASSWORD_FIELD_REFUSAL,
   steerNotAnswerRefusal,
   UNMARKED_SKIP_WORDS,
+  WRITE_IN_GAP_WORDS,
   unknownRelatedRefusal,
   unmarkedSkippableQuestions,
   untaggedNewMarkRefusal,
@@ -441,7 +442,7 @@ describe("lintCardShape (both boundaries)", () => {
     }
   });
 
-  it("leaves a preview body to the frame, and still holds it to the action rules", () => {
+  it("holds a preview body to the question rules and the action rules (INF-8777)", () => {
     const prototype: EmittedCard = {
       title: "Course preview",
       body: "<button data-inf-action='hold'>Hold</button><script>document.querySelector('button').focus();</script>",
@@ -450,11 +451,16 @@ describe("lintCardShape (both boundaries)", () => {
         { id: "turn", label: "Turn back" },
       ],
     };
-    // A preview's controls carry its current settings, so the question
-    // rules do not read it (isPlayableBody).
+    // A named control is a question on a preview too (INF-8777's approved plan).
     const picked =
       '<fieldset><legend>Course</legend><label><input type="radio" name="course" value="north" required checked> North</label></fieldset>';
-    expect(lintCardShape({ ...prototype, body: `${prototype.body}${picked}` })).toBeUndefined();
+    expect(lintCardShape({ ...prototype, body: `${prototype.body}${picked}` })).toContain(
+      'the required question "course" arrives already answered',
+    );
+    // Its own settings stay out of the question rules: a hidden field and a staged value.
+    const settings =
+      '<input type="hidden" name="course" value="north"><script>inf.stage("speed", { knots: 12 });</script>';
+    expect(lintCardShape({ ...prototype, body: `${prototype.body}${settings}` })).toBeUndefined();
     // The decision rules still do - a preview that offers a choice marks one.
     expect(
       lintCardShape({
@@ -496,13 +502,14 @@ describe("lintCardShape (both boundaries)", () => {
     expect(lintCardShape({ ...moving, body: `${moving.body}${answered}` })).toContain(
       'the required question "ship" arrives already answered',
     );
-    // The same script outside its figure makes the body a preview again.
+    // The same script outside its figure makes the body a preview, which asks
+    // its named questions all the same (INF-8777's approved plan).
     expect(
       lintCardShape({
         ...moving,
         body: `${figure.replace(/<script>.*<\/script><\/figure>/, "</figure><script>step();</script>")}${answered}`,
       }),
-    ).toBeUndefined();
+    ).toContain('the required question "ship" arrives already answered');
   });
 
   describe("required choice questions arrive unpicked (contract 4.56)", () => {
@@ -581,7 +588,7 @@ describe("lintCardShape (both boundaries)", () => {
       ).toContain('"Weekly" is selected');
     });
 
-    it("leaves optional questions, text fields, disabled controls, notes and previews alone", () => {
+    it("leaves optional questions, text fields, disabled controls and notes alone", () => {
       const optional = `<fieldset><legend>Also notify?</legend><label><input type="checkbox" name="notify" value="yes" checked> Notify the project</label></fieldset>`;
       const text = `<label>Title <input name="title" value="Weekly report" required></label><label>Notes <textarea name="notes" required>Keep it short</textarea></label>`;
       const disabled = `<label><input type="radio" name="locked" value="a" checked disabled required> Locked</label>`;
@@ -595,10 +602,6 @@ describe("lintCardShape (both boundaries)", () => {
       );
       // A note sends nothing, so nothing it shows can be sent unread.
       expect(lintCardShape(note({ body: `${LEAD}${preanswered}` }))).toBeUndefined();
-      // A preview keeps its settings: its controls are the thing being tuned.
-      expect(
-        lintCardShape(asking(`${preanswered}<script>document.body.dataset.ready = "1";</script>`)),
-      ).toBeUndefined();
       // A name only one required control carries still makes the question required.
       expect(
         lintCardShape(
@@ -703,7 +706,7 @@ describe("lintCardShape (both boundaries)", () => {
       expect(lintCardShape(asking(marked))).toBeUndefined();
     });
 
-    it("leaves a lone checkbox, text fields, disabled questions, notes and previews alone", () => {
+    it("leaves a lone checkbox, text fields, disabled questions and notes alone", () => {
       const lone =
         '<label><input type="checkbox" name="notify" value="yes"> Notify the project</label>';
       const text =
@@ -711,11 +714,8 @@ describe("lintCardShape (both boundaries)", () => {
       const disabled =
         '<fieldset disabled><legend>Locked</legend><label><input type="radio" name="locked" value="a"> A</label></fieldset><label><input type="radio" name="off" value="b" disabled> B</label>';
       expect(lintCardShape(asking(`${lone}${text}${disabled}`))).toBeUndefined();
-      // A note sends nothing, and a preview's controls are the thing being tuned.
+      // A note sends nothing.
       expect(lintCardShape(note({ body: `${LEAD}${radio("")}` }))).toBeUndefined();
-      expect(
-        lintCardShape(asking(`${radio("")}<script>document.body.dataset.ready = "1";</script>`)),
-      ).toBeUndefined();
     });
   });
 
@@ -753,7 +753,7 @@ describe("lintCardShape (both boundaries)", () => {
       );
     });
 
-    it("passes a required question, one that arrives answered, checkboxes, notes and previews", () => {
+    it("passes a required question, one that arrives answered, checkboxes and notes", () => {
       const required = width("", " required");
       const answered = width(" checked");
       const opensOnAnOption = send("").replace('<option value="">Choose</option>', "");
@@ -762,10 +762,69 @@ describe("lintCardShape (both boundaries)", () => {
       expect(unmarkedSkippableQuestions(`${required}${opensOnAnOption}${checkboxes}`)).toEqual([]);
       expect(unmarkedSkippableQuestions(answered)).toEqual([]);
       expect(lintCardShape(note({ body: `${LEAD}${width("")}` }))).toBeUndefined();
-      expect(
-        lintCardShape(asking(`${width("")}<script>document.body.dataset.ready = "1";</script>`)),
-      ).toBeUndefined();
     });
+  });
+
+  // INF-8777's approved plan: a named control is a question on every card,
+  // so a body's shape never lets a question past these rules, and a
+  // preview's own settings - a hidden field, a staged value - never meet them.
+  describe("the question rules read every body shape (INF-8777)", () => {
+    const LEAD = "<p>Settle how the plugin list shows.</p>";
+    const SCRIPT = '<script>document.body.dataset.ready = "1";</script>';
+    const DRAWING = '<figure aria-label="The plugin list"><button type="button">Zoom</button>';
+    const SHAPES = [
+      { shape: "plain", around: (body: string) => body },
+      { shape: "style sheet", around: (body: string) => `<style>.x{color:red}</style>${body}` },
+      {
+        shape: "script outside a figure",
+        around: (body: string) => `${DRAWING}</figure>${body}${SCRIPT}`,
+      },
+      {
+        shape: "script inside a figure",
+        around: (body: string) => `${DRAWING}${SCRIPT}</figure>${body}`,
+      },
+      {
+        shape: "canvas in a figure",
+        around: (body: string) =>
+          `<figure aria-label="The plugin list"><canvas width="40" height="20"></canvas></figure>${body}`,
+      },
+    ];
+    const asking = (body: string) =>
+      decision({
+        body: `${LEAD}${body}`,
+        actions: [
+          { id: "later", label: "Not now" },
+          { id: "approve", label: "Approve", default: true },
+        ],
+      });
+    const layout = (mark: string, writeIn = true) =>
+      [
+        "<fieldset><legend>How does the list lay out?</legend>",
+        `<label><input type="radio" name="layout" value="grid"${mark}> Grid</label>`,
+        '<label><input type="radio" name="layout" value="rows" data-inf-recommended> Rows</label>',
+        writeIn
+          ? '<label><input type="radio" name="layout" value="other" data-inf-write-in> Something else</label>'
+          : "",
+        "</fieldset>",
+      ].join("");
+    const SETTINGS =
+      '<input type="hidden" name="density" value="compact"><script>inf.stage("columns", { count: 2 });</script>';
+
+    for (const { shape, around } of SHAPES) {
+      it(`holds a body with ${shape} to the question rules`, () => {
+        expect(lintCardShape(asking(around(layout(""))))).toBeUndefined();
+        expect(lintCardShape(asking(around(layout(" required checked"))))).toContain(
+          'the required question "layout" arrives already answered',
+        );
+        expect(lintCardShape(asking(around(layout("", false))))).toContain(
+          `the question "layout" ${WRITE_IN_GAP_WORDS}`,
+        );
+        expect(
+          lintCardShape(asking(around(layout("").replaceAll(" data-inf-recommended", "")))),
+        ).toContain(`the question "layout" ${UNMARKED_SKIP_WORDS}`);
+        expect(lintCardShape(asking(around(SETTINGS)))).toBeUndefined();
+      });
+    }
   });
 });
 
