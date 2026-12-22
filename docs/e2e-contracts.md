@@ -347,6 +347,7 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
   The app's `settingSources: []` keeps out every agent definition in the box's HOME, the working copy and the folders above it.
   `src/core/claude/claudeCrewAgents.integration.test.ts` plants one in each place; none reaches the model, and with the client's own agents off the crewmate is offered none.
   The client always reads one folder the box cannot move, the machine's managed Claude folder (`/Library/Application Support/ClaudeCode` on macOS, `/etc/claude-code` on Linux); on a machine with agents there, that test fails and names them.
+  A hook there runs on the boxed client's tool calls too: on a machine whose managed hook refuses a stand-in's shell command, the journey cannot pass there, and the git stand-in (`scenarios/gitStatus.ts`) reports the refusal's first line in git's place, so the failure names the hook.
   `credential: "subscription"` swaps the key for a dummy subscription token (`MOCK_CLAUDE_OAUTH_TOKEN`), with which the client pushes plan readings a key never gets, and `maxRetries` sets its retries; the Claude seat's integration test uses both.
 - **Reuse only executable preparation.**
   Turn-mode `writeMockClaudeClient(home, options)` prepares its launcher, auth/catalog script and Keychain shim once per worker process.
