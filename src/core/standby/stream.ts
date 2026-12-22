@@ -942,7 +942,12 @@ export class StandbyStream {
     for (const db of this.host.pagesDatabases()) {
       if (this.logWatchers.has(db.path)) continue;
       const wal = `${this.abs(db.path)}-wal`;
-      if (!existsSync(wal)) continue;
+      // A link is not the log: existsSync would follow it into a folder macOS protects.
+      try {
+        if (!lstatSync(wal).isFile()) continue;
+      } catch {
+        continue;
+      }
       try {
         const watcher = watch(wal, { persistent: false }, (event) => {
           if (event === "rename") this.unwatchLog(db.path);
@@ -1012,7 +1017,10 @@ export class StandbyStream {
       this.push({ kind: "touch", seq: ++this.seq, at: this.now(), path, bytes: path.length });
       const abs = this.abs(path);
       try {
-        const facts = statSync(abs);
+        // A link is not the record's, as the record's own walk leaves it out,
+        // and following one a crewmate made in the personal workspace could
+        // hold this thread on a folder macOS protects.
+        const facts = lstatSync(abs);
         seen.push([path, facts.isFile() ? { size: facts.size, mtimeMs: facts.mtimeMs } : null]);
       } catch {
         seen.push([path, null]);
@@ -1449,6 +1457,7 @@ export class StandbyStream {
     }
     if (!facts.isFile()) return null;
     if (looksLikeDatabase(abs)) {
+      if (linkedSidecar(abs)) return null;
       const copy = join(this.host.stagingDir, "db", `${randomUUID()}`);
       mkdirSync(dirname(copy), { recursive: true, mode: 0o700 });
       try {
@@ -1737,7 +1746,28 @@ export class StandbyStream {
  */
 function looksLikeDatabase(abs: string): boolean {
   if (/\.(db|sqlite|sqlite3)$/.test(abs)) return true;
-  return DATABASE_SIDECARS.some((suffix) => existsSync(`${abs}${suffix}`));
+  return DATABASE_SIDECARS.some((suffix) => {
+    try {
+      return lstatSync(`${abs}${suffix}`).isFile();
+    } catch {
+      return false;
+    }
+  });
+}
+
+/**
+ * Whether a sidecar beside a database is a link: SQLite opens its sidecars
+ * by name, following a link a crewmate made there, so such a database is
+ * never opened.
+ */
+function linkedSidecar(abs: string): boolean {
+  return DATABASE_SIDECARS.some((suffix) => {
+    try {
+      return lstatSync(`${abs}${suffix}`).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  });
 }
 
 function unpackToWire(packed: Buffer, pageSize: number): { pgno: number; data: string }[] {

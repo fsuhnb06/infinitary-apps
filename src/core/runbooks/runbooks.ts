@@ -349,7 +349,11 @@ export class Runbooks {
     const watched = this.watchPersonal();
     const scan = this.scanFolders(installed);
     const root = this.personalRoot;
-    if (root && this.personalWatch && existsSync(root) !== (this.personalWatch.on === "folder")) {
+    if (
+      root &&
+      this.personalWatch &&
+      (this.personalRootKind() === "folder") !== (this.personalWatch.on === "folder")
+    ) {
       // The folder was made or removed since its watch began: the next read watches it the other way.
       this.personalWatch.watcher.close();
       this.personalWatch = undefined;
@@ -371,16 +375,19 @@ export class Runbooks {
     };
     // A watch starts listening a moment after it returns; an edit in that moment
     // is missed until the next fresh read, such as Settings' list or a crew session's sections.
-    try {
-      const watcher = watch(root, { recursive: true }, () => {
-        this.scanned = undefined;
-      });
-      watcher.on("error", dropped);
-      watcher.unref();
-      this.personalWatch = { watcher, on: "folder" };
-      return true;
-    } catch {
-      // No personal folder yet: its parent hears it made, and the folder's own watch follows at the next read.
+    // A link is watched from the folder above it: watching through it could wait on a folder macOS protects.
+    if (this.personalRootKind() === "folder") {
+      try {
+        const watcher = watch(root, { recursive: true }, () => {
+          this.scanned = undefined;
+        });
+        watcher.on("error", dropped);
+        watcher.unref();
+        this.personalWatch = { watcher, on: "folder" };
+        return true;
+      } catch {
+        // Gone since the look: its parent hears it made again.
+      }
     }
     try {
       // Any event: macOS can report a child's making under the watched folder's own name.
@@ -447,7 +454,8 @@ export class Runbooks {
   async files(id?: string): Promise<string[]> {
     const root = this.folderToRead(id);
     // Unlike Open folder here, a read from another computer creates nothing.
-    if (id === undefined && !existsSync(root)) return [];
+    // A link is not a folder: existsSync would follow it into a folder macOS protects.
+    if (id === undefined && this.personalRootKind() !== "folder") return [];
     return runbookFiles(root);
   }
   readFile(id: string | undefined, file: string, offset: number) {
@@ -456,7 +464,7 @@ export class Runbooks {
   /** Only the local host opens folders; a paired view cannot turn a home path into a local one. */
   personalFolder(): string {
     if (!this.personalRoot) throw new Error("The personal workspace is not available.");
-    mkdirSync(this.personalRoot, { recursive: true });
+    if (this.personalRootKind() === "absent") mkdirSync(this.personalRoot, { recursive: true });
     this.personalMade();
     this.personalFolders(true);
     return this.personalRoot;
@@ -504,10 +512,25 @@ export class Runbooks {
     }
     this.reread();
   }
+  /**
+   * The personal runbooks folder as it is, looked at without following a
+   * link: a crewmate can make it a link to a folder macOS protects, and a
+   * look or a watch through it would wait on the person's answer
+   * (docs/macos-privacy.md, "Links in the app's own folders").
+   */
+  private personalRootKind(): "absent" | "folder" | "other" {
+    if (!this.personalRoot) return "absent";
+    try {
+      return lstatSync(this.personalRoot).isDirectory() ? "folder" : "other";
+    } catch {
+      return "absent";
+    }
+  }
   private personalFolders(strict = false): string[] {
     const root = this.personalRoot;
-    if (!root || !existsSync(root)) return [];
-    if (lstatSync(root).isSymbolicLink() || !lstatSync(root).isDirectory()) {
+    const kind = this.personalRootKind();
+    if (!root || kind === "absent") return [];
+    if (kind === "other") {
       if (strict) throw new Error("Your runbooks folder must be a plain folder.");
       return [];
     }
@@ -532,7 +555,7 @@ export class Runbooks {
     });
     if (this.entries.some((entry) => entry.manifest.id === copyId))
       throw new Error("That runbook id is already in use. Choose another for your copy.");
-    mkdirSync(this.personalRoot, { recursive: true });
+    if (this.personalRootKind() === "absent") mkdirSync(this.personalRoot, { recursive: true });
     this.personalMade();
     this.personalFolders(true);
     const dir = contained(this.personalRoot, copyId);

@@ -6,6 +6,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -183,6 +184,22 @@ describe("dependency install at commission (interaction P0, WI-7)", () => {
     const cwd = scratchDir("infinitary-no-lockfile-");
     expect(await workspace.installDependencies(cwd)).toEqual({ outcome: "skipped" });
     expect(stub.calls()).toEqual([]);
+  });
+
+  // INA-12, re-landed so a working-copy link cannot hold the app: a branch can
+  // commit its lockfile as a link out of the worktree. A scratch folder stands
+  // in for a protected folder. The look never follows it, and nothing runs.
+  it("skips a lockfile that is a link out of the directory without running anything", async () => {
+    const stub = stubPnpm(scratchDir("infinitary-pnpm-"), 0, 0);
+    const userData = scratchDir("infinitary-ws-");
+    const workspace = new WorkspaceService(appPathsFor(userData), { pnpm: stub.bin });
+    const outside = scratchDir("infinitary-lockfile-outside-");
+    writeFileSync(join(outside, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+    const cwd = scratchDir("infinitary-linked-lockfile-");
+    symlinkSync(join(outside, "pnpm-lock.yaml"), join(cwd, "pnpm-lock.yaml"));
+    expect(await workspace.installDependencies(cwd)).toEqual({ outcome: "skipped" });
+    expect(stub.calls()).toEqual([]);
+    expect(readFileSync(join(outside, "pnpm-lock.yaml"), "utf8")).toBe("lockfileVersion: '9.0'\n");
   });
 
   it("lists every fm/task-* branch with the task id it names, and nothing else", async () => {

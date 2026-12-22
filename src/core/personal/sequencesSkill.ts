@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, type Stats, statSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { insideFolderSync } from "../insideFolder";
 import { WORKSPACE_SKILLS_DIR } from "./workspaceSkills";
 
 export const SEQUENCES_SKILL_RELATIVE_PATH = join(WORKSPACE_SKILLS_DIR, "sequences", "SKILL.md");
@@ -257,7 +258,12 @@ export class SequencesSource {
 
   current(): ServedSequences {
     if (!this.workspaceDir) return SEED_SERVED;
-    const path = join(this.workspaceDir, SEQUENCES_SKILL_RELATIVE_PATH);
+    const path = insideFolderSync(this.workspaceDir, SEQUENCES_SKILL_RELATIVE_PATH);
+    if (!path) {
+      this.stamp = undefined;
+      this.served = { ...SEED_SERVED, fallback: "unreadable" };
+      return this.served;
+    }
     let info: Stats;
     try {
       info = statSync(path);

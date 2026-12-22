@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { insideFolderSync } from "../insideFolder";
 
 /**
  * A working copy's own instructions and skills, which every crewmate's
@@ -14,6 +15,11 @@ import { join } from "node:path";
  * `disableRepositorySkills` leaves the skills out and the instruction file
  * in. Opted-in personal resources are read separately by
  * `personalResources.ts`; configuration and the app's agentDir stay out.
+ *
+ * A link the working copy holds - committed by its repository or made by a
+ * crewmate - is followed only to a target inside the working copy
+ * (`insideFolderSync`): these reads run on the main thread, and one through a
+ * link to a folder macOS protects would wait there on the person's answer.
  */
 
 /** The instruction files a working copy may have, the first one present winning. */
@@ -26,10 +32,14 @@ export type ProjectInstructions = { path: string; content: string };
 
 export function projectInstructions(cwd: string): ProjectInstructions | undefined {
   for (const name of PROJECT_INSTRUCTION_FILES) {
-    const path = join(cwd, name);
+    const plain = insideFolderSync(cwd, name);
+    if (!plain) continue;
     try {
-      if (!statSync(path).isFile()) continue;
-      return { path, content: readFileSync(path, "utf8").replace(/^﻿/, "") };
+      if (!statSync(plain).isFile()) continue;
+      return {
+        path: join(cwd, name),
+        content: readFileSync(plain, "utf8").replace(/^\uFEFF/, ""),
+      };
     } catch {
       // Absent or unreadable: the next name, or none.
     }
@@ -57,24 +67,35 @@ export function projectSkillRoots(place: SkillPlace): string[] {
  * skill folder holding a name winning.
  */
 export function projectSkillFolders(place: SkillPlace): { name: string; dir: string }[] {
-  return skillFolders(projectSkillRoots(place));
+  if (place.noRepositorySkills) return [];
+  return skillFolders(projectSkillRoots(place), place.cwd);
 }
 
-/** Skills directly beneath explicit roots, the first folder holding a name winning. */
-export function skillFolders(roots: string[]): { name: string; dir: string }[] {
+/**
+ * Skills directly beneath explicit roots, the first folder holding a name
+ * winning. Given `within`, a skill counts only when its folder and its
+ * SKILL.md both lead nowhere out of it, and each `dir` is the skill's folder
+ * by its own name under a root with no link on the way, as the skill is
+ * named and found without `within`.
+ */
+export function skillFolders(roots: string[], within?: string): { name: string; dir: string }[] {
+  const plain = (path: string) => (within === undefined ? path : insideFolderSync(within, path));
   const found = new Map<string, string>();
   for (const root of roots) {
+    const plainRoot = plain(root);
+    if (!plainRoot) continue;
     let entries: string[];
     try {
-      entries = readdirSync(root);
+      entries = readdirSync(plainRoot);
     } catch {
       continue;
     }
     for (const name of entries.sort()) {
       if (name.startsWith(".") || found.has(name)) continue;
-      const dir = join(root, name);
+      const dir = join(plainRoot, name);
+      const skill = plain(join(dir, "SKILL.md"));
       try {
-        if (statSync(join(dir, "SKILL.md")).isFile()) found.set(name, dir);
+        if (skill && statSync(skill).isFile()) found.set(name, dir);
       } catch {
         // Not a skill folder.
       }

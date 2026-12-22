@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "links-out-of-app-folders",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A link to a private folder no longer holds up the app",
+      "body": "When a crewmate or a project puts a link in a working copy or among your panels and runbooks that leads to a folder outside it, such as Documents or Downloads, the app no longer reads through it. Before, such a link could make the app wait for macOS to ask whether it may read that folder, until you answered. A panel, panel file, project instruction file or project skill that is such a link is now left out, and a link that stays inside its folder works as before. Every crewmate now finds a project's skills the same way: one skill per folder directly inside .claude/skills or .agents/skills.",
+      "noPicture": "No screen changes: the app leaves out what such a link names.",
+      "noDocsSite": "No docs site page describes links in a working copy or among your panels' files.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

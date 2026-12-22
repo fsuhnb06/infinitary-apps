@@ -2,6 +2,7 @@ import { lstat, readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { personalIdSchema, personalTitleSchema } from "@shared/personal/manifest";
 import type { OffPanel, RemovablePanelSource } from "@shared/personal/panelRemoval";
+import { insideFolder } from "../insideFolder";
 import type { InstalledRoot } from "./framedPanels";
 import { isPanelFolder } from "./liveWorkspace";
 
@@ -21,9 +22,12 @@ async function metadata(
 ): Promise<OffPanel | null> {
   const folder = await lstat(join(root, id)).catch(() => null);
   if (!folder?.isDirectory()) return null;
-  const title = await readFile(join(root, id, "manifest.json"), "utf8")
-    .then((text) => personalTitleSchema.safeParse(JSON.parse(text)?.title))
-    .catch(() => null);
+  const manifest = await insideFolder(root, join(id, "manifest.json"));
+  const title = manifest
+    ? await readFile(manifest, "utf8")
+        .then((text) => personalTitleSchema.safeParse(JSON.parse(text)?.title))
+        .catch(() => null)
+    : null;
   return {
     id,
     source,

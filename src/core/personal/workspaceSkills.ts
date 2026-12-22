@@ -1,9 +1,10 @@
-import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, lstat, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { extname, join, relative } from "node:path";
 import retiredSkillIds from "../../../resources/personal-workspace/retired-skills.json" with {
   type: "json",
 };
 import { renderAppToolMentions } from "../axi/appToolWords";
+import { insideFolder } from "../insideFolder";
 
 /**
  * The app-owned skills in the personal workspace (talk-to-personalize Step
@@ -68,6 +69,8 @@ export type SeedSkillsResult = {
   healed: string[];
   /** Skill ids whose source is missing: reported, never faked. */
   missing: string[];
+  /** True when `.claude/skills` is a link out of the workspace, so no skill was seeded. */
+  linkedOut?: true;
 };
 
 function sourceOf(skillId: string): string {
@@ -79,20 +82,23 @@ async function sameBytes(a: string, b: string): Promise<boolean> {
   return left.equals(right);
 }
 
-async function filesUnder(root: string): Promise<string[]> {
-  const found: string[] = [];
+/** The files under `root`, and whether it holds a link anywhere. */
+async function filesUnder(root: string): Promise<{ files: string[]; linked: boolean }> {
+  const files: string[] = [];
+  let linked = false;
   const walk = async (dir: string): Promise<void> => {
     const entries = await readdir(dir, { withFileTypes: true });
     await Promise.all(
       entries.map(async (entry) => {
         const path = join(dir, entry.name);
         if (entry.isDirectory()) await walk(path);
-        else if (entry.isFile()) found.push(relative(root, path));
+        else if (entry.isFile()) files.push(relative(root, path));
+        else if (entry.isSymbolicLink()) linked = true;
       }),
     );
   };
   await walk(root);
-  return found;
+  return { files, linked };
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -104,11 +110,26 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
-/** Makes `target` an exact copy of `source`; answers whether anything changed. */
+/** The files of the app's own copy at `target`, after taking away a copy that holds a link. */
+async function presentFiles(target: string): Promise<string[]> {
+  const top = await lstat(target).catch(() => null);
+  if (!top) return [];
+  if (!top.isSymbolicLink() && top.isDirectory()) {
+    const { files, linked } = await filesUnder(target);
+    if (!linked) return files;
+  }
+  await rm(target, { recursive: true, force: true });
+  return [];
+}
+
+/**
+ * Makes `target`, in a folder with no link on the way, an exact copy of
+ * `source`; answers whether anything changed.
+ */
 async function syncTree(source: string, target: string): Promise<boolean> {
   const [wanted, present] = await Promise.all([
-    filesUnder(source).then((files) => new Set(files)),
-    exists(target).then(async (there) => new Set(there ? await filesUnder(target) : [])),
+    filesUnder(source).then(({ files }) => new Set(files)),
+    presentFiles(target).then((files) => new Set(files)),
   ]);
   const removed = await Promise.all(
     [...present]
@@ -146,10 +167,12 @@ export function managedSkillIds(): string[] {
 export async function seedWorkspaceSkills(options: SeedSkillsOptions): Promise<SeedSkillsResult> {
   const healed: string[] = [];
   const missing: string[] = [];
+  const skillsDir = await insideFolder(options.workspaceDir, WORKSPACE_SKILLS_DIR);
+  if (!skillsDir) return { healed, missing, linkedOut: true };
   for (const skillId of RETIRED_SKILL_IDS) {
     const relativePath = join(WORKSPACE_SKILLS_DIR, skillId);
-    const retired = join(options.workspaceDir, relativePath);
-    if (!(await exists(retired))) continue;
+    const retired = join(skillsDir, skillId);
+    if (!(await lstat(retired).catch(() => null))) continue;
     await rm(retired, { recursive: true, force: true });
     healed.push(relativePath);
   }
@@ -160,9 +183,7 @@ export async function seedWorkspaceSkills(options: SeedSkillsOptions): Promise<S
       continue;
     }
     const relativePath = join(WORKSPACE_SKILLS_DIR, skillId);
-    if (await syncTree(source, join(options.workspaceDir, relativePath))) {
-      healed.push(relativePath);
-    }
+    if (await syncTree(source, join(skillsDir, skillId))) healed.push(relativePath);
   }
   return { healed, missing };
 }

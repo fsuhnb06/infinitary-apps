@@ -8,7 +8,7 @@
  * listing runbooks and finding a story's sections (INF-12719 reproduced it).
  */
 import * as fs from "node:fs";
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
@@ -30,6 +30,7 @@ import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { checkRunbookFiles } from "./runbookFiles";
 import { Runbooks } from "./runbooks";
 
 vi.mock("node:fs", { spy: true });
@@ -308,5 +309,69 @@ describe("the kept runbook scan", () => {
     expect(listed(books.list({ kept: true }))).toBe(false);
     expect(listed(settings["inf:settings:runbooks:get"]())).toBe(true);
     expect(listed(books.list({ kept: true }))).toBe(true);
+  });
+});
+
+/** Every file system call, of those that follow a link, that named `folder` or a path below it. */
+function followedUnder(...folders: string[]): string[] {
+  const calls = {
+    existsSync: vi.mocked(fs.existsSync).mock.calls,
+    statSync: vi.mocked(fs.statSync).mock.calls,
+    readdirSync: vi.mocked(fs.readdirSync).mock.calls,
+    readFileSync: vi.mocked(fs.readFileSync).mock.calls,
+    mkdirSync: vi.mocked(fs.mkdirSync).mock.calls,
+    watch: vi.mocked(fs.watch).mock.calls,
+  };
+  return Object.entries(calls).flatMap(([name, made]) =>
+    made
+      .map(([path]) => String(path))
+      .filter((path) => folders.some((folder) => path === folder || path.startsWith(`${folder}/`)))
+      .map((path) => `${name} ${path}`),
+  );
+}
+
+// INA-12, re-landed so a personal-workspace link cannot hold the app: a
+// crewmate can make the personal runbooks folder, or a folder a runbook's
+// manifest names a panel under, a link to a folder outside it. A scratch
+// folder stands in for a protected folder. Each is looked at without
+// following it, and nothing through it is watched, looked up or read.
+describe("a link in a person's runbooks", () => {
+  it("never watches or looks through a runbooks folder that is a link", async () => {
+    const home = scratchDir("inf-runbook-link-");
+    const outside = scratchDir("inf-runbook-link-outside-");
+    offerBookAt(join(outside, "my-names"), "my-names", "My names");
+    const personal = join(home, "runbooks");
+    symlinkSync(outside, personal);
+    const books = runbooksWith(() => [], personal, false);
+    vi.clearAllMocks();
+    expect(books.list().some((book) => book.id === "my-names")).toBe(false);
+    expect(await books.files()).toEqual([]);
+    expect(() => books.copy("sequences", "mine", "Mine")).toThrow("plain folder");
+    expect(followedUnder(personal, outside)).toEqual([]);
+  });
+
+  it("refuses a panel named under a link without looking below the link", () => {
+    const book = offerBookAt(
+      join(scratchDir("inf-runbook-link-"), "desk-book"),
+      "desk-book",
+      "Desk",
+    );
+    const outside = scratchDir("inf-runbook-panel-outside-");
+    writeFileSync(join(outside, "desk"), "not a panel\n");
+    symlinkSync(outside, join(book, "panels"));
+    const path = join(book, "runbook.json");
+    writeFileSync(
+      path,
+      JSON.stringify({ ...JSON.parse(readFileSync(path, "utf8")), panels: ["panels/desk"] }),
+    );
+    vi.clearAllMocks();
+    expect(() => checkRunbookFiles(book)).toThrow("A runbook cannot hold symbolic links.");
+    expect(vi.mocked(fs.lstatSync).mock.calls.map(([at]) => String(at))).not.toContain(
+      join(book, "panels", "desk"),
+    );
+    expect(followedUnder(outside)).toEqual([]);
+    expect(
+      followedUnder(join(book, "panels")).filter((call) => !call.endsWith(join(book, "panels"))),
+    ).toEqual([]);
   });
 });

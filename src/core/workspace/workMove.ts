@@ -379,7 +379,8 @@ async function unpackFiles(
           const target = inside(root, entry.path);
           refuseLinkAbove(root, target, entry.path);
           await mkdir(dirname(target), { recursive: true, mode: 0o700 });
-          if (existsSync(target) || isLink(target)) {
+          // Looked at as a link first: a lookup through one could wait on a folder macOS protects.
+          if (isLink(target) || existsSync(target)) {
             if (entry.area === "work" && !entry.ignored)
               throw new Error(`${entry.path} is already in the new working copy.`);
             await rm(target, { force: true, recursive: true });
@@ -505,7 +506,7 @@ async function keptIgnored(cwd: string, keep: readonly string[]): Promise<string
     } catch {
       throw new UnsupportedWork(`${path}, named to move with it, is not inside its working copy`);
     }
-    if (!existsSync(target) && !isLink(target))
+    if (!isLink(target) && !existsSync(target))
       throw new UnsupportedWork(`${path}, named to move with it, is not in its working copy`);
     const ignored = await git(
       cwd,

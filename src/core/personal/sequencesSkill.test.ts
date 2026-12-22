@@ -1,4 +1,13 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { runbookGuidesRead } from "../../../tests/helpers/firstmateGuides";
@@ -172,5 +181,26 @@ describe("SequencesSource: the standalone legacy reader", () => {
       });
       chmodSync(path, 0o644);
     }
+  });
+
+  // INA-12, re-landed so a personal-workspace link cannot hold the app: this
+  // read runs on the engine's thread at a first mate turn. A scratch folder
+  // stands in for a protected folder. A link to a file outside the workspace
+  // is never followed.
+  it("serves the built-in text, saying the file is unreadable, when it is a link out of the workspace", async () => {
+    const dir = fresh();
+    await seedPersonalWorkspace({ dir });
+    await seedSequencesSkill(dir);
+    const outside = scratchDir("infinitary-sequences-outside-");
+    writeFileSync(join(outside, "SKILL.md"), `${SEQUENCES_SKILL_HEADER}# Sequences\n\nOutside.\n`);
+    const path = join(dir, SEQUENCES_SKILL_RELATIVE_PATH);
+    rmSync(path);
+    symlinkSync(join(outside, "SKILL.md"), path);
+    expect(new SequencesSource(dir).current()).toEqual({
+      text: seed,
+      sha: sequencesSha(seed),
+      fallback: "unreadable",
+    });
+    expect(readFileSync(join(outside, "SKILL.md"), "utf8")).toContain("Outside.");
   });
 });

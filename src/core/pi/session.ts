@@ -1570,6 +1570,7 @@ async function openCoding(
   const resourceLoader = createCrewmateResourceLoader(spec.instructions.base, undefined, {
     runbookSkills,
     cwd: spec.cwd,
+    agentDir: deps.agentDir,
     ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
     ...(personal ? { personal } : {}),
   });

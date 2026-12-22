@@ -308,7 +308,11 @@ describe("runbooks over existing prompt and skill doors", () => {
     expect(runbookGuidesRead(on).endsWith(guide)).toBe(true);
     const cwd = scratchDir("inf-formal-verification-");
     const runbookSkills = await stageRunbookSkills(on.crew(code).skills, join(cwd, "skills"));
-    const loader = createCrewmateResourceLoader("base", undefined, { cwd, runbookSkills });
+    const loader = createCrewmateResourceLoader("base", undefined, {
+      cwd,
+      agentDir: cwd,
+      runbookSkills,
+    });
     await loader.reload();
     const opened = loader.getSkills().skills.find((each) => each.name === "formal-verification");
     expect(readFileSync(opened?.filePath ?? "", "utf8")).toBe(
@@ -1595,6 +1599,7 @@ describe("runbooks over existing prompt and skill doors", () => {
     };
     const loader = createCrewmateResourceLoader("base", undefined, {
       cwd,
+      agentDir: cwd,
       personal,
       runbookSkills,
     });

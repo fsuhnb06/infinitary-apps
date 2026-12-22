@@ -1,7 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, readlinkSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
+import { insideFolderSync } from "../insideFolder";
 
 /**
  * Which of the Claude client's own tools and skills a crewmate's coding
@@ -95,6 +96,9 @@ export function isSdkSkillName(name: string): boolean {
 
 /** The name the app's own tools plugin is loaded under. */
 export const CLAUDE_TOOLS_PLUGIN = "infinitary-tools";
+
+/** The plugin name the client lists a working copy's skills under. */
+export const CLAUDE_PROJECT_PLUGIN = "project";
 
 /** Where a coding session stages the tools plugin, inside its staging folder. */
 export const CLAUDE_TOOLS_PLUGIN_DIR = "tools-plugin";
@@ -190,7 +194,23 @@ function pluginNameOf(plugin: string): string | undefined {
   }
 }
 
-function stagedSkills(plugins: readonly string[]): StagedSkill[] {
+/**
+ * The SKILL.md of a working copy's staged skill - in the folder the link
+ * `stageClaudeSkills` made names - judged from the working copy's root with
+ * no link out of it. The crewmate can swap the file, the skill's folder or a
+ * folder above it for a link to a folder macOS protects after the attach,
+ * and this read runs on the main thread before each Skill call. Undefined
+ * when it leads out, which counts as declaring.
+ */
+function workingCopySkillFile(staged: string, workingCopy: string): string | undefined {
+  try {
+    return insideFolderSync(workingCopy, join(readlinkSync(staged), "SKILL.md"));
+  } catch {
+    return undefined;
+  }
+}
+
+function stagedSkills(plugins: readonly string[], workingCopy: string): StagedSkill[] {
   return plugins.flatMap((plugin) => {
     const pluginName = pluginNameOf(plugin);
     let folders: string[];
@@ -200,9 +220,15 @@ function stagedSkills(plugins: readonly string[]): StagedSkill[] {
       return [];
     }
     return folders.flatMap((folder) => {
+      const staged = join(plugin, "skills", folder);
+      const file =
+        pluginName === CLAUDE_PROJECT_PLUGIN
+          ? workingCopySkillFile(staged, workingCopy)
+          : join(staged, "SKILL.md");
+      if (!file) return [{ plugin: pluginName, names: [folder], declaresHooks: true }];
       let text: string;
       try {
-        text = readFileSync(join(plugin, "skills", folder, "SKILL.md"), "utf8");
+        text = readFileSync(file, "utf8");
       } catch (error) {
         // A skill that is gone lists nothing; one that cannot be read counts as declaring.
         return (error as NodeJS.ErrnoException).code === "ENOENT"
@@ -228,13 +254,16 @@ function stagedSkills(plugins: readonly string[]): StagedSkill[] {
  * `unkept` so the attach omits `skills` rather than failing to start or
  * hiding that skill; refused frontmatter aliases are simply dropped.
  */
-export function stagedSkillNames(plugins: readonly string[]): {
+export function stagedSkillNames(
+  plugins: readonly string[],
+  workingCopy: string,
+): {
   kept: string[];
   unkept: string[];
 } {
   const kept: string[] = [];
   const unkept: string[] = [];
-  for (const skill of stagedSkills(plugins)) {
+  for (const skill of stagedSkills(plugins, workingCopy)) {
     if (!skill.plugin) continue;
     const [folder, ...aliases] = skill.names;
     if (!folder) continue;
@@ -256,8 +285,11 @@ export function stagedSkillNames(plugins: readonly string[]): {
  * Whether any skill staged in these plugin folders declares hooks, read at
  * an attach; such a session keeps every hook off.
  */
-export function stagedSkillsDeclareHooks(plugins: readonly string[]): boolean {
-  return stagedSkills(plugins).some((skill) => skill.declaresHooks);
+export function stagedSkillsDeclareHooks(
+  plugins: readonly string[],
+  workingCopy: string,
+): boolean {
+  return stagedSkills(plugins, workingCopy).some((skill) => skill.declaresHooks);
 }
 
 // i18n-exempt: the model reads it, never a person.
@@ -277,10 +309,13 @@ const UNCHECKED_SKILL_REFUSAL =
  * a call whose skill cannot be read or matches no staged skill is refused
  * too, since the client may know that skill by a name this gate missed.
  */
-export function claudeSkillHooksGate(plugins: readonly string[]): HookCallback {
+export function claudeSkillHooksGate(
+  plugins: readonly string[],
+  workingCopy: string,
+): HookCallback {
   return async (input) => {
     if (input.hook_event_name !== "PreToolUse" || input.tool_name !== "Skill") return {};
-    const skills = stagedSkills(plugins);
+    const skills = stagedSkills(plugins, workingCopy);
     if (!skills.some((skill) => skill.declaresHooks)) return {};
     const named = (input.tool_input as { skill?: unknown } | undefined)?.skill;
     const name =
