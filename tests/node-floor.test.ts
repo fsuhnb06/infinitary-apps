@@ -3,10 +3,11 @@ import { expect, test } from "vitest";
 import { nodeFloorRefusal } from "../scripts/node-floor.ts";
 
 /**
- * A journey run on a Mac whose own Node is older than the project's says
- * which Node it needs (playwright.config.ts), where it used to fail to load
- * the device, home-move and Tailscale journeys with only a missing export
- * from node:crypto to show for it. 22.23.3 is the Node that Mac had.
+ * A journey run under a Node older than `engines.node` in package.json stops
+ * before any journey loads, naming the Node it needs and the one it has
+ * (playwright.config.ts, docs/testing.md), rather than failing to load the
+ * journeys that import the core with only a missing node:crypto export to
+ * show for it. 22.23.3 stands for any older Node.
  */
 const needed = (
   JSON.parse(readFileSync("package.json", "utf8")) as { engines: { node: string } }
