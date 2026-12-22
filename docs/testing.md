@@ -703,6 +703,7 @@ Run only the affected spec files locally.
 `playwright.config.ts` refuses a local run without an explicit `.spec.ts` file filter, including runs filtered only by project, grep or last failure.
 `--list` is allowed because it discovers tests without executing them.
 For `renderer` or `application` specs, add `--no-deps` to avoid pulling in the whole `desktop` lane.
+Every run, `--list` included, first refuses a Node older than `engines.node` in `package.json`, naming both (`scripts/node-floor.ts`): pnpm runs a command under an older Node all the same, and a journey that imports the core then fails to load with only a missing `node:crypto` export to show for it.
 
 Only for a named exception under "When to request full verification", start `verify.yml` in GitHub Actions for the required branch or tag.
 Crewmates use `github_write` to POST `/repos/{owner}/{repo}/actions/workflows/verify.yml/dispatches` with `{"ref":"<workflow-branch>","inputs":{"full_system":true,"ref":"<exact-source-commit>","task":"<task-key>","reason":"<named exception; why narrower proof cannot suffice>"}}` and any other required inputs through the app's own GitHub sign-in (`docs/forge.md`, "Verification workflow requests").
