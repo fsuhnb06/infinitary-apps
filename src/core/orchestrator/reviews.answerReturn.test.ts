@@ -330,6 +330,50 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
     }
   });
 
+  // The reviewer reads nothing after the captain's stop (agents-reach.spec.ts
+  // failed on local main when it did): the builder's report came while its
+  // merge card was up, and the captain's merge click landed while the host
+  // read the builder's branch for that report. Decided from the record read
+  // before the click, the report went back to the reviewer.
+  it("returns no report whose branch read the captain's merge click overtook", async () => {
+    const env = await reviewedBuilder();
+    try {
+      await env.showMergeCard();
+      const card = env.cardStore.listOpen().find((entry) => entry.taskId === env.taskId);
+      if (!card) throw new Error("no merge card is up");
+      await vi.waitFor(() => expect(env.cardStore.get(card.id)?.status).toBe("ready"));
+      const worktree = env.tasks.get(env.taskId)?.worktreeDir;
+      const reviewedAt = env.tasks.get(env.taskId)?.delivery?.reviewedAt ?? 0;
+      let clicked = false;
+      vi.mocked(env.workspace.branchHead).mockImplementation(async (dir, ref) => {
+        if (!clicked && dir === worktree && ref === "HEAD") {
+          clicked = true;
+          env.supervisor.cardActions.act(card.id, "merge");
+          // This project has no pull request for the click to approve, so
+          // the approval it records on one is seeded, as in #805's case.
+          seedDelivery(env.tasks, env.taskId, {
+            mergeAuthorization: standingApproval({
+              approvedHead: env.head,
+              at: reviewedAt + 1,
+              status: "consumed",
+            }),
+          });
+        }
+        return env.head;
+      });
+      const ops = env.ops.length;
+      await env.builderReports("call", HAND_OVER);
+      expect(clicked).toBe(true);
+      expect(env.cardStore.listOpen().filter((entry) => entry.taskId === env.taskId)).toEqual([]);
+      expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(ops)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
+      );
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
   // The merge closes the builder before its review is dropped: a report
   // landing between the two is not re-reviewed.
   it("returns no report once the builder closed while its review is still open", async () => {

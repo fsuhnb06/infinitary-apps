@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "review-reads-nothing-after-merge-click",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A review stops once you click Merge",
+      "body": "When you clicked Merge on a reviewed change while its builder was still reporting, the reviewer could read the version you merged again and record its findings a second time. It no longer does: your click decides, and the reviewer reads nothing more. A reviewer also no longer reads the same version twice when new checks land while the builder reports.",
+      "noPicture": "Nothing on screen changes; the fix stops a review round that started after the merge click.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

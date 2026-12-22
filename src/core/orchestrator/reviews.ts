@@ -1279,12 +1279,19 @@ export class Reviews {
    * already went and nothing changed since; `again` says this version
    * already went to the reviewer since its verdict.
    */
-  async returnToReview(builder: TaskRecord, excerpt: string): Promise<ReviewReturn> {
+  async returnToReview(reported: TaskRecord, excerpt: string): Promise<ReviewReturn> {
+    if (!this.openReviewOf(reported.id) || !reported.delivery?.reviewedAt) return "none";
+    if (reported.status === "active" && reported.backlogSince != null) return "backlog";
+    const facts = await this.reviewFacts(reported);
+    this.lostReturns.delete(reported.id);
+    // Reading the branch awaits git, and the captain's merge click or a new
+    // evidence run can land meanwhile, so everything below reads the builder
+    // and its review as they stand after it. Decided from the records read
+    // before, the reviewer re-read a version the captain's click had just
+    // merged, and read again an assignment its verdict already covered.
+    const builder = this.options.tasks.get(reported.id) ?? reported;
     const review = this.openReviewOf(builder.id);
-    if (!review || !builder.delivery?.reviewedAt) return "none";
-    if (builder.status === "active" && builder.backlogSince != null) return "backlog";
-    const facts = await this.reviewFacts(builder);
-    this.lostReturns.delete(builder.id);
+    if (!review) return "none";
     const approval = currentCarefulApproval(builder);
     if (
       approval &&
