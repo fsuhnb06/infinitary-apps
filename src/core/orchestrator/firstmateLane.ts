@@ -172,7 +172,7 @@ export class FirstmateLane {
     // Paused (no account can serve): rows stay queued for a later drain.
     const admitted = await this.host.seat.admitTurn(session);
     if (this.host.disposed() || !admitted || admitted.isStreaming() || this.host.running()) return;
-    this.host.seat.serveInstructionsAt(admitted);
+    await this.host.seat.serveInstructionsAt(admitted);
     this.host.announceLimitCut();
     // Admission, the instructions served or a cut turn may have queued a
     // wake of their own: the batch is read after it.

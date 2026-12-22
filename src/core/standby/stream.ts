@@ -1744,15 +1744,19 @@ export class StandbyStream {
  * it, without opening it: a plain read of a database file in a process that
  * holds it would drop SQLite's locks there.
  */
+/** One look at a sidecar: a link is not the log SQLite would open by name. */
+function sidecarFacts(path: string): { file: boolean; link: boolean } {
+  try {
+    const stat = lstatSync(path);
+    return { file: stat.isFile(), link: stat.isSymbolicLink() };
+  } catch {
+    return { file: false, link: false };
+  }
+}
+
 function looksLikeDatabase(abs: string): boolean {
   if (/\.(db|sqlite|sqlite3)$/.test(abs)) return true;
-  return DATABASE_SIDECARS.some((suffix) => {
-    try {
-      return lstatSync(`${abs}${suffix}`).isFile();
-    } catch {
-      return false;
-    }
-  });
+  return DATABASE_SIDECARS.some((suffix) => sidecarFacts(`${abs}${suffix}`).file);
 }
 
 /**
@@ -1761,13 +1765,7 @@ function looksLikeDatabase(abs: string): boolean {
  * never opened.
  */
 function linkedSidecar(abs: string): boolean {
-  return DATABASE_SIDECARS.some((suffix) => {
-    try {
-      return lstatSync(`${abs}${suffix}`).isSymbolicLink();
-    } catch {
-      return false;
-    }
-  });
+  return DATABASE_SIDECARS.some((suffix) => sidecarFacts(`${abs}${suffix}`).link);
 }
 
 function unpackToWire(packed: Buffer, pageSize: number): { pgno: number; data: string }[] {

@@ -1545,7 +1545,7 @@ async function openCoding(
   const read = spec.personalResources
     ? personalResources(
         spec.personalRoot,
-        new Set(projectSkillFolders(spec).map((skill) => skill.name)),
+        new Set((await projectSkillFolders(spec)).map((skill) => skill.name)),
         await personalPluginSource(spec),
       )
     : undefined;

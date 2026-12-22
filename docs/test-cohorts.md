@@ -228,6 +228,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/wording-change-command.test.ts` | real git and node: the wording script run on a throwaway project, from a base commit and from an uncommitted edit | 5 s default |
 | `src/core/workspace/changeLines.test.ts` | real git: a change rebuilt on a batch, at the run's own priority | 5 s default |
 | `src/core/workspace/workspaceService.test.ts` | real git, at the run's own priority | 15 s |
+| `src/core/workspace/workMove.links.test.ts` | real git, as in `workMove.test.ts`: a moved working copy whose landing path or a kept name is a link, looked at before any read through it, at the run's own priority | 10 s (Mac 0.46 s) |
 | `src/core/workspace/movingTaskBranch.test.ts` | real git: every state of a moving task's branch where it arrives, 50 cases in one repository, at the run's own priority | 55 s for the bounded check (Mac fastest 10.5 s) |
 | `src/core/workspace/takeBackCopy.bounded.test.ts` | real git: every case of the rule that a start takes back a copy at its task's path only when switching it loses nothing, 128 copies in four lanes at once, at the run's own priority | 35 s for the bounded check (Mac fastest 6.6 s) |
 | `src/core/workspace/unmarkedBranch.bounded.test.ts` | real git: every case of the rule that a start takes an unmarked branch as its task's only when a quit left it in the task's own copy, 48 copies in four lanes at once, at the run's own priority | 15 s for the bounded check (Mac fastest 2.8 s) |

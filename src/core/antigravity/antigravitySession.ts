@@ -1109,7 +1109,7 @@ export class AntigravitySession implements ModelSession {
       return;
     }
     const blocks: Record<string, unknown>[] = [];
-    const lead = this.instructionsHeld ? undefined : this.instructionsText();
+    const lead = this.instructionsHeld ? undefined : await this.instructionsText();
     if (lead) blocks.push({ type: "text", text: lead });
     blocks.push(...this.gate.words());
     blocks.push(...promptBlocks(text, images));
@@ -1301,7 +1301,7 @@ export class AntigravitySession implements ModelSession {
    * the working copy's, the person's under the opt-in, then the runbook
    * skills none of them names (FI3-789, as Pi and Claude serve them).
    */
-  private instructionsText(): string | undefined {
+  private instructionsText(): Promise<string | undefined> {
     return antigravityInstructionsText({
       spec: this.spec,
       instructions: this.instructions,

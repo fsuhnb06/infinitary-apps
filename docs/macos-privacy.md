@@ -20,7 +20,7 @@ Nothing blocks a crewmate that searches widely anyway; that search still raises 
 
 A crewmate can make a link anywhere in its working copy or in the personal workspace, and a repository can commit one.
 A read through a link into a folder macOS protects, such as Documents, Desktop, Downloads or iCloud Drive, waits in the kernel until a person answers macOS's question, and holds the thread that made it: the engine's own thread for a synchronous read, one of the four shared file-system threads for an asynchronous one.
-So the engine's own reads in those two folders judge each link first (`insideFolder` and `insideFolderSync`, `src/core/insideFolder.ts`).
+So the engine's own reads in those two folders judge each link first, and that walk awaits (`insideFolder`, `src/core/insideFolder.ts`), so the wait never lands on the main thread.
 Each part of the path is looked at without following it, and a link is followed only when its target stays inside the folder; one that leaves answers nothing, and nothing beyond it is read, written or removed.
 A link that stays inside, such as `CLAUDE.md` naming `AGENTS.md` or `.claude/skills` naming `.agents/skills`, still serves what it names.
 

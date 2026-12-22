@@ -90,7 +90,7 @@ export async function stageClaudeProjectSkills(
   place: SkillPlace,
   dir: string,
 ): Promise<string | undefined> {
-  return stageClaudeSkills(projectSkillFolders(place), dir, CLAUDE_PROJECT_PLUGIN);
+  return stageClaudeSkills(await projectSkillFolders(place), dir, CLAUDE_PROJECT_PLUGIN);
 }
 
 /** Stage explicit skill folders only; never copy configuration or load hooks. */
@@ -223,7 +223,7 @@ export async function claudeProjectResources(
 ): Promise<{ project: ClaudeProjectResources; personalDigests?: PersonalResourceDigests }> {
   let project: ClaudeProjectResources;
   try {
-    const instructions = projectInstructions(spec.cwd);
+    const instructions = await projectInstructions(spec.cwd);
     const skillsPlugin = await stageClaudeProjectSkills(
       spec,
       join(staged, CLAUDE_PROJECT_SKILLS_DIR),
@@ -234,10 +234,10 @@ export async function claudeProjectResources(
     };
   } catch (error) {
     note(`the working copy's skills were not staged: ${String(error)}`);
-    const instructions = projectInstructions(spec.cwd);
+    const instructions = await projectInstructions(spec.cwd);
     project = instructions ? { instructions } : {};
   }
-  const names = new Set(projectSkillFolders(spec).map((skill) => skill.name));
+  const names = new Set((await projectSkillFolders(spec)).map((skill) => skill.name));
   const personal = spec.personalResources
     ? personalResources(home, names, await personalPluginSource(spec))
     : undefined;
@@ -285,7 +285,7 @@ export async function claudeProjectResources(
     }
   }
   const skillPlugins = stagedSkillPlugins(project);
-  const { kept, unkept } = stagedSkillNames(skillPlugins, spec.cwd);
+  const { kept, unkept } = await stagedSkillNames(skillPlugins, spec.cwd);
   if (unkept.length > 0) {
     project.keepAllSkills = true;
     // i18n-exempt: a line in the session's own log, for a developer.
@@ -297,7 +297,7 @@ export async function claudeProjectResources(
   }
   try {
     project.toolsPlugin = await stageClaudeToolsPlugin(join(staged, CLAUDE_TOOLS_PLUGIN_DIR));
-    project.skillHooks = stagedSkillsDeclareHooks(skillPlugins, spec.cwd);
+    project.skillHooks = await stagedSkillsDeclareHooks(skillPlugins, spec.cwd);
   } catch (error) {
     // i18n-exempt: a line in the session's own log, for a developer.
     note(`the tools plugin was not staged, so every client tool is sent whole: ${String(error)}`);

@@ -427,9 +427,7 @@ async function resolveLocal(
     const rel = relative(extensionRoot, path);
     return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
   };
-  if (!inside(base)) {
-    refuse(`${where(fromPath, extensionRoot)} imports "${specifier}", which leaves ${id}/`);
-  }
+  if (!inside(base)) refuse(leaves(fromPath, extensionRoot, specifier));
   const ext = extname(specifier);
   const candidates =
     LOCAL_EXTENSIONS.includes(ext) || ext === STYLESHEET_EXTENSION
@@ -440,9 +438,7 @@ async function resolveLocal(
         ];
   for (const candidate of candidates) {
     const plain = await insideFolder(extensionRoot, candidate);
-    if (!plain) {
-      refuse(`${where(fromPath, extensionRoot)} imports "${specifier}", which leaves ${id}/`);
-    }
+    if (!plain) refuse(leaves(fromPath, extensionRoot, specifier));
     let real: string;
     try {
       if (!(await stat(plain)).isFile()) continue;
@@ -450,9 +446,7 @@ async function resolveLocal(
     } catch {
       continue;
     }
-    if (!inside(real)) {
-      refuse(`${where(fromPath, extensionRoot)} imports "${specifier}", which leaves ${id}/`);
-    }
+    if (!inside(real)) refuse(leaves(fromPath, extensionRoot, specifier));
     return real;
   }
   return refuse(
@@ -462,6 +456,10 @@ async function resolveLocal(
 
 function where(fromPath: string, extensionRoot: string): string {
   return `${basename(extensionRoot)}/${relativeInside(extensionRoot, fromPath)}`;
+}
+
+function leaves(fromPath: string, extensionRoot: string, specifier: string): string {
+  return `${where(fromPath, extensionRoot)} imports "${specifier}", which leaves ${basename(extensionRoot)}/`;
 }
 
 function relativeInside(root: string, path: string): string {

@@ -37,21 +37,23 @@ export const ANTIGRAVITY_WINDOWS_SHELL =
  * the working copy's, the person's under the opt-in, then the runbook
  * skills none of them names (FI3-789, as Pi and Claude serve them).
  */
-export function antigravityInstructionsText(c: InstructionsContext): string | undefined {
+export async function antigravityInstructionsText(
+  c: InstructionsContext,
+): Promise<string | undefined> {
   const parts = [c.spec.instructions.base];
   if (c.instructions?.text) parts.push(c.instructions.text);
   if (c.fieldGuide) parts.push(c.fieldGuide);
   if ((c.platform ?? hostPlatform()) === "win32") {
     parts.push(ANTIGRAVITY_WINDOWS_SHELL);
   }
-  const project = projectInstructions(c.spec.cwd);
+  const project = await projectInstructions(c.spec.cwd);
   if (project) {
     parts.push(
       // i18n-exempt: served to the crewmate's model, never shown
       `The working copy's own instructions, from ${project.path}:\n<project_instructions>\n${project.content}\n</project_instructions>`,
     );
   }
-  const projectSkills = projectSkillFolders(c.spec);
+  const projectSkills = await projectSkillFolders(c.spec);
   const personal = c.spec.personalResources
     ? personalResources(
         c.spec.personalRoot ?? c.home,

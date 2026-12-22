@@ -87,9 +87,9 @@ export function createCrewmateResourceLoader(
     extendResources: () => {},
     reload: async () => {
       if (!project) return;
-      const instructions = projectInstructions(project.cwd);
+      const instructions = await projectInstructions(project.cwd);
       agentsFiles = instructions ? [instructions] : [];
-      skills = projectSkills(project);
+      skills = await projectSkills(project);
       const names = new Set(skills.skills.map((skill) => skill.name));
       // The project's, then the person's skill folders, then their plugins', then the runbooks'.
       for (const folder of [
@@ -117,14 +117,15 @@ export function createCrewmateResourceLoader(
  * protects too, and reads ignore files beside each skill; handed one file, Pi
  * reads that file alone.
  */
-function projectSkills(
+async function projectSkills(
   place: SkillPlace & { agentDir: string },
-): { skills: Skill[]; diagnostics: ResourceDiagnostic[] } {
+): Promise<{ skills: Skill[]; diagnostics: ResourceDiagnostic[] }> {
   if (place.noRepositorySkills) return { skills: [], diagnostics: [] };
+  const folders = await projectSkillFolders(place);
   return loadSkills({
     cwd: place.cwd,
     agentDir: place.agentDir,
-    skillPaths: projectSkillFolders(place).map((skill) => join(skill.dir, "SKILL.md")),
+    skillPaths: folders.map((skill) => join(skill.dir, "SKILL.md")),
     includeDefaults: false,
   });
 }

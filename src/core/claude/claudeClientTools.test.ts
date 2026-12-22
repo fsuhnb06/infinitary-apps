@@ -270,10 +270,10 @@ describe("the client skills a session's options keep", () => {
     expect(oneShot.skills).toBeUndefined();
   });
 
-  it("skips a plugin folder without a manifest", () => {
+  it("skips a plugin folder without a manifest", async () => {
     const root = scratchDir("infinitary-no-manifest-");
     writeSkill(join(root, "skills"), "orphan", "---\nname: orphan\n---\nBody.\n");
-    expect(stagedSkillNames([root], root)).toEqual({ kept: [], unkept: [] });
+    expect(await stagedSkillNames([root], root)).toEqual({ kept: [], unkept: [] });
   });
 });
 
@@ -368,12 +368,7 @@ describe("the gate on a Skill call while hooks are on", () => {
       join("..", "..", "..", "docs", "gauges.md"),
       join(cwd, ".claude", "skills", "gauges", "SKILL.md"),
     );
-    const { project } = await claudeProjectResources(
-      { cwd },
-      home,
-      join(home, "staged"),
-      () => {},
-    );
+    const { project } = await claudeProjectResources({ cwd }, home, join(home, "staged"), () => {});
     expect(project.skillHooks).toBeFalsy();
     expect(project.stagedSkills).toContain("project:gauges");
     const plugins = [project.skillsPlugin ?? ""];

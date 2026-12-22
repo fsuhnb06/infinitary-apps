@@ -1324,8 +1324,7 @@ export class PersonalExtensions {
       next.manifest = withoutPanelCards(next.manifest);
     }
 
-    const hasServer =
-      !retired && (await panelFile(dir, PERSONAL_ENTRY_FILES.server)) !== undefined;
+    const hasServer = !retired && (await panelFile(dir, PERSONAL_ENTRY_FILES.server)) !== undefined;
     // Background work answers its store asynchronously (panel API 2): a
     // module written for the store that answered at once is refused before
     // it runs, never run with answers it would misread.
@@ -1735,4 +1734,3 @@ function compileError(
   if (error instanceof PersonalCompileError) return { stage, message: error.message };
   return { stage, message: `${id}/${entry}: ${errorText(error)}` };
 }
-

@@ -1050,17 +1050,17 @@ export class FirstmateContext {
   /** The fallback last announced, so a broken file is one feed line, not one per turn. */
   private sequencesFallback: SequencesFallback | undefined;
 
-  servedSequences(): ServedSequences {
-    const read = this.readSequences();
+  async servedSequences(): Promise<ServedSequences> {
+    const read = await this.readSequences();
     const text = seatWords(read.text);
     // A seat that changes words must be served the guide again, so the digest follows the words.
     return text === read.text ? read : { ...read, text, sha: sequencesSha(text) };
   }
 
-  private readSequences(): ServedSequences {
+  private async readSequences(): Promise<ServedSequences> {
     if (this.options.runbooks) return this.options.runbooks.firstmate();
     this.sequences ??= new SequencesSource(this.options.personalize?.personalWorkspaceDir);
-    const served = this.sequences.current();
+    const served = await this.sequences.current();
     if (served.fallback !== this.sequencesFallback) {
       this.sequencesFallback = served.fallback;
       if (served.fallback) {

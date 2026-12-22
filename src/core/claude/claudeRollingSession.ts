@@ -470,7 +470,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const current = this.spec.personalResources
       ? personalResources(
           claudePersonalHome(this.spec, this.config.env),
-          new Set(projectSkillFolders(this.spec).map((skill) => skill.name)),
+          new Set((await projectSkillFolders(this.spec)).map((skill) => skill.name)),
           await personalPluginSource(this.spec),
         ).digests
       : undefined;

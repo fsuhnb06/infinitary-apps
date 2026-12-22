@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { insideFolderSync } from "../insideFolder";
+import { insideFolder } from "../insideFolder";
 
 /**
  * A working copy's own instructions and skills, which every crewmate's
@@ -18,8 +19,8 @@ import { insideFolderSync } from "../insideFolder";
  *
  * A link the working copy holds - committed by its repository or made by a
  * crewmate - is followed only to a target inside the working copy
- * (`insideFolderSync`): these reads run on the main thread, and one through a
- * link to a folder macOS protects would wait there on the person's answer.
+ * (`insideFolder`). The walk awaits, so a link to a folder macOS protects
+ * cannot hold the main thread on the person's answer.
  */
 
 /** The instruction files a working copy may have, the first one present winning. */
@@ -30,9 +31,9 @@ export const PROJECT_SKILL_DIRS = [join(".claude", "skills"), join(".agents", "s
 
 export type ProjectInstructions = { path: string; content: string };
 
-export function projectInstructions(cwd: string): ProjectInstructions | undefined {
+export async function projectInstructions(cwd: string): Promise<ProjectInstructions | undefined> {
   for (const name of PROJECT_INSTRUCTION_FILES) {
-    const plain = insideFolderSync(cwd, name);
+    const plain = await insideFolder(cwd, name);
     if (!plain) continue;
     try {
       if (!statSync(plain).isFile()) continue;
@@ -66,36 +67,65 @@ export function projectSkillRoots(place: SkillPlace): string[] {
  * its skill folders that holds a SKILL.md - by its folder name, the first
  * skill folder holding a name winning.
  */
-export function projectSkillFolders(place: SkillPlace): { name: string; dir: string }[] {
+export async function projectSkillFolders(
+  place: SkillPlace,
+): Promise<{ name: string; dir: string }[]> {
   if (place.noRepositorySkills) return [];
-  return skillFolders(projectSkillRoots(place), place.cwd);
+  return judgedSkillFolders(projectSkillRoots(place), place.cwd);
 }
 
 /**
  * Skills directly beneath explicit roots, the first folder holding a name
- * winning. Given `within`, a skill counts only when its folder and its
- * SKILL.md both lead nowhere out of it, and each `dir` is the skill's folder
- * by its own name under a root with no link on the way, as the skill is
- * named and found without `within`.
+ * winning. A working copy's own skills use `projectSkillFolders`, which
+ * judges each link first.
  */
-export function skillFolders(roots: string[], within?: string): { name: string; dir: string }[] {
-  const plain = (path: string) => (within === undefined ? path : insideFolderSync(within, path));
+export function skillFolders(roots: string[]): { name: string; dir: string }[] {
   const found = new Map<string, string>();
   for (const root of roots) {
-    const plainRoot = plain(root);
+    let entries: string[];
+    try {
+      entries = readdirSync(root);
+    } catch {
+      continue;
+    }
+    for (const name of entries.sort()) {
+      if (name.startsWith(".") || found.has(name)) continue;
+      const dir = join(root, name);
+      try {
+        if (statSync(join(dir, "SKILL.md")).isFile()) found.set(name, dir);
+      } catch {
+        // Not a skill folder.
+      }
+    }
+  }
+  return [...found].map(([name, dir]) => ({ name, dir }));
+}
+
+/**
+ * The working copy's skills, each counted only when its folder and its
+ * SKILL.md lead nowhere out of `within`. Each `dir` is the skill's folder
+ * by its own name under a root with no link on the way.
+ */
+async function judgedSkillFolders(
+  roots: string[],
+  within: string,
+): Promise<{ name: string; dir: string }[]> {
+  const found = new Map<string, string>();
+  for (const root of roots) {
+    const plainRoot = await insideFolder(within, root);
     if (!plainRoot) continue;
     let entries: string[];
     try {
-      entries = readdirSync(plainRoot);
+      entries = await readdir(plainRoot);
     } catch {
       continue;
     }
     for (const name of entries.sort()) {
       if (name.startsWith(".") || found.has(name)) continue;
       const dir = join(plainRoot, name);
-      const skill = plain(join(dir, "SKILL.md"));
+      const skill = await insideFolder(within, join(dir, "SKILL.md"));
       try {
-        if (skill && statSync(skill).isFile()) found.set(name, dir);
+        if (skill && (await stat(skill)).isFile()) found.set(name, dir);
       } catch {
         // Not a skill folder.
       }

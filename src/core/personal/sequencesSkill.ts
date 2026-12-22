@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, type Stats, statSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { insideFolderSync } from "../insideFolder";
+import { insideFolder } from "../insideFolder";
 import { WORKSPACE_SKILLS_DIR } from "./workspaceSkills";
 
 export const SEQUENCES_SKILL_RELATIVE_PATH = join(WORKSPACE_SKILLS_DIR, "sequences", "SKILL.md");
@@ -242,9 +242,10 @@ const SEED_SERVED: ServedSequences = {
 
 /**
  * Reads the document at an idle boundary: one `stat` per turn, and a read
- * only when the file's size or modification time moved. Synchronous on
- * purpose - a stat and at most 16 KB, right before a prompt, so nothing can
- * slip in between the read and the turn it serves. An absent file (or
+ * only when the file's size or modification time moved. The link walk
+ * awaits first, so a link out of the workspace cannot hold the thread; the
+ * stat and the read then stay together, right before a prompt, so nothing
+ * can slip in between them and the turn they serve. An absent file (or
  * no workspace at all) serves the built-in text quietly - the seeder writes
  * it on its next pass; a file that exists and cannot be served (unreadable,
  * empty, over `SEQUENCES_MAX_BYTES`) serves the built-in text with its
@@ -256,9 +257,9 @@ export class SequencesSource {
 
   constructor(private readonly workspaceDir: string | undefined) {}
 
-  current(): ServedSequences {
+  async current(): Promise<ServedSequences> {
     if (!this.workspaceDir) return SEED_SERVED;
-    const path = insideFolderSync(this.workspaceDir, SEQUENCES_SKILL_RELATIVE_PATH);
+    const path = await insideFolder(this.workspaceDir, SEQUENCES_SKILL_RELATIVE_PATH);
     if (!path) {
       this.stamp = undefined;
       this.served = { ...SEED_SERVED, fallback: "unreadable" };

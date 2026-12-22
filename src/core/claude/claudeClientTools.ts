@@ -1,8 +1,8 @@
-import { readdirSync, readFileSync, readlinkSync } from "node:fs";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { readdirSync, readFileSync } from "node:fs";
+import { mkdir, readlink, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
-import { insideFolderSync } from "../insideFolder";
+import { insideFolder } from "../insideFolder";
 
 /**
  * Which of the Claude client's own tools and skills a crewmate's coding
@@ -199,50 +199,63 @@ function pluginNameOf(plugin: string): string | undefined {
  * `stageClaudeSkills` made names - judged from the working copy's root with
  * no link out of it. The crewmate can swap the file, the skill's folder or a
  * folder above it for a link to a folder macOS protects after the attach,
- * and this read runs on the main thread before each Skill call. Undefined
- * when it leads out, which counts as declaring.
+ * and this read runs before each Skill call. The walk awaits, so a link out
+ * does not hold the thread that asked. Undefined when it leads out, which
+ * counts as declaring.
  */
-function workingCopySkillFile(staged: string, workingCopy: string): string | undefined {
+async function workingCopySkillFile(
+  staged: string,
+  workingCopy: string,
+): Promise<string | undefined> {
   try {
-    return insideFolderSync(workingCopy, join(readlinkSync(staged), "SKILL.md"));
+    return await insideFolder(workingCopy, join(await readlink(staged), "SKILL.md"));
   } catch {
     return undefined;
   }
 }
 
-function stagedSkills(plugins: readonly string[], workingCopy: string): StagedSkill[] {
-  return plugins.flatMap((plugin) => {
+async function stagedSkills(
+  plugins: readonly string[],
+  workingCopy: string,
+): Promise<StagedSkill[]> {
+  const found: StagedSkill[] = [];
+  for (const plugin of plugins) {
     const pluginName = pluginNameOf(plugin);
     let folders: string[];
     try {
       folders = readdirSync(join(plugin, "skills")).sort();
     } catch {
-      return [];
+      continue;
     }
-    return folders.flatMap((folder) => {
+    for (const folder of folders) {
       const staged = join(plugin, "skills", folder);
       const file =
         pluginName === CLAUDE_PROJECT_PLUGIN
-          ? workingCopySkillFile(staged, workingCopy)
+          ? await workingCopySkillFile(staged, workingCopy)
           : join(staged, "SKILL.md");
-      if (!file) return [{ plugin: pluginName, names: [folder], declaresHooks: true }];
+      if (!file) {
+        found.push({ plugin: pluginName, names: [folder], declaresHooks: true });
+        continue;
+      }
       let text: string;
       try {
         text = readFileSync(file, "utf8");
       } catch (error) {
         // A skill that is gone lists nothing; one that cannot be read counts as declaring.
-        return (error as NodeJS.ErrnoException).code === "ENOENT"
-          ? []
-          : [{ plugin: pluginName, names: [folder], declaresHooks: true }];
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          found.push({ plugin: pluginName, names: [folder], declaresHooks: true });
+        }
+        continue;
       }
       const frontmatter = frontmatterOf(text);
       const named = frontmatter
         ? /^name:[ \t]*["']?([^"'#\r\n]+?)["']?[ \t]*(#.*)?$/m.exec(frontmatter)?.[1]?.trim()
         : undefined;
       const names = named && named !== folder ? [folder, named] : [folder];
-      return [{ plugin: pluginName, names, declaresHooks: skillDeclaresHooks(text) }];
-    });
-  });
+      found.push({ plugin: pluginName, names, declaresHooks: skillDeclaresHooks(text) });
+    }
+  }
+  return found;
 }
 
 /**
@@ -254,16 +267,16 @@ function stagedSkills(plugins: readonly string[], workingCopy: string): StagedSk
  * `unkept` so the attach omits `skills` rather than failing to start or
  * hiding that skill; refused frontmatter aliases are simply dropped.
  */
-export function stagedSkillNames(
+export async function stagedSkillNames(
   plugins: readonly string[],
   workingCopy: string,
-): {
+): Promise<{
   kept: string[];
   unkept: string[];
-} {
+}> {
   const kept: string[] = [];
   const unkept: string[] = [];
-  for (const skill of stagedSkills(plugins, workingCopy)) {
+  for (const skill of await stagedSkills(plugins, workingCopy)) {
     if (!skill.plugin) continue;
     const [folder, ...aliases] = skill.names;
     if (!folder) continue;
@@ -285,11 +298,11 @@ export function stagedSkillNames(
  * Whether any skill staged in these plugin folders declares hooks, read at
  * an attach; such a session keeps every hook off.
  */
-export function stagedSkillsDeclareHooks(
+export async function stagedSkillsDeclareHooks(
   plugins: readonly string[],
   workingCopy: string,
-): boolean {
-  return stagedSkills(plugins, workingCopy).some((skill) => skill.declaresHooks);
+): Promise<boolean> {
+  return (await stagedSkills(plugins, workingCopy)).some((skill) => skill.declaresHooks);
 }
 
 // i18n-exempt: the model reads it, never a person.
@@ -315,7 +328,7 @@ export function claudeSkillHooksGate(
 ): HookCallback {
   return async (input) => {
     if (input.hook_event_name !== "PreToolUse" || input.tool_name !== "Skill") return {};
-    const skills = stagedSkills(plugins, workingCopy);
+    const skills = await stagedSkills(plugins, workingCopy);
     if (!skills.some((skill) => skill.declaresHooks)) return {};
     const named = (input.tool_input as { skill?: unknown } | undefined)?.skill;
     const name =

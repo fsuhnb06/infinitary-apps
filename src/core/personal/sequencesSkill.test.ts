@@ -133,23 +133,26 @@ describe("SequencesSource: the standalone legacy reader", () => {
     await seedSequencesSkill(dir);
     const path = join(dir, SEQUENCES_SKILL_RELATIVE_PATH);
     const source = new SequencesSource(dir);
-    expect(source.current()).toEqual({ text: seed, sha: sequencesSha(seed) });
+    expect(await source.current()).toEqual({ text: seed, sha: sequencesSha(seed) });
 
     writeFileSync(path, `${SEQUENCES_SKILL_HEADER}# Sequences\n\nJust do it, always.\n`);
     utimesSync(path, new Date(), new Date(Date.now() + 5_000));
-    expect(source.current()).toEqual({
+    expect(await source.current()).toEqual({
       text: "# Sequences\n\nJust do it, always.",
       sha: sequencesSha("# Sequences\n\nJust do it, always."),
     });
   });
 
   it("serves the built-in text quietly when there is no file, and says why when the file is unusable", async () => {
-    expect(new SequencesSource(undefined).current()).toEqual({
+    expect(await new SequencesSource(undefined).current()).toEqual({
       text: seed,
       sha: sequencesSha(seed),
     });
     const dir = fresh();
-    expect(new SequencesSource(dir).current()).toEqual({ text: seed, sha: sequencesSha(seed) });
+    expect(await new SequencesSource(dir).current()).toEqual({
+      text: seed,
+      sha: sequencesSha(seed),
+    });
 
     await seedPersonalWorkspace({ dir });
     await seedSequencesSkill(dir);
@@ -160,11 +163,15 @@ describe("SequencesSource: the standalone legacy reader", () => {
 
     writeFileSync(path, SEQUENCES_SKILL_HEADER);
     bump(10);
-    expect(source.current()).toEqual({ text: seed, sha: sequencesSha(seed), fallback: "empty" });
+    expect(await source.current()).toEqual({
+      text: seed,
+      sha: sequencesSha(seed),
+      fallback: "empty",
+    });
 
     writeFileSync(path, `${SEQUENCES_SKILL_HEADER}${"x".repeat(SEQUENCES_MAX_BYTES)}`);
     bump(20);
-    expect(source.current()).toEqual({
+    expect(await source.current()).toEqual({
       text: seed,
       sha: sequencesSha(seed),
       fallback: "oversized",
@@ -174,7 +181,7 @@ describe("SequencesSource: the standalone legacy reader", () => {
       writeFileSync(path, `${SEQUENCES_SKILL_HEADER}# Sequences\n\nMine.\n`);
       chmodSync(path, 0o000);
       bump(30);
-      expect(source.current()).toEqual({
+      expect(await source.current()).toEqual({
         text: seed,
         sha: sequencesSha(seed),
         fallback: "unreadable",
@@ -196,7 +203,7 @@ describe("SequencesSource: the standalone legacy reader", () => {
     const path = join(dir, SEQUENCES_SKILL_RELATIVE_PATH);
     rmSync(path);
     symlinkSync(join(outside, "SKILL.md"), path);
-    expect(new SequencesSource(dir).current()).toEqual({
+    expect(await new SequencesSource(dir).current()).toEqual({
       text: seed,
       sha: sequencesSha(seed),
       fallback: "unreadable",

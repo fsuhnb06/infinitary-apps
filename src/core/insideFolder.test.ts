@@ -2,7 +2,7 @@ import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { insideFolder, insideFolderSync } from "./insideFolder";
+import { insideFolder } from "./insideFolder";
 
 /**
  * INA-12's goal: a link a crewmate or a repository puts in a working copy or
@@ -13,7 +13,7 @@ import { insideFolder, insideFolderSync } from "./insideFolder";
 function tree(): { folder: string; outside: string } {
   const root = scratchDir("infinitary-inside-folder-");
   const folder = join(root, "working-copy");
-  const outside = join(root, "Downloads");
+  const outside = join(root, "outside");
   mkdirSync(join(folder, ".agents", "skills", "release"), { recursive: true });
   mkdirSync(join(folder, ".claude"), { recursive: true });
   mkdirSync(outside);
@@ -23,12 +23,8 @@ function tree(): { folder: string; outside: string } {
   return { folder, outside };
 }
 
-const walks = [
-  ["synchronously", async (folder: string, path: string) => insideFolderSync(folder, path)],
-  ["asynchronously", insideFolder],
-] as const;
-
-describe.each(walks)("insideFolder, walked %s", (_, walk) => {
+describe("insideFolder", () => {
+  const walk = insideFolder;
   it("answers a path with no link on the way as it is", async () => {
     const { folder } = tree();
     expect(await walk(folder, "AGENTS.md")).toBe(join(folder, "AGENTS.md"));
@@ -50,7 +46,7 @@ describe.each(walks)("insideFolder, walked %s", (_, walk) => {
   it("answers nothing for a link that leaves the folder, and for every path below it", async () => {
     const { folder, outside } = tree();
     symlinkSync(outside, join(folder, "clock"));
-    symlinkSync(join("..", "Downloads"), join(folder, "notes"));
+    symlinkSync(join("..", "outside"), join(folder, "notes"));
     symlinkSync(join(outside, "panel.tsx"), join(folder, "CLAUDE.md"));
     expect(await walk(folder, "clock")).toBeUndefined();
     expect(await walk(folder, join("clock", "panel.tsx"))).toBeUndefined();
@@ -67,7 +63,7 @@ describe.each(walks)("insideFolder, walked %s", (_, walk) => {
 
   it("answers nothing for a path whose own text leaves the folder", async () => {
     const { folder } = tree();
-    expect(await walk(folder, join("..", "Downloads", "panel.tsx"))).toBeUndefined();
+    expect(await walk(folder, join("..", "outside", "panel.tsx"))).toBeUndefined();
   });
 
   it("ends a loop of links with nothing", async () => {

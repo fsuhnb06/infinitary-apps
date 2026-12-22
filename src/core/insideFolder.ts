@@ -1,4 +1,3 @@
-import { lstatSync, readlinkSync } from "node:fs";
 import { lstat, readlink } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
@@ -12,19 +11,12 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
  * is followed only when its target stays inside the folder; one that leaves
  * it answers undefined, and nothing beyond the link is touched.
  *
+ * The walk awaits each look, so that wait never lands on the main thread.
  * The answer names the same file with no link left on the way, so the
  * caller reads it there and never through the link again. A part that is not
  * there ends the walk with the rest joined on: nothing further exists to be a
  * link, and the caller's own read finds it missing.
  */
-export function insideFolderSync(folder: string, path: string): string | undefined {
-  const walk = steps(folder, path);
-  let step = walk.next();
-  while (!step.done) step = walk.next(lookSync(step.value));
-  return step.value;
-}
-
-/** `insideFolderSync` for a caller that can wait. */
 export async function insideFolder(folder: string, path: string): Promise<string | undefined> {
   const walk = steps(folder, path);
   let step = walk.next();
@@ -40,15 +32,6 @@ const MOST_LINKS = 32;
 
 /** What looking at one part found: not there, a plain entry, or a link's own target text. */
 type Look = { absent: true } | { absent: false; target?: string };
-
-function lookSync(path: string): Look {
-  try {
-    if (!lstatSync(path).isSymbolicLink()) return { absent: false };
-    return { absent: false, target: readlinkSync(path) };
-  } catch {
-    return { absent: true };
-  }
-}
 
 async function look(path: string): Promise<Look> {
   try {
@@ -67,10 +50,10 @@ function partsBelow(root: string, target: string): string[] | undefined {
 }
 
 /**
- * The walk, written once for both drivers: it yields each path to look at and
- * is answered with what the look found. A link's target is resolved against
- * the folder holding the link, which the walk has already found free of
- * links, so its `..` steps are the file system's own.
+ * The walk: it yields each path to look at and is answered with what the
+ * look found. A link's target is resolved against the folder holding the
+ * link, which the walk has already found free of links, so its `..` steps
+ * are the file system's own.
  */
 function* steps(folder: string, path: string): Generator<string, string | undefined, Look> {
   const root = resolve(folder);

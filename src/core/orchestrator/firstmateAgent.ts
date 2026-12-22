@@ -751,7 +751,7 @@ export class FirstmateAgent {
       void this.drainInbox();
       return;
     }
-    this.seat.serveInstructionsAt(admitted);
+    await this.seat.serveInstructionsAt(admitted);
     this.announceLimitCut();
     // WI-13 (captain ruling D5): judgment where the captain is watching.
     admitted.setThinkingLevel(this.captainThinking);

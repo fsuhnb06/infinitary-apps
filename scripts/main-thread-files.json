@@ -205,7 +205,7 @@
   "src/core/runNote.ts": 5,
   "src/core/runbooks/cardSections.ts": 7,
   "src/core/runbooks/runbookFiles.ts": 14,
-  "src/core/runbooks/runbooks.ts": 33,
+  "src/core/runbooks/runbooks.ts": 29,
   "src/core/secrets/asks.ts": 5,
   "src/core/secrets/bring.ts": 5,
   "src/core/selfSource/resolve.ts": 8,

@@ -113,7 +113,7 @@ type FirstmateSeatHost = {
     writingModel: () => WritingModel | undefined,
     commands: boolean,
   ): ReturnType<typeof buildFirstmateTools>;
-  sequences(): ServedSequences;
+  sequences(): Promise<ServedSequences>;
   /** A new session read no context of this app's: the next input is complete. */
   contextChanged(): void;
   onSessionEvent(event: SessionEvent): void;
@@ -407,7 +407,7 @@ export class FirstmateSeat {
     const stamp = firstmateContractStamp(tools, binding.backend, serving?.commands);
     this.toolsSha = stamp.toolsSha;
     this.promptSha = stamp.promptSha;
-    const sequences = this.host.sequences();
+    const sequences = await this.host.sequences();
     const session = await factory.open(
       seatSessionSpec({
         paths: this.options.paths,
@@ -494,8 +494,8 @@ export class FirstmateSeat {
    * the ledger says why, and this turn gets the seat-moved wake with the
    * digest of the turns the new session has not seen.
    */
-  serveInstructionsAt(session: ModelSession): void {
-    const sequences = this.host.sequences();
+  async serveInstructionsAt(session: ModelSession): Promise<void> {
+    const sequences = await this.host.sequences();
     session.serveInstructions({ text: sequences.text, sha: sequences.sha });
     const renewal = session.takeRenewal();
     const seat = this.boundSeat;
