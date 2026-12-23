@@ -51,6 +51,7 @@ A close that kept a file marks its report on the timeline (`leftoversKeptInFile`
 A report from a close that kept no file stays as it was.
 
 A cleanup look acts on the list through the stops command (`docs/axi-commands.md`, "The stops command") after the captain's pick.
+A stop runs in the folder it was registered in only after a helper finds a folder there (`docs/outside-reads.md`); otherwise it runs in the task's own folder.
 `rerun` runs a kept stop once again as the close did, and drops it from the file when it runs cleanly or keeps its new outcome.
 `end` sends an end request, then a kill after the grace period, each only when the program's start time reads equal to the kept one; a program gone or replaced by a new one with the same number leaves the file.
 As at the close, `end` signals nothing while the process table cannot be read, and keeps the program in the file.

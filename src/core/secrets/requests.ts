@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { SecretUseFailure } from "@shared/secretUseFailure";
+import type { NamedPathRefusalReason } from "../outsideReads/namedPath";
 import type { SecretAskAnswer, SecretAskInput, SecretAskStatus } from "./asks";
 import { type BrokeredUse, brokerInputDigest, validBrokeredUse } from "./brokers";
 import {
@@ -91,7 +92,11 @@ export type UseCheckProblem =
  * instead. Never a value.
  */
 export type UseCheck =
-  | { problem: UseCheckProblem }
+  | {
+      problem: UseCheckProblem;
+      /** Why a folder, program or file argument a helper looked at was not read, when that is the problem. */
+      unread?: NamedPathRefusalReason;
+    }
   | {
       decision: "never" | "ask" | "allow";
       /** Every secret it names is set to Always allowed, so it runs with no card. */

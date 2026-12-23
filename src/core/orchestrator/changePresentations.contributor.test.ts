@@ -1,10 +1,16 @@
 import { DEFAULT_CONTRIBUTOR_DISCLOSURE } from "@shared/contributorDisclosure";
 import type { MergeReview } from "@shared/mergeReview";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { arrange, BRANCH, HEAD, TASK } from "../../../tests/helpers/changePresentationsHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { type ForgeApi, type ForgePull, forkStoryForge, parseApiRequest } from "../forge";
 import { presentationMarkdownText, presentationRegionMarkers } from "../forge/presentation";
+
+// The never-read places are a Mac's (docs/outside-reads.md); these tests run on any system.
+vi.mock("../platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../platform")>()),
+  hostPlatform: () => "darwin",
+}));
 
 // Accepted contributor plan, piece A: preserve the contributor's words and
 // reuse the publication owner's confirmed and uncertain-write lifecycle.

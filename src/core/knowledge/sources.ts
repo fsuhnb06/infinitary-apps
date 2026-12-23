@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { isAbsolute, normalize, relative, resolve, sep } from "node:path";
+import { lstatSync, readFileSync, statSync } from "node:fs";
+import { isAbsolute, join, normalize, resolve, sep } from "node:path";
+import { droppedPathWords, droppedPlaceOf, guardFor } from "../outsideReads/droppedPlaces";
+import { homeFolder } from "../outsideReads/homeFolder";
 import type {
   ArticleOrigin,
   FileOrigin,
@@ -74,25 +76,25 @@ function inside(root: string, path: string): { real: string; rel: string } | str
   const rel = normalize(trimmed);
   if (rel === ".." || rel.startsWith(`..${sep}`)) return "That path is outside your working copy.";
   if (rel === ".git" || rel.startsWith(`.git${sep}`)) return "Files inside .git cannot be cited.";
-  let realRoot: string;
-  try {
-    realRoot = realpathSync(root);
-  } catch {
-    return "Your working copy cannot be read just now.";
+  // The working copy's own place is judged by its text; below it, each component is
+  // looked at without following it, so a link a crewmate made to a folder macOS
+  // holds is met as a link and never entered (docs/outside-reads.md).
+  const guard = guardFor(homeFolder());
+  if (droppedPlaceOf(root, guard.dropped, guard.caseInsensitive)) return droppedPathWords(root);
+  let at = resolve(root);
+  const parts = rel.split(sep);
+  for (const [index, part] of parts.entries()) {
+    at = join(at, part);
+    try {
+      if (lstatSync(at).isSymbolicLink())
+        return index === parts.length - 1
+          ? `${rel} is a link; cite the file itself.`
+          : `${rel} goes through a link; cite the file at its own path.`;
+    } catch {
+      return `${rel} does not exist in your working copy.`;
+    }
   }
-  const target = resolve(realRoot, rel);
-  let real: string;
-  try {
-    if (lstatSync(target).isSymbolicLink()) return `${rel} is a link; cite the file itself.`;
-    real = realpathSync(target);
-  } catch {
-    return `${rel} does not exist in your working copy.`;
-  }
-  // A linked folder on the way would land elsewhere: only the plain path counts.
-  if (real !== target || !(real === realRoot || real.startsWith(`${realRoot}${sep}`))) {
-    return `${rel} goes through a link; cite the file at its own path.`;
-  }
-  return { real, rel: relative(realRoot, real) };
+  return { real: at, rel };
 }
 
 function readText(path: string): string | undefined {
@@ -177,6 +179,12 @@ export function checkFile(origin: FileOrigin, root: string | undefined): SourceC
     ? ` (kept at commit ${origin.commit.slice(0, 10)}${origin.dirty ? " with uncommitted changes" : ""})`
     : "";
   if (!root) return { state: "unknown", detail: `no working copy of this project to compare${at}` };
+  const guard = guardFor(homeFolder());
+  if (droppedPlaceOf(root, guard.dropped, guard.caseInsensitive))
+    return {
+      state: "unknown",
+      detail: `${origin.path} is in a place Infinitary never reads, so it was not looked at${at}`,
+    };
   const place = inside(root, origin.path);
   if (typeof place === "string") return { state: "missing", detail: `${origin.path} is gone${at}` };
   let whole: string | undefined;

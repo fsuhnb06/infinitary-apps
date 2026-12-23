@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { MIN_BACKGROUND_INTERVAL_MS, type PersonalSnapshot } from "@shared/personal/manifest";
 import type { PanelMountState, RailsAway } from "@shared/personal/mounts";
@@ -12,6 +12,7 @@ import {
   panelRuntimes,
   until,
 } from "../../../tests/helpers/personalExtensionsHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { renderCaptureText, renderPlaceText } from "../pi/panelTools";
 import { seedTask } from "../tasks/seedTask";
 import { PanelMountsHolder } from "./panelMounts";
@@ -243,6 +244,29 @@ describe("PersonalExtensions", () => {
       expect(clock?.id).toBe("clock");
       expect(clock?.error).toMatchObject({ stage: "manifest" });
       expect(clock?.error?.message).toMatch(/^clock\/manifest\.json is not JSON: /);
+    } finally {
+      service.dispose();
+    }
+  });
+
+  // INA-12: a crewmate can link a panel's manifest or entry to any folder,
+  // such as one macOS protects (a scratch folder beside the workspace stands
+  // in for Downloads); the service reads nothing through a link out of it.
+  it("reads no manifest or entry file through a link that leaves the workspace", async () => {
+    const h = await harness();
+    const outside = scratchDir("infinitary-extensions-downloads-");
+    writeFileSync(join(outside, "panel.tsx"), PANEL);
+    writeFileSync(join(outside, "manifest.json"), JSON.stringify({ title: "Outside" }));
+    h.write("clock/panel.tsx", PANEL);
+    symlinkSync(join(outside, "manifest.json"), join(h.workspaceDir, "clock", "manifest.json"));
+    mkdirSync(join(h.workspaceDir, "weather"));
+    symlinkSync(join(outside, "panel.tsx"), join(h.workspaceDir, "weather", "panel.tsx"));
+    const service = await PersonalExtensions.start({ ...h, watch: false });
+    try {
+      const { extensions } = service.snapshot();
+      expect(extensions.map((extension) => extension.id)).toEqual(["clock"]);
+      // With no manifest read, the title is the folder's name.
+      expect(extensions[0]).toMatchObject({ title: "clock", error: null });
     } finally {
       service.dispose();
     }
@@ -624,6 +648,20 @@ describe("PersonalExtensions live build loop (Step 4)", () => {
       expect(existsSync(join(h.cacheRoot, ".committed", "lessons"))).toBe(false);
       expect(service.snapshot().extensions).toEqual([]);
       expect(service.snapshot().drafts).toBeUndefined();
+    } finally {
+      service.dispose();
+    }
+  });
+
+  it("answers a lint id that is not a panel id with what to pass", async () => {
+    // A crewmate's id names a folder at the workspace's top, never a path out of it (docs/outside-reads.md).
+    const h = await harness();
+    h.write("good/panel.tsx", PANEL);
+    const service = await PersonalExtensions.start({ ...h, watch: false });
+    try {
+      expect(await service.lint("../good")).toBe(
+        "../good: not a panel id. Pass the name of one panel's folder at the top of the personal workspace.",
+      );
     } finally {
       service.dispose();
     }

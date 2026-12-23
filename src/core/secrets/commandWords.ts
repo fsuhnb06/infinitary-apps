@@ -1,3 +1,4 @@
+import type { NamedPathRefusalReason } from "../outsideReads/namedPath";
 import type { CopiedSlot } from "./recipient";
 import type { InjectAnswer, UseCheck, UseCheckProblem, UseFailure, UseReceipt } from "./requests";
 
@@ -85,6 +86,24 @@ export const SECRETS_CHECK_WORDS = {
   // i18n-exempt: served to the asking agent, which reads English
   allowedBySetting:
     "This run passed every check, and the captain set every secret it names to Always allowed: inject runs it without a card, where it is. That setting is the captain's yes to using these keys and spending on them; a send, deploy, publish, real data or anything others can see still needs its own consent.",
+  /** The path a problem names, when a helper did not read it (`UseCheck`'s `unread`). */
+  // i18n-exempt: served to the asking agent, which reads English
+  unreadPath: {
+    folder: "The working folder",
+    program: "The program",
+    unavailable: "A file this run names",
+  } satisfies Partial<Record<UseCheckProblem, string>>,
+  /** Why a helper did not read it, after that path. */
+  // i18n-exempt: served to the asking agent, which reads English
+  unread: {
+    never:
+      "is in Documents, Desktop, Downloads or iCloud Drive, or leads there, which Infinitary never reads. Move it to another folder, or name one there.",
+    silent:
+      "did not answer within 3 seconds, so it was not read; macOS may be holding its folder behind a question. Try again later.",
+    waiting:
+      "was not looked at: reads of folders that did not answer are still waiting to end. Try again in a minute.",
+    failed: "could not be looked at. Try again in a minute.",
+  } satisfies Record<NamedPathRefusalReason, string>,
   /** Beside an inject that answered unavailable because no allow can be carried out here. */
   // i18n-exempt: served to the asking agent, which reads English
   cannotConfirm: `Nothing was asked: ${CANNOT_CONFIRM}, so this run cannot be allowed. ${REPORT_IT}`,
@@ -155,7 +174,12 @@ export const SECRETS_COPY_WORDS = {
 } as const;
 
 export function checkWords(check: UseCheck): string {
-  if ("problem" in check) return SECRETS_CHECK_WORDS.problem[check.problem];
+  if ("problem" in check) {
+    const paths: Partial<Record<UseCheckProblem, string>> = SECRETS_CHECK_WORDS.unreadPath;
+    const path = paths[check.problem];
+    if (path && check.unread) return `${path} ${SECRETS_CHECK_WORDS.unread[check.unread]}`;
+    return SECRETS_CHECK_WORDS.problem[check.problem];
+  }
   const words =
     check.allowedBy === "setting"
       ? SECRETS_CHECK_WORDS.allowedBySetting

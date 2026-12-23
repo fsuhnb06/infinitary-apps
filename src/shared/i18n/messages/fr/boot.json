@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "Relancez cette commande pour l’arrêter.",
   "bootOffStopRefusedLinux": "Infinitary ne démarre plus au démarrage en tant que {user}, mais systemd n’a pas arrêté l’exécution en cours : {reason}",
-  "bootOffStopRefusedMac": "launchd n’a pas arrêté l’exécution d’Infinitary, il démarre donc toujours au démarrage en tant que {user} : {reason}"
+  "bootOffStopRefusedMac": "launchd n’a pas arrêté l’exécution d’Infinitary, il démarre donc toujours au démarrage en tant que {user} : {reason}",
+  "bootSettingsFolderNeverRead": "« {folder} » dans « path » se trouve dans Documents, Bureau, Téléchargements ou iCloud Drive, qu’Infinitary ne lit jamais ; indiquez un dossier ailleurs",
+  "bootSettingsNeverRead": "il se trouve dans Documents, Bureau, Téléchargements ou iCloud Drive, qu’Infinitary ne lit jamais ; déplacez-le dans un autre dossier"
 }

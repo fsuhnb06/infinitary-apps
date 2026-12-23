@@ -97,7 +97,12 @@ import { helperWords } from "./words";
  */
 export type CliContext = Pick<
   HostCapabilities,
-  "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
+  | "mediaProbe"
+  | "typefaceProbe"
+  | "resourceMemory"
+  | "diskDiscovery"
+  | "setAsideProcess"
+  | "outsideReadProcess"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone" | "someoneUsing">> & {
     /** The desktop notification that asks for the yes at this computer (docs/managed-policy.md, "A yes on this computer"). */
@@ -777,6 +782,7 @@ async function runCommand(
           : {}),
         diskDiscovery: context.diskDiscovery,
         ...(context.setAsideProcess ? { setAsideProcess: context.setAsideProcess } : {}),
+        ...(context.outsideReadProcess ? { outsideReadProcess: context.outsideReadProcess } : {}),
         signOutClaude,
         cleanUp: removing,
         ...(serviceManager

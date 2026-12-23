@@ -599,6 +599,7 @@ A browser button may open a page from the task's project instead of the browser 
 The card's live attachment is then kind `page` (`LiveAttachment` in `src/shared/cards.ts`): the label, the task and the path, with no browser named, because none need be open.
 At emit the card's browser door (`CardBrowserActions.pageAttachment`) refuses `browser_page` without a label, beside `browser_handoff`, and on a path that is not an `.html` or `.htm` file relative to the folder with no empty, `.`, `..` or `.git` part (`projectPagePathRefusal`, `src/shared/projectPage.ts`).
 It refuses a task with no project, one that runs on another computer, and a file it finds neither in the task's working copy nor in the project folder.
+A task with no working copy looks only in the project folder (`projectFile` reads no folder that is not an absolute path).
 Finding is `projectFile` (`src/core/workspace/projectPage.ts`): the folder is resolved once, then every part of the path is read without following it, so a link anywhere on the way is refused, and the end must be a regular file.
 
 The card's chrome draws the door as the browser's other door is drawn (`CardAttachment`, `src/renderer/src/cards/`): the micro label, the path and `opens in this task's browser`, and the label as a button.

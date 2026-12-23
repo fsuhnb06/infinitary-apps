@@ -23,6 +23,8 @@ The **Add project** row has four buttons:
 
 1. **Folder on this computer** adds a folder you already have on the computer where your first mate lives.
    On a computer that controls your first mate, it names that computer, such as **Folder on Mac mini**, and takes the folder's path there.
+   On a Mac, a folder in Documents, Desktop, Downloads or iCloud Drive is refused, because Infinitary never reads them; move the project to another folder first.
+   On a Mac, a file or folder in those places is refused the same way when you put it on a card, hand it to another task, use it as the source of a kept secret, choose it as the connection file, add a panel from it or have a panel keep it.
    If the folder does not use git yet, Infinitary starts git there with an empty first commit.
 2. **GitHub repo**, **GitLab repo** or **Bitbucket repo** clones a project from where it lives.
    Pick it from **Your GitHub repos**, use **Find a repo** to search, or paste its link.

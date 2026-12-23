@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, type Stats, statSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { insideFolderSync } from "../insideFolder";
 import { WORKSPACE_SKILLS_DIR } from "./workspaceSkills";
 
 export const SEQUENCES_SKILL_RELATIVE_PATH = join(WORKSPACE_SKILLS_DIR, "sequences", "SKILL.md");
@@ -247,7 +248,10 @@ const SEED_SERVED: ServedSequences = {
  * no workspace at all) serves the built-in text quietly - the seeder writes
  * it on its next pass; a file that exists and cannot be served (unreadable,
  * empty, over `SEQUENCES_MAX_BYTES`) serves the built-in text with its
- * reason, so the caller can say so once.
+ * reason, so the caller can say so once. A link on the way that leads out of
+ * the workspace counts as unreadable and is never followed: the read is on
+ * the engine's thread (docs/macos-privacy.md, "Links in the app's own
+ * folders").
  */
 export class SequencesSource {
   private stamp: string | undefined;
@@ -257,7 +261,12 @@ export class SequencesSource {
 
   current(): ServedSequences {
     if (!this.workspaceDir) return SEED_SERVED;
-    const path = join(this.workspaceDir, SEQUENCES_SKILL_RELATIVE_PATH);
+    const path = insideFolderSync(this.workspaceDir, SEQUENCES_SKILL_RELATIVE_PATH);
+    if (!path) {
+      this.stamp = undefined;
+      this.served = { ...SEED_SERVED, fallback: "unreadable" };
+      return this.served;
+    }
     let info: Stats;
     try {
       info = statSync(path);

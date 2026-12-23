@@ -4,7 +4,7 @@ import { GATE_CALL_MAX, GATE_INPUT_MAX } from "@shared/actionGate";
 import { APP_AXI_COMMAND, bridgedToolFromShellCommand } from "../axi/appToolRegistry";
 import { APP_COMMAND_TOOL_NAME, ownTaskCommand } from "../axi/names";
 import { INTEGRATIONS_COMMAND } from "../integrations/commandWords";
-import { outsideWorkingCopy, workingCopyPath } from "../session/fencedReads";
+import { workingCopyPath } from "../session/fencedReads";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { keyOf } from "./actionOrder";
 
@@ -33,7 +33,8 @@ function text(input: unknown, key: string): string | undefined {
  * and outside its git metadata, whose hooks run as commands.
  */
 export function editsInside(cwd: string, path: string): boolean {
-  if (outsideWorkingCopy(cwd, path) !== undefined) return false;
+  // Text only: following a link here would read a folder the engine must not hold.
+  if (workingCopyPath(cwd, path) === undefined) return false;
   return !path.split(/[\\/]/).includes(".git");
 }
 

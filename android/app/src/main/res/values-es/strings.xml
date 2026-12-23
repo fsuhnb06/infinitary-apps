@@ -766,6 +766,8 @@
     <string name="bootOffRunAgain">Vuelve a ejecutar esto para detenerla.</string>
     <string name="bootOffStopRefusedLinux">Infinitary ya no se inicia al arrancar como %2$s, pero systemd no detuvo la ejecución en curso: %1$s</string>
     <string name="bootOffStopRefusedMac">launchd no detuvo la ejecución de Infinitary, así que sigue iniciándose al arrancar como %2$s: %1$s</string>
+    <string name="bootSettingsFolderNeverRead">\"%1$s\" en \"path\" está en Documentos, Escritorio, Descargas o iCloud Drive, que Infinitary nunca lee; indica una carpeta en otro lugar</string>
+    <string name="bootSettingsNeverRead">está en Documentos, Escritorio, Descargas o iCloud Drive, que Infinitary nunca lee; muévelo a otra carpeta</string>
     <string name="cardAccountSwitchActiveMake">Activar %1$s</string>
     <string name="cardAccountSwitchActiveResumeRoom">%1$s tiene saldo ahora. El trabajo en espera continúa allí.</string>
     <string name="cardAccountSwitchActiveRoom">%1$s tiene asignación ahora. Las tareas movidas comienzan una nueva conversación allí.</string>
@@ -2944,6 +2946,9 @@
     <string name="integrationsMcpPolicyNone">La política de tu organización no permite ningún servidor MCP.</string>
     <string name="integrationsMcpPolicyOnly">La política de tu organización solo permite estos servidores MCP: %1$s.</string>
     <string name="integrationsMcpPolicySetting">La política de tu organización solo permite servidores MCP de su lista, así que la línea del programa no puede definir %1$s.</string>
+    <string name="integrationsMcpProgramNeverRead">Infinitary nunca lee %1$s, porque está en Documentos, Escritorio, Descargas o iCloud Drive, o lleva allí. Mueve el programa del servidor a otra carpeta.</string>
+    <string name="integrationsMcpProgramNoAnswer">%1$s no respondió a tiempo, así que Infinitary no lo leyó. Puede que macOS esté preguntando por su carpeta; inténtalo más tarde.</string>
+    <string name="integrationsMcpProgramNotLooked">Infinitary no pudo revisar %1$s. Inténtalo de nuevo en un minuto.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s no dejó que Infinitary se registrara solo para iniciar sesión (estado %2$s). Puede que necesite una app propia: registra una ahí y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.</string>
     <string name="integrationsMcpRenewOperation">Renovar el inicio de sesión en %1$s para que sus herramientas sigan funcionando</string>
     <string name="integrationsMcpRenewReason">Infinitary renueva tu inicio de sesión en %1$s para que sus herramientas sigan funcionando.</string>

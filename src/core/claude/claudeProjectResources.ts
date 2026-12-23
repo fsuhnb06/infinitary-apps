@@ -18,6 +18,7 @@ import {
 import type { SessionSpec } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import {
+  CLAUDE_PROJECT_PLUGIN,
   CLAUDE_TOOLS_PLUGIN,
   CLAUDE_TOOLS_PLUGIN_DIR,
   stageClaudeToolsPlugin,
@@ -40,9 +41,6 @@ import { type ClaudePlugin, carriedPluginEntries } from "./claudePlugins";
  * way Pi frames its own, and the skills as a local plugin the client lists
  * natively and loads with its Skill tool, under `project:<skill>`.
  */
-
-/** The plugin name the client lists a working copy's skills under. */
-export const CLAUDE_PROJECT_PLUGIN = "project";
 
 /** What a coding session is handed of its working copy at an attach. */
 export type ClaudeProjectResources = {
@@ -287,7 +285,7 @@ export async function claudeProjectResources(
     }
   }
   const skillPlugins = stagedSkillPlugins(project);
-  const { kept, unkept } = stagedSkillNames(skillPlugins);
+  const { kept, unkept } = stagedSkillNames(skillPlugins, spec.cwd);
   if (unkept.length > 0) {
     project.keepAllSkills = true;
     // i18n-exempt: a line in the session's own log, for a developer.
@@ -299,7 +297,7 @@ export async function claudeProjectResources(
   }
   try {
     project.toolsPlugin = await stageClaudeToolsPlugin(join(staged, CLAUDE_TOOLS_PLUGIN_DIR));
-    project.skillHooks = stagedSkillsDeclareHooks(skillPlugins);
+    project.skillHooks = stagedSkillsDeclareHooks(skillPlugins, spec.cwd);
   } catch (error) {
     // i18n-exempt: a line in the session's own log, for a developer.
     note(`the tools plugin was not staged, so every client tool is sent whole: ${String(error)}`);

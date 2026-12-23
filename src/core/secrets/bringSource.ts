@@ -1,9 +1,10 @@
 import { constants } from "node:fs";
 import { access, readFile, realpath, stat } from "node:fs/promises";
 import { delimiter, isAbsolute, join, resolve } from "node:path";
+import { namedPath } from "../outsideReads/namedPath";
 import { BRING_OUTPUT_MAX_BYTES, readRunOutput, type SourceOutput } from "./bringOutput";
 import { sha256 } from "./custody";
-import { digestFile, RECIPIENT_VARIABLES, regularFile, scriptInterpreter } from "./recipient";
+import { digestFile, RECIPIENT_VARIABLES, scriptInterpreter, searchPathFile } from "./recipient";
 
 export type BringSourceInput = { run: string[]; folder?: string } | { file: string };
 
@@ -35,7 +36,7 @@ export type BringRefusal = "folder" | "program" | "interpreter" | "file";
 async function onSearchPath(name: string, searchPath: string): Promise<string | undefined> {
   for (const dir of searchPath.split(delimiter)) {
     if (!isAbsolute(dir)) continue;
-    const file = await regularFile(join(dir, name));
+    const file = await searchPathFile(join(dir, name));
     if (!file) continue;
     try {
       await access(file, constants.X_OK);
@@ -55,8 +56,10 @@ export async function bindSource(
 ): Promise<BoundSource | BringRefusal> {
   if ("file" in source) {
     if (!isAbsolute(source.file)) return "file";
-    const path = await regularFile(source.file);
-    if (!path) return "file";
+    // The named file is looked at in a helper first; a place never read or silent is no file.
+    const found = await namedPath(source.file).catch(() => undefined);
+    if (found?.type !== "file") return "file";
+    const path = found.real;
     if ((await stat(path)).size > BRING_OUTPUT_MAX_BYTES) return "file";
     return { kind: "file", file: { path, sha256: await digestFile(path) } };
   }
@@ -64,8 +67,9 @@ export async function bindSource(
   if (!wanted || !isAbsolute(wanted)) return "folder";
   let folder: string;
   try {
-    folder = await realpath(wanted);
-    if (!(await stat(folder)).isDirectory()) return "folder";
+    const found = await namedPath(wanted);
+    if (found?.type !== "folder") return "folder";
+    folder = found.real;
   } catch {
     return "folder";
   }
@@ -73,7 +77,10 @@ export async function bindSource(
   if (!program) return "program";
   const searchPath = base.PATH ?? "";
   const path = program.includes("/")
-    ? await regularFile(resolve(folder, program))
+    ? await namedPath(resolve(folder, program)).then(
+        (found) => (found?.type === "file" ? found.real : undefined),
+        () => undefined,
+      )
     : await onSearchPath(program, searchPath);
   if (!path) return "program";
   const shebang = await scriptInterpreter(path, searchPath).catch(() => "unbound" as const);

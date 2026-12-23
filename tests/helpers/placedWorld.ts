@@ -22,6 +22,7 @@ import { joinHome } from "../../src/core/helper/join";
 import { PersonalCopy } from "../../src/core/helper/personalCopy";
 import type { PlacedTasks } from "../../src/core/helper/placedTasks";
 import { type HelperRun, startHelper } from "../../src/core/helper/run";
+import type { HostChildSpawner } from "../../src/core/host";
 import { SessionHost } from "../../src/core/helper/sessionHost";
 import { startSignIns } from "../../src/core/helper/signIns";
 import { WorkingCopies } from "../../src/core/helper/workingCopies";
@@ -474,6 +475,8 @@ export async function world(
      * otherwise it keeps none, and its roster says so.
      */
     taskChannel?: string;
+    /** The process each outside read of the computer runs in, as the work mode starts it. */
+    outsideReadProcess?: HostChildSpawner;
     /** Expose the command channel’s browser orders for legacy policy transition checks. */
     taskBrowserOrders?: true;
     /**
@@ -583,6 +586,7 @@ export async function world(
       dataDir,
       say: () => {},
       retryMs: [20],
+      ...(options.outsideReadProcess ? { outsideReadProcess: options.outsideReadProcess } : {}),
       ...(version ? { protocolVersion: version } : {}),
       ...(changes ? { changes } : {}),
       ...(options.orgTelemetry ? { orgTelemetry: options.orgTelemetry } : {}),

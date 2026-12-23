@@ -1,13 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import {
-  chmodSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  unlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, mkdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { readFile, stat } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { isAbsolute, join, resolve } from "node:path";
@@ -32,6 +25,7 @@ import {
   type TaskIntegrations,
 } from "../integrations";
 import { JOB_ID } from "../jobs/jobManager";
+import { namedPath } from "../outsideReads/namedPath";
 import { windowsBash } from "../pi/windowsBash";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
@@ -1092,10 +1086,13 @@ export class AxiChannel {
           const path = isAbsolute(named) ? named : resolve(cwd || ".", named);
           let body: string;
           try {
-            if (statSync(path).size > FEEDBACK_BODY_FILE_MAX)
+            // The path is the crewmate's: looked at in a helper before this process reads it.
+            const found = await namedPath(path);
+            if (found?.type !== "file") throw new Error("not a file");
+            if ((await stat(found.real)).size > FEEDBACK_BODY_FILE_MAX)
               // i18n-exempt: the feedback command's answers are read by a crewmate, in English
               return { text: "The body file is too long for an issue.", refused: "invalid" };
-            body = readFileSync(path, "utf8");
+            body = await readFile(found.real, "utf8");
           } catch {
             // i18n-exempt: the feedback command's answers are read by a crewmate, in English
             return { text: `Cannot read the body file ${named}.`, refused: "invalid" };

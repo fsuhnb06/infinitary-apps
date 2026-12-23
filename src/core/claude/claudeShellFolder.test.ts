@@ -9,13 +9,13 @@ import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { folderToRestore } from "./claudeShellFolder";
 
-it("goes back to a folder inside the working copy, never to one beside it", () => {
+it("goes back to a folder inside the working copy, never to one beside it", async () => {
   const root = realpathSync(scratchDir("infinitary-shell-folder-"));
   const cwd = join(root, "worktree");
   for (const folder of [join(cwd, "..build"), join(root, "beside")])
     mkdirSync(folder, { recursive: true });
 
-  expect(folderToRestore(join(cwd, "..build"), cwd)).toBe(join(cwd, "..build"));
-  expect(folderToRestore(join(root, "beside"), cwd)).toBeUndefined();
-  expect(folderToRestore(cwd, cwd)).toBeUndefined();
+  expect(await folderToRestore(join(cwd, "..build"), cwd)).toBe(join(cwd, "..build"));
+  expect(await folderToRestore(join(root, "beside"), cwd)).toBeUndefined();
+  expect(await folderToRestore(cwd, cwd)).toBeUndefined();
 });

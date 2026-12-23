@@ -2,6 +2,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { HostChildSpawner } from "../host";
 import { hostEnv } from "../hostEnv";
+import type { OutsideReader } from "../outsideReads/outsideReader";
 import type { AppPaths } from "../paths";
 import type { CrewMachines } from "../placed/crewMachines";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -46,6 +47,8 @@ export function startHomeFiles(options: {
    * app's own locks (`FileReachOptions.setAsideProcess`).
    */
   setAsideProcess?: HostChildSpawner;
+  /** The reader every outside read goes through, shared with project search and setup. */
+  outside?: OutsideReader;
   /** The crew, set up after this. */
   crew: () => {
     sessions: {
@@ -67,6 +70,7 @@ export function startHomeFiles(options: {
     privatePlaces: privateFolders(home),
     stagingDir: join(fileReachDir(paths), "set-aside"),
     ...(options.setAsideProcess ? { setAsideProcess: options.setAsideProcess } : {}),
+    ...(options.outside ? { outside: options.outside } : {}),
   });
   const computers = (): FileComputer[] =>
     machines.computers().map((id) => {

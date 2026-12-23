@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "b2470237d2c45991"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
@@ -52,6 +52,8 @@ La fila **Agregar proyecto** tiene cuatro botones:
 
 1. **Carpeta en esta computadora** agrega una carpeta que ya tienes en la computadora donde vive tu primer oficial.
    En una computadora que controla a tu primer oficial, la opción nombra la computadora de tu primer oficial, como **Carpeta en Mac mini**, y toma la ruta de la carpeta allí.
+   En un Mac se rechaza una carpeta en Documentos, Escritorio, Descargas o iCloud Drive, porque Infinitary nunca las lee; mueve primero el proyecto a otra carpeta.
+   En un Mac, un archivo o una carpeta en esos lugares se rechaza igual cuando lo pones en una tarjeta, se lo pasas a otra tarea, lo usas como fuente de un secreto guardado, lo eliges como archivo de conexiones, añades un panel desde él o dejas que un panel lo guarde.
    Si la carpeta todavía no usa git, Infinitary inicia git ahí con una primera confirmación vacía.
 2. **Repositorio de GitHub**, **Repositorio de GitLab** o **Repositorio de Bitbucket** clona un proyecto desde donde se aloja.
    Elígelo en **Tus repositorios de GitHub**, usa **Buscar un repositorio** para buscar, o pega su enlace.

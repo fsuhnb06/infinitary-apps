@@ -41,7 +41,7 @@ A file over 1 GB, the most a hand-over folder takes (`HANDOVER_FILE_BYTES`), an 
 The file is opened, checked and copied in a process of its own, started for that one file and stopped once it answers (`setAsideFile` in `src/core/files/setAside.ts`, run by `src/core/files/setAsideProcess.ts`): an Electron utility process through `HostCapabilities.setAsideProcess` on the home, the same entry on a computer that runs work, and a plain `fork` in tests.
 Closing any handle to a file drops every lock its process holds on that file, SQLite's included, so a copy made in the app's own process would drop the app's locks on its own record (`firstmate.db`), its log or its shared memory.
 The next program to open the record, such as the query process starting again, would then take it over as its first opener and cut its shared memory to 3 bytes while the app still reads it, and the app's next read would crash.
-The path is resolved and checked in the app's own process, which opens nothing, and only a test leaves the separate process out (`FileReachOptions.setAsideProcess`).
+The path is resolved and checked in a helper process that is killed after 3 seconds (`docs/outside-reads.md`), which opens nothing of the file; only a test leaves the separate processes out (`FileReachOptions.setAsideProcess`, `FileReachOptions.outside`).
 A refusal from that process reaches the crewmate in the same words, and a process that stops before it answers is refused as a copy that could not be made.
 
 The home keeps the one `FileRouter` (`src/core/files/fileRouter.ts`), composed by `startHomeFiles` (`src/core/files/homeFiles.ts`), which answers every task's list and copy, wherever the task runs and wherever the file is.
@@ -96,11 +96,11 @@ A computer that runs work as another macOS user on the home's own Mac (`DevicePa
 So a home file one of its tasks lists or copies is read on that computer, by its own `FileReach`, which runs as that user: the home asks it the same orders it asks any computer that runs work, with `~` named as the captain's home folder, and that user's own permissions decide what it reaches.
 The home refuses it, before asking and again on the path as that user resolved it, anything in the captain's Desktop, Documents, Library and `~/.ssh`, whatever their permissions and by whatever name (`privateFolders`), and the home's own sign-ins and keys (`FileReach.closedToAnotherUser`); a listing shows them as `protected`.
 The copy then travels as any other does, and its record line names the home.
-Every other computer, and every task on the home or on another Mac, keeps the full reach the captain chose.
+Every other computer, and every task on the home or on another Mac, keeps the reach the captain chose, less the places no read on a Mac ever reaches: Documents, Desktop, Downloads, iCloud Drive's `Mobile Documents` and `CloudStorage` are refused by their path before anything is read, links followed (`docs/outside-reads.md`).
 
 ## The record
 
-Each copy adds one line to its task's Activity, such as "copied /Users/me/Documents/clips.csv from Studio Mac into its hand-over folder (6.0 MB)", with the path as that computer resolved it, links followed.
+Each copy adds one line to its task's Activity, such as "copied /Users/me/projects/clips.csv from Studio Mac into its hand-over folder (6.0 MB)", with the path as that computer resolved it, links followed.
 No card is raised.
 A copied file may hold secrets: nothing reads its content into words or a log, and the command's help tells the crewmate never to print, quote or paste it.
 

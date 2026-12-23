@@ -33,6 +33,7 @@ import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
 import { cutTextEnd } from "@shared/textCut";
 import { isXAddress, X_DATA_FENCE, X_NAME, X_SCOPES } from "@shared/x";
 import { seatTool } from "../../../axi/appToolWords";
+import { hostPlatform } from "../../../platform";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
 import { type ProgramStarted, programSecretBroker } from "../../../secrets/programBroker";
 import type { UseState } from "../../../secrets/requests";
@@ -72,6 +73,8 @@ import {
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
 import { mcpProgramKeys, namedRefs } from "./mcpProgramKeys";
 import { addClient, exchangeForm, keptAppSignIn, ownAppOf } from "./ownApp";
+import { McpConnectError } from "./mcpConnectError";
+import { argumentsAnswer, lineProgram, lookBeforeWindowsFind } from "./mcpNamedProgram";
 import { findProgram } from "./program";
 import {
   factsOf,
@@ -191,9 +194,6 @@ type Link = {
   /** It reaches X's MCP server, whose 429s hold one tool as Slack's do. */
   x?: true;
 };
-
-/** A server could not be reached or started; the message says why in the person's words. */
-export class McpConnectError extends Error {}
 
 /** A server's sign-in ended: the person signs in again in Settings. */
 export class McpSignedOutError extends McpConnectError {}
@@ -347,15 +347,25 @@ export function mcpIntegration(
    * window: a program that is not there would otherwise fail inside the
    * wrapper that lowers its priority, and the words would name the wrapper.
    */
-  const programOf = (runs: Extract<McpRuns, { kind: "program" }>, env: NodeJS.ProcessEnv) => {
-    const program = findProgram(runs.command, { cwd: options.cwd(), env });
-    if ("opensWithApp" in program)
-      throw new McpConnectError(
-        m.integrationsMcpWindowsOpensWithApp({ file: program.opensWithApp }),
-      );
-    if ("missing" in program)
-      throw new McpConnectError(`${runs.command} could not be found on this computer.`);
-    return program.found;
+  const programOf = async (
+    runs: Extract<McpRuns, { kind: "program" }>,
+    env: NodeJS.ProcessEnv,
+  ): Promise<string> => {
+    // Every platform looks in the helper first, so a held folder cannot
+    // freeze the engine. Windows then still refuses a file the shell would
+    // open in an app (docs/outside-reads.md, docs/integrations.md).
+    if (hostPlatform() === "win32") {
+      await lookBeforeWindowsFind(runs.command, env, options.cwd());
+      const program = findProgram(runs.command, { cwd: options.cwd(), env });
+      if ("opensWithApp" in program)
+        throw new McpConnectError(
+          m.integrationsMcpWindowsOpensWithApp({ file: program.opensWithApp }),
+        );
+      if ("missing" in program)
+        throw new McpConnectError(`${runs.command} could not be found on this computer.`);
+      return program.found;
+    }
+    return lineProgram(runs, env, options.cwd());
   };
 
   const stdioOf = (
@@ -376,11 +386,11 @@ export function mcpIntegration(
     return transport;
   };
 
-  const transportOf = (
+  const transportOf = async (
     server: Pick<McpSavedServer, "id" | "runs" | "network">,
     link: Link,
     heard?: (challenge: McpChallenge) => void,
-  ): Transport => {
+  ): Promise<Transport> => {
     const runs = parseRuns(server.runs);
     if (runs.kind === "address") {
       const destination = holdMcpDestination(
@@ -415,7 +425,7 @@ export function mcpIntegration(
     }
     const env = { ...hostEnv(), ...runs.env };
     return stdioOf(
-      { program: programOf(runs, env), args: runs.args, cwd: options.cwd(), env },
+      { program: await programOf(runs, env), args: runs.args, cwd: options.cwd(), env },
       link,
     );
   };
@@ -448,12 +458,12 @@ export function mcpIntegration(
 
   const connectOver = async (
     link: Link,
-    transport: () => Transport,
+    transport: () => Transport | Promise<Transport>,
     id?: string,
   ): Promise<Link> => {
     let made: Transport;
     try {
-      made = transport();
+      made = await transport();
     } catch (error) {
       throw new McpConnectError(wordsOf(error, link));
     }
@@ -468,7 +478,7 @@ export function mcpIntegration(
           // another request's id leaves it just as unanswered and connects the
           // older way (#1379). The library has already closed `made`.
           if (!isProbeTimeout(error, probeWaitMs)) throw error;
-          await link.client.connect(transport(), { prior: { kind: "legacy" } });
+          await link.client.connect(await transport(), { prior: { kind: "legacy" } });
         }
       } else await link.client.connect(made);
     } catch (error) {
@@ -944,7 +954,7 @@ export function mcpIntegration(
       programSecretBroker<Link>({
         id: MCP_BROKER,
         hidden: REDACTED,
-        resolve: (input) => {
+        resolve: async (input) => {
           if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
           const { server: id, runs: line } = input;
           if (typeof id !== "string" || typeof line !== "string") return undefined;
@@ -960,7 +970,7 @@ export function mcpIntegration(
           const env = { ...hostEnv(), ...runs.env };
           let program: string;
           try {
-            program = programOf(runs, env);
+            program = await programOf(runs, env);
           } catch {
             return undefined;
           }
@@ -994,7 +1004,7 @@ export function mcpIntegration(
         `${server.name} keeps its keys in Secrets, which this computer does not offer, so it cannot start here.`,
       );
     // Not there is said here, in words; Secrets would only say it could not.
-    programOf(runs, { ...hostEnv(), ...runs.env });
+    await programOf(runs, { ...hostEnv(), ...runs.env });
     register(keys);
     const used = await keys.use({
       id: randomUUID(),
@@ -1005,7 +1015,11 @@ export function mcpIntegration(
     const started = (used.state === "completed" ? used.result : undefined) as
       | ProgramStarted<Link>
       | undefined;
-    if (!started) throw new McpConnectError(keptWords(used.state, server.name, keys));
+    if (!started) {
+      // Secrets says only that it could not bind; an argument a helper gave no answer for is said here.
+      if (used.state === "unavailable") await argumentsAnswer(runs.args, options.cwd());
+      throw new McpConnectError(keptWords(used.state, server.name, keys));
+    }
     if ("started" in started) return started.started;
     if ("failed" in started) throw new McpConnectError(started.failed);
     throw new McpConnectError(
@@ -1175,6 +1189,15 @@ export function mcpIntegration(
     auth: (id) => (signInOf(id) && serverOf(id).health !== "needs_reauth" ? authOf(id) : undefined),
     credits,
   });
+
+  const slackServer = (server: Pick<McpSavedServer, "runs">): boolean => {
+    try {
+      const runs = parseRuns(server.runs);
+      return runs.kind === "address" && isSlackAddress(runs.url);
+    } catch {
+      return false;
+    }
+  };
 
   const connectionOf = (server: McpSavedServer): IntegrationConnection => ({
     id: server.id,

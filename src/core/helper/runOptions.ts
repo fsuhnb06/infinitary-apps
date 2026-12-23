@@ -114,6 +114,12 @@ export type StartHelperOptions = {
    * (`FileReachOptions.setAsideProcess`).
    */
   setAsideProcess?: HostChildSpawner;
+  /**
+   * Starts the helper each read of a folder outside the app's own runs in,
+   * killed after 3 seconds (docs/outside-reads.md). Absent, those reads stay
+   * in this process under the same limit, which only a test leaves out.
+   */
+  outsideReadProcess?: HostChildSpawner;
   diskDiscovery?: DiskDiscovery | undefined;
   interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>;
   /**

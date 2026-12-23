@@ -70,6 +70,7 @@ export function startHomeProjects({
   });
   const projectSetups = new ProjectSetups({
     repos,
+    outside: repos.outside,
     devices,
     raiseCard: (card) => supervisor.cards.hostCards.raiseHostCard(card),
     tell: (facts) => notify({ facts }),

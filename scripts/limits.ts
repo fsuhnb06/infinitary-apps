@@ -1062,7 +1062,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_DEMO_LONG_SIDE: physical("refused in words naming 1920 by 1080; scale it down"),
     MAX_DEMO_SHORT_SIDE: physical("refused in words naming 1920 by 1080; scale it down"),
   },
-  "src/core/workspace/projectLocator.ts": {
+  "src/core/outsideReads/outsideReader.ts": {
+    MAX_LINGERING: physical("past four killed helpers not yet exited, outside reads answer held at once until one exits"),
+  },
+  "src/core/outsideReads/projectCandidates.ts": {
     MAX_RESULTS: physical("the rest drop unnamed; a fuller name narrows the search"),
   },
   "src/core/workspace/savedWorkRefs.ts": {

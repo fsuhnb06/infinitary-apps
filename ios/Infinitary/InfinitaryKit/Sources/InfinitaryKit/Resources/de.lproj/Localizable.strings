@@ -608,6 +608,8 @@
 "bootOffRunAgain" = "Führe dies erneut aus, um es zu beenden.";
 "bootOffStopRefusedLinux" = "Infinitary startet nicht mehr beim Hochfahren als %2$@, aber systemd hat den laufenden Durchlauf nicht beendet: %1$@";
 "bootOffStopRefusedMac" = "launchd hat den Durchlauf von Infinitary nicht beendet, daher startet es weiterhin beim Hochfahren als %2$@: %1$@";
+"bootSettingsFolderNeverRead" = "„%1$@“ in „path“ liegt in „Dokumente“, „Schreibtisch“, „Downloads“ oder „iCloud Drive“, die Infinitary nie liest; nenn einen Ordner an einem anderen Ort";
+"bootSettingsNeverRead" = "sie liegt in „Dokumente“, „Schreibtisch“, „Downloads“ oder „iCloud Drive“, die Infinitary nie liest; verschieb sie in einen anderen Ordner";
 "cardAccountSwitchActiveMake" = "%1$@ aktivieren";
 "cardAccountSwitchActiveResumeRoom" = "%1$@ hat jetzt Kontingent. Wartende Arbeit läuft dort weiter.";
 "cardAccountSwitchActiveRoom" = "%1$@ hat jetzt Kontingent. Verschobene Aufgaben beginnen dort eine neue Unterhaltung.";
@@ -2451,6 +2453,9 @@
 "integrationsMcpPolicyNone" = "Die Richtlinie deiner Organisation erlaubt keinen MCP-Server.";
 "integrationsMcpPolicyOnly" = "Die Richtlinie deiner Organisation erlaubt nur diese MCP-Server: %1$@.";
 "integrationsMcpPolicySetting" = "Die Richtlinie deiner Organisation erlaubt nur aufgeführte MCP-Server, deshalb darf die Programmzeile %1$@ nicht setzen.";
+"integrationsMcpProgramNeverRead" = "Infinitary liest %1$@ nie, weil es in „Dokumente“, „Schreibtisch“, „Downloads“ oder „iCloud Drive“ liegt oder dorthin führt. Verschieb das Programm des Servers in einen anderen Ordner.";
+"integrationsMcpProgramNoAnswer" = "%1$@ hat nicht rechtzeitig geantwortet, deshalb hat Infinitary es nicht gelesen. Vielleicht fragt macOS gerade nach diesem Ordner – versuch es später noch einmal.";
+"integrationsMcpProgramNotLooked" = "Infinitary konnte %1$@ nicht prüfen. Versuch es in einer Minute noch einmal.";
 "integrationsMcpRegistrationRejected" = "%1$@ hat Infinitary nicht erlaubt, sich selbst für die Anmeldung zu registrieren (Status %2$@). Vielleicht braucht es eine eigene App: Registriere dort eine und verbinde dich dann mit ihrer ID unter „Eigene App verwenden“ im Formular für MCP-Server.";
 "integrationsMcpRenewOperation" = "Die Anmeldung bei %1$@ erneuern, damit seine Werkzeuge weiter funktionieren";
 "integrationsMcpRenewReason" = "Infinitary erneuert deine Anmeldung bei %1$@, damit seine Werkzeuge weiter funktionieren.";

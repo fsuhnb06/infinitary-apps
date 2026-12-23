@@ -957,6 +957,15 @@ export type HostCapabilities = {
    * Node. Absent, a file is set aside in the core's own process.
    */
   readonly setAsideProcess?: HostChildSpawner;
+  /**
+   * Starts the process one read outside the app's own folders runs in
+   * (src/core/outsideReads/outsideReadProcess.ts, docs/outside-reads.md): a
+   * read macOS holds behind a privacy question waits in the kernel until it
+   * is answered, so the engine kills the process rather than wait. Electron
+   * spawns a utility process; a test forks the same entry with Node. Absent,
+   * such a read runs in the core's own process, under the same time limit.
+   */
+  readonly outsideReadProcess?: HostChildSpawner;
 };
 
 /** A child process the core talks to by messages and may kill at any moment. */

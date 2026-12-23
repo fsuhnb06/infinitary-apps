@@ -23,6 +23,7 @@ import {
   prepareRecipient,
   type RecipientFacts,
   runsFromPrivateCopy,
+  uncheckedRun,
 } from "../secrets/recipient";
 import {
   type InjectAnswer,
@@ -208,9 +209,12 @@ export class SecretUsesThere implements SecretsCommand {
     if (!copied.cwd) return { problem: "folder" };
     const runDir = join(this.options.runsDir, `check-${randomUUID()}`);
     try {
-      const recipient = await this.bind(copied, runDir);
-      if (!recipient) return { problem: "unavailable" };
-      if ("refused" in recipient) return { problem: recipient.refused };
+      const recipient = await this.bind(copied, runDir).catch(uncheckedRun);
+      if ("problem" in recipient) return recipient;
+      if ("refused" in recipient) {
+        const { refused, ...why } = recipient;
+        return { problem: refused, ...why };
+      }
       const { facts } = recipient;
       const answer = await this.options.home.use({
         op: "check",

@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "outside-reads-never-freeze",
+      "kind": "fix",
+      "area": "projects",
+      "title": "The app keeps working when macOS holds a folder it is reading",
+      "body": "Finding, adding or listing a folder outside the app's own, or reading a file or folder a model or person names, can no longer freeze the app while macOS asks about a protected folder or waits on iCloud. Those reads stop after 3 seconds and say that the folder did not answer.",
+      "noPicture": "This changes what happens while a folder read waits, not how any view looks.",
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "outside-reads-never-read-places",
+      "kind": "removal",
+      "area": "projects",
+      "title": "On a Mac, Infinitary no longer reads your Documents, Desktop, Downloads or iCloud folders",
+      "body": "On a Mac, project search, adding a project and the files command no longer reach Documents, Desktop, Downloads or iCloud Drive, links into them included. A project there is no longer found or added: move it to another folder first, and your first mate can propose the new path. A file or folder there is also refused when put on a card, handed to another task, used as the source of a kept secret, chosen as the connection file, is the folder a panel is added from or is a file a panel keeps.",
+      "noPicture": "This removes a reach rather than changing a view; the refusal shows as words beside the folder row.",
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

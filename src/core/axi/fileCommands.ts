@@ -36,7 +36,7 @@ const DESCRIPTION =
   "Read a file on another of the captain's computers: name the computers, list a folder on one, and copy one file into this task's hand-over folder.";
 
 const HOME_HELP = [
-  `Run \`${FILES_COMMAND} ls <computer>:<folder>\` to list a folder, such as home:~/Documents`,
+  `Run \`${FILES_COMMAND} ls <computer>:<folder>\` to list a folder, such as home:~/projects`,
   `Run \`${FILES_COMMAND} get <computer>:<path>\` to copy one file into your hand-over folder`,
   "A path is absolute, or starts with ~ for that computer's home folder",
 ];

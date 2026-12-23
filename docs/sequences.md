@@ -82,7 +82,7 @@ A declaration carries `firstmate:declared` provenance and follows INF-1441's exi
 The first mate's resource loader serves the document's body (front matter stripped) as Pi's appended system-prompt section (`createCrewmateResourceLoader`'s `appended`, `src/core/pi/piResourceLoader.ts`).
 Pi keeps it as its own `addendum` section after the byte-stable prompt (`FIRSTMATE_PROMPT_CORE` + `FIRSTMATE_CARD_AUTHORING` + `CARD_REPLY` + `FIRSTMATE_HANDOFF`), so the provider's prefix cache holds it across turns.
 `SequencesSource` stats the file at every idle boundary - right before each prompt, never inside a turn - and reads it only when its size or modification time moved; `ModelSession.serveInstructions` swaps the served text and asks Pi to rebuild, which re-sends the section on that prompt only.
-An unreadable, empty or oversized (past 16 KB) file serves the built-in text with one feed line in plain words; an absent file serves it quietly.
+An unreadable, empty or oversized (past 16 KB) file serves the built-in text with one feed line in plain words, and a file that is a link out of the workspace counts as unreadable; an absent file serves it quietly.
 
 Provenance: the session's `fm-contract` entry records `instructions_sha` (sha256 of the served text) beside `version`, `prompt_sha` and `tools_sha`, written whenever any of them changes.
 `prompt_sha` stays the byte-stable prompt's alone, so the trainable contract is never moved by the captain's own text.

@@ -499,10 +499,11 @@ export function buildFirstmateTools(
   const locate =
     host.options.locateProject ??
     (async (name: string) => {
-      const found = locateProject(name, {
+      const found = await locateProject(name, {
         managed: host.options.repos
           .list()
           .map((repo) => ({ id: repo.id, name: repo.name, path: repo.path })),
+        ...(host.options.repos.outside ? { outside: host.options.repos.outside } : {}),
       });
       const local = renderLocated(name, found);
       const remote = forges ? await forges.remoteProjects(name, found.length > 0) : "";

@@ -16,6 +16,7 @@ import type { SinceRead } from "@shared/work";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { hostEnv } from "../hostEnv";
+import { insideFolderSync } from "../insideFolder";
 import type { AppPaths } from "../paths";
 import { projectFolderChanges } from "../projectFiles/readFolder";
 import { atUtilityQos } from "../utilityQos";
@@ -287,7 +288,8 @@ export class WorkspaceService {
    * Never throws: a failed install is an outcome the caller records.
    */
   async installDependencies(cwd: string): Promise<DependencyInstall> {
-    if (!existsSync(join(cwd, "pnpm-lock.yaml"))) return { outcome: "skipped" };
+    const lockfile = insideFolderSync(cwd, "pnpm-lock.yaml");
+    if (!lockfile || !existsSync(lockfile)) return { outcome: "skipped" };
     const started = Date.now();
     const env: NodeJS.ProcessEnv = {
       ...hostEnv({ CI: "true" }),

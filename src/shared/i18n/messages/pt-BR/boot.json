@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "Execute isto de novo para pará-la.",
   "bootOffStopRefusedLinux": "O Infinitary não inicia mais ao ligar como {user}, mas o systemd não parou a execução em andamento: {reason}",
-  "bootOffStopRefusedMac": "O launchd não parou a execução do Infinitary, então ele ainda inicia ao ligar como {user}: {reason}"
+  "bootOffStopRefusedMac": "O launchd não parou a execução do Infinitary, então ele ainda inicia ao ligar como {user}: {reason}",
+  "bootSettingsFolderNeverRead": "\"{folder}\" em \"path\" está em Documentos, Mesa, Downloads ou iCloud Drive, que o Infinitary nunca lê; indique uma pasta em outro lugar",
+  "bootSettingsNeverRead": "está em Documentos, Mesa, Downloads ou iCloud Drive, que o Infinitary nunca lê; mova-o para outra pasta"
 }

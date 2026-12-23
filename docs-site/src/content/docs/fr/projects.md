@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "b2470237d2c45991"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
@@ -52,6 +52,8 @@ La ligne **Ajouter un projet** a quatre boutons :
 
 1. **Dossier sur cet ordinateur** ajoute un dossier que vous avez déjà sur l’ordinateur où vit votre second.
    Sur un ordinateur qui contrôle votre second, l’option nomme l’ordinateur de votre second, comme **Dossier sur Mac mini**, et prend le chemin du dossier là-bas.
+   Sur un Mac, un dossier dans Documents, Bureau, Téléchargements ou iCloud Drive est refusé, car Infinitary ne les lit jamais ; déplacez d’abord le projet dans un autre dossier.
+   Sur un Mac, un fichier ou un dossier de ces endroits est refusé de la même façon quand vous le mettez sur une carte, le remettez à une autre tâche, l’utilisez comme source d’un secret conservé, le choisissez comme fichier de connexions, ajoutez un panneau depuis celui-ci ou le faites conserver par un panneau.
    Si le dossier n’utilise pas encore git, Infinitary y initialise git avec un premier commit vide.
 2. **Dépôt GitHub**, **Dépôt GitLab** ou **Dépôt Bitbucket** clone un projet depuis l’endroit où il est hébergé.
    Choisissez-le dans **Vos dépôts GitHub**, utilisez **Trouver un dépôt** pour chercher, ou collez son lien.

@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "Führe dies erneut aus, um es zu beenden.",
   "bootOffStopRefusedLinux": "Infinitary startet nicht mehr beim Hochfahren als {user}, aber systemd hat den laufenden Durchlauf nicht beendet: {reason}",
-  "bootOffStopRefusedMac": "launchd hat den Durchlauf von Infinitary nicht beendet, daher startet es weiterhin beim Hochfahren als {user}: {reason}"
+  "bootOffStopRefusedMac": "launchd hat den Durchlauf von Infinitary nicht beendet, daher startet es weiterhin beim Hochfahren als {user}: {reason}",
+  "bootSettingsFolderNeverRead": "„{folder}“ in „path“ liegt in „Dokumente“, „Schreibtisch“, „Downloads“ oder „iCloud Drive“, die Infinitary nie liest; nenn einen Ordner an einem anderen Ort",
+  "bootSettingsNeverRead": "sie liegt in „Dokumente“, „Schreibtisch“, „Downloads“ oder „iCloud Drive“, die Infinitary nie liest; verschieb sie in einen anderen Ordner"
 }

@@ -1,5 +1,5 @@
 import { lstatSync, realpathSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { HERE } from "@shared/deviceNames";
 import { isProjectPath, projectPagePathRefusal } from "@shared/projectPage";
 
@@ -12,7 +12,8 @@ import { isProjectPath, projectPagePathRefusal } from "@shared/projectPage";
  * the end that is not a regular file. The rules on the path's words come
  * first (`isProjectPath`), so no file is read for a path that could not be
  * one. A few reads of the path's own parts, in turn, so a card's emit stays
- * synchronous.
+ * synchronous. A folder that is not an absolute path - a task with no working
+ * copy names "" - is none: resolving it would read the engine's own folder.
  */
 export function projectFile(
   folder: string,
@@ -20,6 +21,8 @@ export function projectFile(
   place = "the project folder",
 ): { file: string } | { refusal: string } {
   if (!isProjectPath(path)) return { refusal: `Only a file inside ${place} opens.` };
+  const absent = { refusal: `${capitalized(place)} is not on this Mac.` };
+  if (!isAbsolute(folder)) return absent;
   let root: string;
   try {
     root = realpathSync(folder);

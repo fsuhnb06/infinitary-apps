@@ -98,6 +98,9 @@ export default defineConfig({
           // The process one file the files command copies is set aside in, so
           // its handle's close never drops the app's own locks (src/core/files/).
           setAsideProcess: resolve(__dirname, "src/core/files/setAsideProcess.ts"),
+          // The process one read outside the app's own folders runs in, killed
+          // after 3 seconds (src/core/outsideReads/, docs/outside-reads.md).
+          outsideReadProcess: resolve(__dirname, "src/core/outsideReads/outsideReadProcess.ts"),
         },
       },
     },

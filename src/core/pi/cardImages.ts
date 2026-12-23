@@ -37,6 +37,7 @@ import { hasHook, hasHookClass, hookAttributes, hookValue } from "@shared/codeNa
 import { Parser } from "htmlparser2";
 import { readFont } from "../fontFormat";
 import { isGif, MAX_GIF_DEMO_BYTES, readDemoGif } from "../gifFormat";
+import { NamedPathRefusal, namedPathWithin } from "../outsideReads/namedPath";
 import { type PictureFormat, type PictureSize, readPicture } from "../pictureFormat";
 import { readSoundClip } from "../soundFormat";
 import { readDemoVideo } from "../videoFormat";
@@ -418,12 +419,15 @@ export async function containedFile(
   if (isAbsolute(src) && !homes.evidence) {
     throw new Error(`${what}: src must be a path relative to the task's working copy.`);
   }
-  let file: string;
-  try {
-    file = await realpath(resolve(homes.worktree, src));
-  } catch {
-    throw new Error(`${what}: file not found: ${src}`);
-  }
+  // Looked at in a helper: a link in the working copy into a folder macOS holds is refused unread.
+  const found = await namedPathWithin(homes.worktree, resolve(homes.worktree, src)).catch(
+    (error) => {
+      if (error instanceof NamedPathRefusal) throw new Error(`${what}: ${error.message}`);
+      throw error;
+    },
+  );
+  if (!found) throw new Error(`${what}: file not found: ${src}`);
+  const file = found.real;
   const allowed = isAbsolute(src)
     ? homes.evidence !== undefined && isInside(homes.evidence, file)
     : isInside(homes.worktree, file);

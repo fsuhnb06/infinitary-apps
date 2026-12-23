@@ -1,6 +1,7 @@
 import { accessSync, constants, readdirSync, statSync } from "node:fs";
 import { posix, win32 } from "node:path";
 import { hostPlatform } from "../platform";
+import { isExecutable, programsAnswered, settingsFolderNames } from "../userBin";
 
 /**
  * The Antigravity program the person installed (`agy`), found the way the
@@ -33,33 +34,38 @@ function knownHomes(env: NodeJS.ProcessEnv, isWindows: boolean): string[] {
   ];
 }
 
+/**
+ * Each file `resolveAgyExecutable` tries, in its order: the known homes',
+ * then each search path folder's, none inside an app archive.
+ */
+function agyCandidates(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string[] {
+  const isWindows = platform === "win32";
+  const pathMod = isWindows ? win32 : posix;
+  const program = isWindows ? "agy.exe" : "agy";
+  const onPath = (env.PATH ?? "").split(pathMod.delimiter).filter(Boolean);
+  return [...knownHomes(env, isWindows), ...onPath]
+    .map((dir) => pathMod.join(dir, program))
+    .filter((candidate) => !candidate.includes(".asar"));
+}
+
 export function resolveAgyExecutable(
   env: NodeJS.ProcessEnv,
   options: AgyExecutableOptions = {},
 ): string | undefined {
-  const isWindows = (options.platform ?? hostPlatform()) === "win32";
-  const pathMod = isWindows ? win32 : posix;
-  const program = isWindows ? "agy.exe" : "agy";
   const check = options.isExecutable ?? isExecutable;
-  for (const dir of knownHomes(env, isWindows)) {
-    const candidate = pathMod.join(dir, program);
-    if (check(candidate) && !candidate.includes(".asar")) return candidate;
-  }
-  for (const dir of (env.PATH ?? "").split(pathMod.delimiter)) {
-    if (!dir) continue;
-    const candidate = pathMod.join(dir, program);
-    if (check(candidate) && !candidate.includes(".asar")) return candidate;
-  }
-  return undefined;
+  return agyCandidates(env, options.platform ?? hostPlatform()).find((candidate) =>
+    check(candidate),
+  );
 }
 
-function isExecutable(path: string): boolean {
-  try {
-    accessSync(path, constants.X_OK);
-    return statSync(path).isFile();
-  } catch {
-    return false;
-  }
+/**
+ * Waits, for a caller about to start the program, until a helper has
+ * answered for each place `resolveAgyExecutable` tries in a folder a run's
+ * settings file names (`programsAnswered`), so the search after it finds a
+ * program put there since the last look in its own turn.
+ */
+export function agyAnswered(env: NodeJS.ProcessEnv): Promise<void> {
+  return programsAnswered(agyCandidates(env, hostPlatform()));
 }
 
 export type AntigravityAppOptions = {
@@ -93,7 +99,10 @@ export function antigravityAppFound(
   );
 }
 
+/** The names in a folder; in a folder a run's settings file names, those a helper's last listing found (`settingsFolderNames`, userBin.ts). */
 function listFolder(folder: string): readonly string[] {
+  const listed = settingsFolderNames(folder);
+  if (listed !== undefined) return listed;
   try {
     return readdirSync(folder);
   } catch {

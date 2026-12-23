@@ -608,6 +608,8 @@
 "bootOffRunAgain" = "Execute isto de novo para pará-la.";
 "bootOffStopRefusedLinux" = "O Infinitary não inicia mais ao ligar como %2$@, mas o systemd não parou a execução em andamento: %1$@";
 "bootOffStopRefusedMac" = "O launchd não parou a execução do Infinitary, então ele ainda inicia ao ligar como %2$@: %1$@";
+"bootSettingsFolderNeverRead" = "\"%1$@\" em \"path\" está em Documentos, Mesa, Downloads ou iCloud Drive, que o Infinitary nunca lê; indique uma pasta em outro lugar";
+"bootSettingsNeverRead" = "está em Documentos, Mesa, Downloads ou iCloud Drive, que o Infinitary nunca lê; mova-o para outra pasta";
 "cardAccountSwitchActiveMake" = "Tornar %1$@ ativa";
 "cardAccountSwitchActiveResumeRoom" = "%1$@ tem cota disponível agora. O trabalho em espera continua lá.";
 "cardAccountSwitchActiveRoom" = "%1$@ tem franquia agora. As tarefas movidas começam uma nova conversa lá.";
@@ -2451,6 +2453,9 @@
 "integrationsMcpPolicyNone" = "A política da sua organização não permite nenhum servidor MCP.";
 "integrationsMcpPolicyOnly" = "A política da sua organização permite somente estes servidores MCP: %1$@.";
 "integrationsMcpPolicySetting" = "A política da sua organização permite somente servidores MCP listados, então a linha do programa não pode definir %1$@.";
+"integrationsMcpProgramNeverRead" = "O Infinitary nunca lê %1$@, porque está em Documentos, Mesa, Downloads ou iCloud Drive, ou leva até lá. Mova o programa do servidor para outra pasta.";
+"integrationsMcpProgramNoAnswer" = "%1$@ não respondeu a tempo, então o Infinitary não o leu. O macOS pode estar perguntando sobre a pasta dele; tente de novo mais tarde.";
+"integrationsMcpProgramNotLooked" = "O Infinitary não conseguiu verificar %1$@. Tente de novo daqui a pouco.";
 "integrationsMcpRegistrationRejected" = "%1$@ não deixou o Infinitary se registrar sozinho para entrar (status %2$@). Talvez precise de um app seu: registre um lá e conecte com o ID dele em “Usar um app seu” no formulário de servidor MCP.";
 "integrationsMcpRenewOperation" = "Renovar o login no %1$@ para as ferramentas dele continuarem funcionando";
 "integrationsMcpRenewReason" = "O Infinitary renova seu login no %1$@ para as ferramentas dele continuarem funcionando.";

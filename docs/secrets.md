@@ -686,6 +686,7 @@ A protected launch owns a program's whole run, so it cannot start a program its 
 `programSecretBroker` (`src/core/secrets/programBroker.ts`) serves that consumer instead.
 Its facts bind the program and the interpreter its `#!` line names by real path and digest, each argument naming a regular file by its real path, the arguments, the folder, and which variable gets which secret; the operation key a rule names is the digest of those facts.
 A file argument is bound by its path alone, because a server's own data file changes while it runs.
+Each file argument is looked at in the outside-read helper before this process reads it, as the recipient's are.
 Right before the start every path and digest is checked again, and a change answers `changed` and starts nothing.
 The consumer's own transport starts the program with the values in its environment, and the broker deletes them from the environment it handed over once the start returns.
 The program's handle goes privately to that consumer, and a failed start's words come back with every value replaced.
@@ -801,6 +802,14 @@ The values cross only the authenticated work route, as base64 strings that JavaS
 The home must be in reach to start a new use: a take that cannot reach the home starts nothing, and the home ends the use when no take arrives.
 That computer keeps each task's receipts in the task's folder (`secret-receipts.json`, written by `PlacedTasks`, never a value), so its command lists them after it starts again.
 `status` asks the home first, which still answers a use whose conversation there closed or restarted while the home runs; when the home no longer knows it as that task's there, such as after the home started again, the command answers the kept receipt, read as the journal reads a restart (a use still waiting is `invalidated`, one executing is `unknown`), unless this process still follows its program.
+
+Allow for this task reaches a run there too (INF-10598's plan, part 1, for the outside request #532), when that computer lists `secret-task-yes-elsewhere`: the work route marks it (`UseComputer.inPlace`, set by `usesForComputer` in `crewToolHooks.ts` from that computer's listed changes, never from the request), and only then does the card offer the button.
+The press is the same as one for a run here: this computer's own window, its fresh confirmation (`confirmTaskUse`), and an allowance that also binds that computer's device id.
+A later use from that task there meets the saved decisions on its keys first, then the allowance (`allowanceFor` in `prepareElsewhere`), by the program's path and digest that computer bound and the secrets' exact records.
+A covered use is journaled and runs with no card, and the home answers its `inject` with `inPlace: true` beside the receipt.
+That computer then binds the run again in place (`SecretUsesThere.bindInPlace`), starts nothing unless every fact equals the one it sent, takes the values once, and starts the script where it is, so the files beside it load; the program, or a script's interpreter, is checked again right before it starts.
+The crew's pre-check there (`checkElsewhere`) answers `allow` for a run the asking task's allowance covers, as the pre-check here does.
+A computer without the change hears no `inPlace` and keeps today's card.
 
 Allow for this task reaches a run there too (INF-10598's plan, part 1, for the outside request #532), when that computer lists `secret-task-yes-elsewhere`: the work route marks it (`UseComputer.inPlace`, set by `usesForComputer` in `crewToolHooks.ts` from that computer's listed changes, never from the request), and only then does the card offer the button.
 The press is the same as one for a run here: this computer's own window, its fresh confirmation (`confirmTaskUse`), and an allowance that also binds that computer's device id.
@@ -997,6 +1006,16 @@ The phone check's `testSecretsApprovals` enrolls the simulator, allows one broke
 It then has three tasks run a script with a key at once, so their uses share one Secrets card, and allows all three with one Face ID (`tests/helpers/phoneSecretUses.ts`).
 Before it allows, it reads the shared body's prepared environment and computer-only temporary scope, scrolling to that scope and then to the choices.
 Then one task runs a script seven times: the phone presses Allow for this task on the first run's card with one Face ID, the other six run with no card, and the computer asks no confirmation of its own.
+
+A Windows PC that controls the first mate approves as a Mac does, through the same `MacApprover` with Windows Hello's signer (`createWindowsHelloSigner`, `src/main/host/windowsHelloKey.ts`), set up once on the home, or from a computer that controls it as a Mac is.
+Settings → Devices shows Approves secret uses on its row too; turning it on asks that PC, which asks Windows Hello (`KeyCredentialManager`) for an RSA-2048 key under its own name (`SECRET_APPROVER_NAMES`) and offers its public half.
+The private half stays in Windows Hello, and the PC keeps only its approval device id, in its own Credential Manager item, only on the person's own data folder.
+Each Allow, Bring or signed removal there asks Windows Hello (a PIN, a fingerprint or a face) for that one signature over the exact decision bytes; a dismissed or failed Windows Hello signs nothing, and the card in that PC's window names the use, since Windows Hello's own dialog names none.
+A PC whose Windows Hello is not set up keeps no key and never asks for the Windows password in its place, because any program running as the person can read Credential Manager, so a key kept there would sign without the person.
+It tells the home it needs Windows Hello, and the home's row for it says to set Windows Hello up on that PC; once Windows Hello is set up, the PC's next read makes the key and the row moves to comparing codes.
+A key Windows Hello lost, as after Windows Hello was reset, counts as none, so the PC offers a new one for the captain to confirm again.
+Copy value stays a Mac's, under Touch ID, and a move carries only a Mac's approval key ("Approving devices in a move").
+Linux windows do not approve: the Secret Service hands a key to any program running as the person.
 
 A Windows PC that controls the first mate approves as a Mac does, through the same `MacApprover` with Windows Hello's signer (`createWindowsHelloSigner`, `src/main/host/windowsHelloKey.ts`), set up once on the home, or from a computer that controls it as a Mac is.
 Settings → Devices shows Approves secret uses on its row too; turning it on asks that PC, which asks Windows Hello (`KeyCredentialManager`) for an RSA-2048 key under its own name (`SECRET_APPROVER_NAMES`) and offers its public half.

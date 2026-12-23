@@ -2,6 +2,7 @@ import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { CREW_SHELL_PATH_ENV, CREW_SHELL_PROGRAM } from "../axi/names";
 import { hostPlatform } from "../platform";
+import { isExecutable } from "../userBin";
 
 /**
  * A Claude crewmate's shell commands run through the app's crew shell
@@ -33,7 +34,7 @@ import { hostPlatform } from "../platform";
 export function withCrewShell(
   env: NodeJS.ProcessEnv,
   shell: { path: readonly string[] } | undefined,
-  runs: (path: string) => boolean = isProgram,
+  runs: (path: string) => boolean = isExecutable,
 ): NodeJS.ProcessEnv {
   if (!shell || env.CLAUDE_CODE_SHELL_PREFIX) return env;
   const program = shell.path
@@ -69,13 +70,4 @@ function crewClientShell(
     names.flatMap((name) => dirs.map((dir) => join(dir, name))),
   );
   return [...named, ...system].find(runs);
-}
-
-function isProgram(path: string): boolean {
-  try {
-    accessSync(path, constants.X_OK);
-    return statSync(path).isFile();
-  } catch {
-    return false;
-  }
 }

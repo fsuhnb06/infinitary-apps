@@ -2,6 +2,7 @@ import { type FSWatcher, watch } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { basename, dirname, isAbsolute } from "node:path";
 import type { CustomApiFileView, CustomFileConnection } from "@shared/customApiFile";
+import { namedPath } from "../outsideReads/namedPath";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { AccountVault } from "./accountVault";
 import { readCustomApiFile } from "./customApiFile";
@@ -88,6 +89,21 @@ export class CustomApiFileSource {
     const generation = ++this.generation;
     const path = this.options.path();
     if (this.closed || path === null) return Promise.resolve();
+    return this.begin(path, generation);
+  }
+
+  /**
+   * The chosen file is looked at in a helper before this process watches or
+   * reads it: one in a place never read, or one that does not answer, is
+   * unreadable and never watched, so it cannot hold the engine.
+   */
+  private async begin(path: string, generation: number): Promise<void> {
+    const found = await namedPath(path).catch(() => "refused" as const);
+    if (generation !== this.generation) return;
+    if (found === "refused") {
+      this.failure = "unreadable";
+      return;
+    }
     this.watch(path, generation);
     return this.read(path, generation);
   }

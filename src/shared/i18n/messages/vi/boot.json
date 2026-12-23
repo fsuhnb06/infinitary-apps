@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "Chạy lại lệnh này để dừng.",
   "bootOffStopRefusedLinux": "Infinitary không còn khởi động cùng hệ thống dưới tên người dùng {user}, nhưng systemd không dừng lần chạy hiện tại: {reason}",
-  "bootOffStopRefusedMac": "launchd không dừng lần chạy của Infinitary, nên ứng dụng vẫn khởi động cùng hệ thống dưới tên người dùng {user}: {reason}"
+  "bootOffStopRefusedMac": "launchd không dừng lần chạy của Infinitary, nên ứng dụng vẫn khởi động cùng hệ thống dưới tên người dùng {user}: {reason}",
+  "bootSettingsFolderNeverRead": "\"{folder}\" trong \"path\" nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, nơi Infinitary không bao giờ đọc; hãy chỉ định một thư mục ở nơi khác",
+  "bootSettingsNeverRead": "tệp này nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, nơi Infinitary không bao giờ đọc; hãy chuyển nó sang một thư mục khác"
 }

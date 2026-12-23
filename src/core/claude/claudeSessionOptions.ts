@@ -22,7 +22,11 @@ import {
   claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
-import { type ClaudeRequestedMode, claudeAutoAskRefusal } from "./claudePermissionMode";
+import {
+  type ClaudeModeRole,
+  type ClaudeRequestedMode,
+  claudeAutoAskRefusal,
+} from "./claudePermissionMode";
 import {
   type ClaudeProjectResources,
   claudeProjectInstructionsText,
@@ -542,7 +546,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.toolGate,
         fenced ? claudeFenceHook(spec.cwd) : undefined,
         attachment.shellFolder,
-        staged && !hooksOff ? claudeSkillHooksGate(skillPlugins) : undefined,
+        staged && !hooksOff ? claudeSkillHooksGate(skillPlugins, spec.cwd) : undefined,
         coding && !fenced && typeof spec.providerSearch === "function"
           ? claudeWebSearchGate(spec.providerSearch)
           : undefined,

@@ -1,6 +1,8 @@
+import { join } from "node:path";
 import {
   createExtensionRuntime,
   type LoadExtensionsResult,
+  loadSkills,
   loadSkillsFromDir,
   type ResourceDiagnostic,
   type ResourceLoader,
@@ -14,7 +16,7 @@ import {
 } from "../session/personalResources";
 import {
   projectInstructions,
-  projectSkillRoots,
+  projectSkillFolders,
   type SkillPlace,
 } from "../session/projectResources";
 import { buildCrewmateSystemPrompt } from "./piResources";
@@ -41,6 +43,8 @@ export function createCrewmateResourceLoader(
   systemPrompt: string = buildCrewmateSystemPrompt(),
   appended: () => string | undefined = () => undefined,
   project?: SkillPlace & {
+    /** The app's own Pi agentDir, never ~/.pi/agent; loading the project's skills only compares paths with it. */
+    agentDir: string;
     personal?: PersonalResources;
     runbookSkills?: { name: string; dir: string }[];
   },
@@ -105,31 +109,19 @@ export function createCrewmateResourceLoader(
   };
 }
 
-/** The working copy's skills, Pi's way, the first folder holding a name winning. */
-function projectSkills(place: SkillPlace): { skills: Skill[]; diagnostics: ResourceDiagnostic[] } {
-  const byName = new Map<string, Skill>();
-  const diagnostics: ResourceDiagnostic[] = [];
-  for (const dir of projectSkillRoots(place)) {
-    const loaded = loadSkillsFromDir({ dir, source: "project" });
-    diagnostics.push(...loaded.diagnostics);
-    for (const skill of loaded.skills) {
-      const winner = byName.get(skill.name);
-      if (!winner) {
-        byName.set(skill.name, skill);
-        continue;
-      }
-      diagnostics.push({
-        type: "collision",
-        message: `name "${skill.name}" collision`,
-        path: skill.filePath,
-        collision: {
-          resourceType: "skill",
-          name: skill.name,
-          winnerPath: winner.filePath,
-          loserPath: skill.filePath,
-        },
-      });
-    }
-  }
-  return { skills: [...byName.values()], diagnostics };
+/**
+ * The working copy's skills: the SKILL.md of each folder `projectSkillFolders`
+ * finds, loaded by Pi's own file reader. Pi's folder walk follows every link
+ * it meets, into a folder macOS protects too; handed one file, Pi reads that
+ * file alone.
+ */
+function projectSkills(
+  place: SkillPlace & { agentDir: string },
+): { skills: Skill[]; diagnostics: ResourceDiagnostic[] } {
+  return loadSkills({
+    cwd: place.cwd,
+    agentDir: place.agentDir,
+    skillPaths: projectSkillFolders(place).map((skill) => join(skill.dir, "SKILL.md")),
+    includeDefaults: false,
+  });
 }

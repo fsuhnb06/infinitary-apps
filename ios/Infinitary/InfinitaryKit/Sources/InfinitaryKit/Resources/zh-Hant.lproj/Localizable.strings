@@ -608,6 +608,8 @@
 "bootOffRunAgain" = "再執行一次即可停止它。";
 "bootOffStopRefusedLinux" = "Infinitary 不再以 %2$@ 身分在開機時啟動，但 systemd 沒有停止正在進行的執行：%1$@";
 "bootOffStopRefusedMac" = "launchd 沒有停止 Infinitary 的執行，因此它仍會以 %2$@ 身分在開機時啟動：%1$@";
+"bootSettingsFolderNeverRead" = "「path」中的「%1$@」位於「文件」「桌面」「下載」或「iCloud 雲碟」中，Infinitary 從不讀取這些位置；請指定其他位置的資料夾";
+"bootSettingsNeverRead" = "它位於「文件」「桌面」「下載」或「iCloud 雲碟」中，Infinitary 從不讀取這些位置；請把它移到其他資料夾";
 "cardAccountSwitchActiveMake" = "將 %1$@ 設為目前帳號";
 "cardAccountSwitchActiveResumeRoom" = "%1$@ 目前有可用額度，等待中的工作將在那裡繼續。";
 "cardAccountSwitchActiveRoom" = "%1$@ 現在有額度。移過去的任務會在那裡開始新對話。";
@@ -2451,6 +2453,9 @@
 "integrationsMcpPolicyNone" = "你的組織的政策不允許任何 MCP 伺服器。";
 "integrationsMcpPolicyOnly" = "你的組織的政策只允許這些 MCP 伺服器：%1$@。";
 "integrationsMcpPolicySetting" = "你的組織的政策只允許列出的 MCP 伺服器，所以程式行不能設定 %1$@。";
+"integrationsMcpProgramNeverRead" = "%1$@ 位於「文件」「桌面」「下載」或「iCloud 雲碟」中，或指向這些位置，因此 Infinitary 不會讀取它。請把伺服器的程式移到其他資料夾。";
+"integrationsMcpProgramNoAnswer" = "%1$@ 未及時回應，因此 Infinitary 沒有讀取它。macOS 可能正在就它所在的資料夾詢問你；請稍後再試。";
+"integrationsMcpProgramNotLooked" = "Infinitary 無法檢查 %1$@。請稍後再試。";
 "integrationsMcpRegistrationRejected" = "%1$@ 沒有允許 Infinitary 自行註冊來登入（狀態 %2$@）。它可能需要你自己的 App：請在那裡註冊一個，然後在 MCP 伺服器表單的「使用你自己的 App」中用它的 ID 連線。";
 "integrationsMcpRenewOperation" = "續期 %1$@ 的登入，讓它的工具繼續可用";
 "integrationsMcpRenewReason" = "Infinitary 會續期你的 %1$@ 登入，讓它的工具繼續可用。";

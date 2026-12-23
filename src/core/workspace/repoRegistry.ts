@@ -1,13 +1,10 @@
 import { randomUUID } from "node:crypto";
 import {
-  accessSync,
-  constants,
   existsSync,
   lstatSync,
   mkdirSync,
   readlinkSync,
   realpathSync,
-  statSync,
   symlinkSync,
   unlinkSync,
 } from "node:fs";
@@ -58,6 +55,11 @@ import {
 } from "@shared/repos";
 import { workingBranchSchema } from "@shared/workingBranch";
 import { seatTool } from "../axi/appToolWords";
+import type { HostChildSpawner } from "../host";
+import { droppedChoiceError, droppedPlaceOf, guardFor } from "../outsideReads/droppedPlaces";
+import { directoryAt, folderAt } from "../outsideReads/folderCheck";
+import { homeFolder } from "../outsideReads/homeFolder";
+import { OutsideReader, setOutsideReader } from "../outsideReads/outsideReader";
 import { PERSONAL_WORKSPACE_NAME } from "../paths";
 import { folderLinkType } from "../platform";
 import { CostLimitStore } from "../storage/costLimitStore";
@@ -100,6 +102,20 @@ function linkFolder(target: string, path: string): void {
  */
 
 export type RepoRegistryOptions = {
+  /**
+   * The reader every read of a folder outside the app's own goes through
+   * (docs/outside-reads.md), shared with project search and setup. Absent,
+   * folders are read in this process under the same time limit - only a
+   * test leaves it out.
+   */
+  outside?: OutsideReader;
+  /**
+   * Starts the helpers when no `outside` reader is given. Given, the
+   * registry's reader is also the one every named-path look uses.
+   */
+  outsideReadProcess?: HostChildSpawner;
+  /** The home folder whose Documents, Desktop and Downloads are never read; the user's own when absent. */
+  home?: string;
   /**
    * Where the person's choice of projects folder is kept. Without it every
    * new project goes in the fleet root and the choice is refused.
@@ -211,6 +227,32 @@ export class RepoRegistry {
     this.projects = new ProjectStore(db);
     this.costLimits = new CostLimitStore(db);
     this.accounts = new RepoAccounts(db);
+    this.outside = options.outside ?? new OutsideReader({ spawner: options.outsideReadProcess });
+    // The reader every named-path look uses (`namedPath`), from the one registry that holds the app's spawner.
+    if (options.outsideReadProcess) setOutsideReader(this.outside);
+    this.home = options.home ?? homeFolder();
+    this.guard = guardFor(this.home);
+  }
+
+  /** Every read of a folder outside the app's own goes through this (docs/outside-reads.md). */
+  readonly outside: OutsideReader;
+  private readonly home: string;
+  private readonly guard: { dropped: string[]; caseInsensitive: boolean };
+
+  /** Refuses a path in a dropped place by its text alone; nothing is read. */
+  refuseDropped(path: string): void {
+    if (droppedPlaceOf(resolve(path), this.guard.dropped, this.guard.caseInsensitive))
+      throw droppedChoiceError(path);
+  }
+
+  /**
+   * The real path of a folder a helper process found at `path`, or undefined
+   * when nothing there is a folder. A folder in a dropped place is refused
+   * before any read, and one that does not answer within the helper's time
+   * is refused too, so a chosen folder never holds the engine.
+   */
+  directoryAt(path: string): Promise<string | undefined> {
+    return directoryAt(this.outside, this.home, path, "person");
   }
 
   projectsFolder(): ProjectsFolderView {
@@ -225,7 +267,7 @@ export class RepoRegistry {
    * app's own data, or one inside a managed project is refused with a
    * reason the person can read.
    */
-  setProjectsFolder(raw: string | null): ProjectsFolderView {
+  async setProjectsFolder(raw: string | null): Promise<ProjectsFolderView> {
     const settings = this.options.settings;
     if (!settings) throw new Error("New projects can only go in Infinitary's own folder here.");
     if (raw === null) {
@@ -237,14 +279,9 @@ export class RepoRegistry {
       throw new Error(`Choose a folder by its full path; "${raw}" is not one.`);
     }
     const path = resolve(trimmed);
-    let isDirectory = false;
-    try {
-      isDirectory = statSync(path).isDirectory();
-    } catch {
-      isDirectory = false;
-    }
-    if (!isDirectory) throw new Error(`No folder exists at ${path}.`);
-    const real = realPath(path);
+    const chosen = await folderAt(this.outside, this.home, path, "person");
+    if (!chosen) throw new Error(`No folder exists at ${path}.`);
+    const { real } = chosen;
     const fleetRoot = realPath(this.fleetRoot);
     if (real === fleetRoot) {
       settings.setProjectsFolder(null);
@@ -260,9 +297,7 @@ export class RepoRegistry {
         `${path} is inside your project ${project.name}. Choose a folder outside your projects.`,
       );
     }
-    try {
-      accessSync(path, constants.W_OK);
-    } catch {
+    if (!chosen.writable) {
       throw new Error(
         `Infinitary cannot add anything to ${path}. Choose a folder it can write to.`,
       );
@@ -551,7 +586,7 @@ export class RepoRegistry {
       if (!origin) throw new Error("clone needs a remote URL in origin.");
       const existing = sameOrigin(origin);
       if (existing) return { existing: fromRow(existing) };
-      const parent = this.newProjectParent();
+      const parent = await this.newProjectParent();
       const left = await this.leftFolder(spec.name ?? nameFromOrigin(origin), parent, origin);
       if (left)
         return {
@@ -578,19 +613,13 @@ export class RepoRegistry {
           `"${spec.name}" is not a usable project name; use letters, digits, dot, dash, underscore.`,
         );
       }
-      if (this.nameTaken(name, this.newProjectParent())) {
+      if (this.nameTaken(name, await this.newProjectParent())) {
         throw new Error(`A fleet entry named "${name}" already exists; pick another name.`);
       }
       return { name, origin: null, host: null, startsGit: false, ...this.chosenPlace(spec) };
     }
     const abs = resolve(spec.path.trim());
-    let isDirectory = false;
-    try {
-      isDirectory = statSync(abs).isDirectory();
-    } catch {
-      isDirectory = false;
-    }
-    if (!isDirectory) throw new Error(`No folder exists at ${abs}.`);
+    if (!(await this.directoryAt(abs))) throw new Error(`No folder exists at ${abs}.`);
     const left = this.inFleetRoot(abs);
     const here = left ? this.ownerOf(left) : this.atPath(abs);
     if (here) return { existing: here };
@@ -704,6 +733,26 @@ export class RepoRegistry {
   }
 
   /**
+   * Asked before `configure` moves a project to a new folder: a helper
+   * process confirms the folder answers and is a folder, so the reads
+   * `configure` makes after it are of a folder already known to answer.
+   */
+  async vetFolder(path: string): Promise<void> {
+    const real = isAbsolute(path) ? await this.directoryAt(path) : undefined;
+    if (!real) throw new Error("Choose an existing project folder with its full path.");
+    this.vetted.set(path, real);
+  }
+
+  /** The real path of a folder `vetFolder` found answering; never read here, so a silent folder cannot hold the engine. */
+  private vettedPath(path: string): string {
+    const real = this.vetted.get(path);
+    if (!real) throw new Error("Choose an existing project folder with its full path.");
+    return real;
+  }
+
+  private readonly vetted = new Map<string, string>();
+
+  /**
    * Change a repo's delivery posture, autonomy flag, and/or standing rigor
    * (delivery rigor phase 3). Standard is the standing default. The personal
    * workspace takes no policy at all: it is
@@ -713,7 +762,8 @@ export class RepoRegistry {
   configure(id: string, changes: RepoPolicyPatch): RepoView {
     const repo = this.checkConfigure(id, changes);
     const name = changes.name ?? repo.name;
-    const path = changes.path === undefined ? repo.path : realpathSync(resolve(changes.path));
+    if (changes.path !== undefined) this.refuseDropped(changes.path);
+    const path = changes.path === undefined ? repo.path : this.vettedPath(changes.path);
     const origin = changes.origin === undefined ? repo.origin : changes.origin;
     const where =
       changes.origin === undefined
@@ -887,14 +937,8 @@ export class RepoRegistry {
     const name = changes.name ?? repo.name;
     let ownFolder = repo.path;
     if (changes.path !== undefined) {
-      let path: string;
-      try {
-        if (!isAbsolute(changes.path) || !statSync(changes.path).isDirectory())
-          throw new Error("Not a project folder.");
-        path = realpathSync(changes.path);
-      } catch {
-        throw new Error("Choose an existing project folder with its full path.");
-      }
+      this.refuseDropped(changes.path);
+      const path = this.vettedPath(changes.path);
       ownFolder = path;
       if (this.list().some((other) => other.id !== id && other.path === path))
         throw new Error("That folder already belongs to another project.");
@@ -942,12 +986,15 @@ export class RepoRegistry {
     // Before checkConfigure, which judges the deliveries against the host the
     // new address lives on, and configure, which stamps it.
     if (changes.origin !== undefined) await this.options.readSshHosts?.([changes.origin]);
+    // The chosen folder is read in a helper before anything else touches it.
+    if (changes.path !== undefined) await this.vetFolder(changes.path);
     const repo = this.checkConfigure(id, changes);
     const path = changes.path ?? repo.path;
     if (changes.path !== undefined) {
       if (
         !(await isGitRepo(path)) ||
-        realpathSync(await git(path, ["rev-parse", "--show-toplevel"])) !== realpathSync(path)
+        (await this.directoryAt(await git(path, ["rev-parse", "--show-toplevel"]))) !==
+          this.vettedPath(path)
       )
         throw insideCheckoutRefusal();
     }
@@ -1238,7 +1285,7 @@ export class RepoRegistry {
       .get(origin) as Row | undefined;
     if (existing) return { repo: fromRow(existing), created: false };
     const place = this.placeOf(into);
-    const parent = this.newProjectParent();
+    const parent = await this.newProjectParent();
     const left = await this.leftFolder(name ?? nameFromOrigin(origin), parent, origin);
     if (left) {
       const index = join(this.fleetRoot, left.name);
@@ -1287,7 +1334,7 @@ export class RepoRegistry {
         `"${nameRaw}" is not a usable project name; use letters, digits, dot, dash, underscore.`,
       );
     }
-    const parent = this.newProjectParent();
+    const parent = await this.newProjectParent();
     if (this.nameTaken(name, parent)) {
       throw new Error(`A fleet entry named "${name}" already exists; pick another name.`);
     }
@@ -1313,13 +1360,7 @@ export class RepoRegistry {
     into: Into,
   ): Promise<RepoSetupResult> {
     const abs = resolve(pathRaw.trim());
-    let isDirectory = false;
-    try {
-      isDirectory = statSync(abs).isDirectory();
-    } catch {
-      isDirectory = false;
-    }
-    if (!isDirectory) throw new Error(`No folder exists at ${abs}.`);
+    if (!(await this.directoryAt(abs))) throw new Error(`No folder exists at ${abs}.`);
     const left = this.inFleetRoot(abs);
     const existing = left ? this.ownerOf(left) : this.atPath(abs);
     if (existing) return { repo: existing, created: false };
@@ -1383,8 +1424,10 @@ export class RepoRegistry {
   private async insideCheckout(path: string): Promise<RepoView | undefined> {
     if (!(await isGitRepo(path))) return undefined;
     const top = await git(path, ["rev-parse", "--show-toplevel"]);
-    if (realPath(top) === realPath(path)) return undefined;
-    const owner = this.ownerOf(top);
+    // Both are looked at in the helper: a checkout's top is above the folder named, and a link may lead anywhere.
+    const [realTop, realHere] = await Promise.all([this.directoryAt(top), this.directoryAt(path)]);
+    if (realTop && realTop === realHere) return undefined;
+    const owner = this.ownerOf(top, realTop ?? resolve(top));
     if (!owner) throw insideCheckoutRefusal();
     return owner;
   }
@@ -1398,8 +1441,8 @@ export class RepoRegistry {
   }
 
   /** The registered repository whose working folder `path` is, however either path is spelled. */
-  private ownerOf(path: string): RepoView | undefined {
-    const real = realPath(path);
+  private ownerOf(path: string, known?: string): RepoView | undefined {
+    const real = known ?? realPath(path);
     return this.list().find((repo) => repo.path === path || realPath(repo.path) === real);
   }
 
@@ -1495,15 +1538,12 @@ export class RepoRegistry {
    * that is no longer there - a drive not plugged in, a folder removed -
    * refuses the setup rather than being made anew where nobody picked.
    */
-  private newProjectParent(): string {
+  private async newProjectParent(): Promise<string> {
     const { path, custom } = this.projectsFolder();
     if (!custom) return this.fleetRoot;
-    let isDirectory = false;
-    try {
-      isDirectory = statSync(path).isDirectory();
-    } catch {
-      isDirectory = false;
-    }
+    // A folder chosen before dropped places were never read stays refused by its text.
+    this.refuseDropped(path);
+    const isDirectory = await this.directoryAt(path).catch(() => undefined);
     if (!isDirectory) {
       throw new Error(
         `The folder chosen for new projects, ${path}, is not there. Reconnect the drive it is on, or choose another folder in Settings under Projects.`,

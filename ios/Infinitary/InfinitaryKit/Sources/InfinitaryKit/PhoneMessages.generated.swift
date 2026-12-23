@@ -644,6 +644,8 @@ public enum PhoneMessages {
     public static func `bootOffRunAgain`() -> String { PhoneWords.format("bootOffRunAgain", []) }
     public static func `bootOffStopRefusedLinux`(`reason`: String, `user`: String) -> String { PhoneWords.format("bootOffStopRefusedLinux", [`reason`, `user`]) }
     public static func `bootOffStopRefusedMac`(`reason`: String, `user`: String) -> String { PhoneWords.format("bootOffStopRefusedMac", [`reason`, `user`]) }
+    public static func `bootSettingsFolderNeverRead`(`folder`: String) -> String { PhoneWords.format("bootSettingsFolderNeverRead", [`folder`]) }
+    public static func `bootSettingsNeverRead`() -> String { PhoneWords.format("bootSettingsNeverRead", []) }
     public static func `cardAccountSwitchActiveMake`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveMake", [`to`]) }
     public static func `cardAccountSwitchActiveResumeRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveResumeRoom", [`to`]) }
     public static func `cardAccountSwitchActiveRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveRoom", [`to`]) }
@@ -2554,6 +2556,9 @@ public enum PhoneMessages {
     public static func `integrationsMcpPolicyNone`() -> String { PhoneWords.format("integrationsMcpPolicyNone", []) }
     public static func `integrationsMcpPolicyOnly`(`servers`: String) -> String { PhoneWords.format("integrationsMcpPolicyOnly", [`servers`]) }
     public static func `integrationsMcpPolicySetting`(`names`: String) -> String { PhoneWords.format("integrationsMcpPolicySetting", [`names`]) }
+    public static func `integrationsMcpProgramNeverRead`(`path`: String) -> String { PhoneWords.format("integrationsMcpProgramNeverRead", [`path`]) }
+    public static func `integrationsMcpProgramNoAnswer`(`path`: String) -> String { PhoneWords.format("integrationsMcpProgramNoAnswer", [`path`]) }
+    public static func `integrationsMcpProgramNotLooked`(`path`: String) -> String { PhoneWords.format("integrationsMcpProgramNotLooked", [`path`]) }
     public static func `integrationsMcpRegistrationRejected`(`name`: String, `status`: String) -> String { PhoneWords.format("integrationsMcpRegistrationRejected", [`name`, `status`]) }
     public static func `integrationsMcpRenewOperation`(`name`: String) -> String { PhoneWords.format("integrationsMcpRenewOperation", [`name`]) }
     public static func `integrationsMcpRenewReason`(`name`: String) -> String { PhoneWords.format("integrationsMcpRenewReason", [`name`]) }
@@ -9355,6 +9360,8 @@ extension PhoneWords {
         "bootOffRunAgain": [],
         "bootOffStopRefusedLinux": ["reason", "user"],
         "bootOffStopRefusedMac": ["reason", "user"],
+        "bootSettingsFolderNeverRead": ["folder"],
+        "bootSettingsNeverRead": [],
         "cardAccountSwitchActiveMake": ["to"],
         "cardAccountSwitchActiveResumeRoom": ["to"],
         "cardAccountSwitchActiveRoom": ["to"],
@@ -11265,6 +11272,9 @@ extension PhoneWords {
         "integrationsMcpPolicyNone": [],
         "integrationsMcpPolicyOnly": ["servers"],
         "integrationsMcpPolicySetting": ["names"],
+        "integrationsMcpProgramNeverRead": ["path"],
+        "integrationsMcpProgramNoAnswer": ["path"],
+        "integrationsMcpProgramNotLooked": ["path"],
         "integrationsMcpRegistrationRejected": ["name", "status"],
         "integrationsMcpRenewOperation": ["name"],
         "integrationsMcpRenewReason": ["name"],

@@ -1,4 +1,12 @@
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -45,6 +53,37 @@ describe("seedPersonalWorkspace", () => {
     expect(await git(dir, ["status", "--porcelain"])).toBe("?? clock-panel.txt\n?? notes.md");
     const third = await seedPersonalWorkspace({ dir });
     expect(third.healed).toEqual([]);
+  });
+
+  // INA-12: a crewmate can make a managed file a link to any folder, such as
+  // one macOS protects (a scratch folder stands in for it); the heal puts the
+  // file itself in its place and never reads or writes what the link names.
+  it("replaces a managed file that is a link with the file itself, leaving what it names alone", async () => {
+    const dir = join(scratchDir("infinitary-personal-ws-"), "personal");
+    await seedPersonalWorkspace({ dir });
+    const outside = scratchDir("infinitary-personal-ws-documents-");
+    writeFileSync(join(outside, "notes.md"), "Private notes.\n");
+    rmSync(join(dir, "AGENTS.md"));
+    symlinkSync(join(outside, "notes.md"), join(dir, "AGENTS.md"));
+    const again = await seedPersonalWorkspace({ dir });
+    expect(again.healed).toEqual(["AGENTS.md"]);
+    expect(lstatSync(join(dir, "AGENTS.md")).isFile()).toBe(true);
+    expect(readFileSync(join(dir, "AGENTS.md"), "utf8")).toBe(MANAGED_FILES[0]?.content);
+    expect(readFileSync(join(outside, "notes.md"), "utf8")).toBe("Private notes.\n");
+  });
+
+  // INA-12's review: the retired name is looked at without following a link,
+  // and a folder a person keeps at that name is still left alone, as before,
+  // so the seed goes on to heal the managed files.
+  it("leaves a folder at the retired types file's name alone and still heals", async () => {
+    const dir = join(scratchDir("infinitary-personal-ws-"), "personal");
+    await seedPersonalWorkspace({ dir });
+    mkdirSync(join(dir, "firstmate-env.d.ts"));
+    writeFileSync(join(dir, "firstmate-env.d.ts", "notes.md"), "Mine.\n");
+    writeFileSync(join(dir, "AGENTS.md"), "edited\n");
+    const again = await seedPersonalWorkspace({ dir });
+    expect(again.healed).toEqual(["AGENTS.md"]);
+    expect(readFileSync(join(dir, "firstmate-env.d.ts", "notes.md"), "utf8")).toBe("Mine.\n");
   });
 
   // The Infinitary rename (step 8 of FI3-1780's plan): the workspace's

@@ -82,6 +82,7 @@ import {
   isFailedTurnEnd,
   rewriteTimedOutTurn,
 } from "./failedTurns";
+import { crewPiFileTools } from "./crewFileTools";
 import { fencedPiReadTools } from "./fencedTools";
 import { inputTokens, LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
 import {
@@ -1570,6 +1571,7 @@ async function openCoding(
   const resourceLoader = createCrewmateResourceLoader(spec.instructions.base, undefined, {
     runbookSkills,
     cwd: spec.cwd,
+    agentDir: deps.agentDir,
     ...(spec.noRepositorySkills ? { noRepositorySkills: true as const } : {}),
     ...(personal ? { personal } : {}),
   });
@@ -1620,6 +1622,12 @@ async function openCoding(
   // bash shadows Pi's blocking bash), so the builtin never competes.
   const customNames = new Set(customTools.map((tool) => tool.name));
   const builtins = spec.fenced ? [] : PI_CODING_BUILTINS.filter((name) => !customNames.has(name));
+  // Pi's own file tools stand in their builtins' place, each looking at a
+  // path outside the working copy in the outside-read helper before Pi
+  // touches it (crewFileTools.ts).
+  const fileTools = spec.fenced
+    ? []
+    : crewPiFileTools(spec.cwd).filter((tool) => !customNames.has(tool.name));
   const summaryBudget: { maxTokens: number | undefined } = { maxTokens: undefined };
   const observed = observeRequests(runtime, () => summaryBudget.maxTokens);
   const summaries = guardSummaries(observed.runtime, deps.summaryTimeoutMs);
@@ -1638,7 +1646,7 @@ async function openCoding(
     // The allowlist gates custom tools too: every custom tool must be named
     // here or it is silently disabled.
     tools: [...builtins, ...customTools.map((tool) => tool.name)],
-    customTools,
+    customTools: [...fileTools, ...customTools],
   });
   sentRequests.set(session, observed.requests);
   gatePiCalls(session, spec);

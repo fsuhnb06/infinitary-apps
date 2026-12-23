@@ -1,8 +1,16 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { readRunSettings } from "./runSettings";
+
+// The never-read places are a Mac's (docs/outside-reads.md); these tests run on any system.
+vi.mock("@core/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@core/platform")>()),
+  hostPlatform: () => "darwin",
+}));
+
+afterEach(() => vi.unstubAllEnvs());
 
 /**
  * The settings file a run names (docs/run.md, "A settings file"; INF-1228's
@@ -82,6 +90,35 @@ describe("a run's settings file", () => {
     expect(readRunSettings(join(dir, "infinitary.json"))).toMatchObject({
       ok: false,
       reason: "it is a folder, not a file",
+    });
+  });
+
+  // The task's goal: a path a person names outside the app's own folders is
+  // refused by its text or read in a helper; no helper starts this early.
+  it("refuses a file in a place never read by its text, before reading it", () => {
+    const home = realpathSync(scratchDir("infinitary-run-settings-home-"));
+    vi.stubEnv("HOME", home);
+    mkdirSync(join(home, "Downloads"));
+    const file = join(home, "Downloads", "infinitary.json");
+    writeFileSync(file, `${JSON.stringify({ path: HOMEBREW_AND_NVM })}\n`);
+    expect(readRunSettings(file)).toEqual({
+      ok: false,
+      file,
+      reason:
+        "it is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; move it to another folder",
+    });
+  });
+
+  // A folder in a place never read is refused by its text as the file is read,
+  // so the run ends with words that name it instead of starting without it.
+  it("refuses a folder in a place never read that its path names", () => {
+    const home = realpathSync(scratchDir("infinitary-run-settings-home-"));
+    vi.stubEnv("HOME", home);
+    const folder = join(home, "Documents", "bin");
+    const { file } = settingsFile(JSON.stringify({ path: ["/usr/bin", folder] }));
+    expect(readRunSettings(file)).toMatchObject({
+      ok: false,
+      reason: `"${folder}" in "path" is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; name a folder somewhere else`,
     });
   });
 });

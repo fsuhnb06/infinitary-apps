@@ -264,11 +264,13 @@ export class CardBrowserActions {
         `Card refused: browser_page opens a page from the project folder on ${HERE.this}, and this task runs on another computer. Emit the card without browser_page.`,
       );
     }
-    const here = projectPageFile(record.worktreeDir, path, "your working copy");
-    const there = "file" in here ? here : projectPageFile(folder, path);
-    if ("refusal" in here && "refusal" in there) {
+    const here = record.worktreeDir
+      ? projectPageFile(record.worktreeDir, path, "your working copy")
+      : undefined;
+    const there = here && "file" in here ? here : projectPageFile(folder, path);
+    if ("refusal" in there) {
       throw new Error(
-        `Card refused: browser_page found no page to open. ${here.refusal} ${there.refusal} Name the HTML file you built, relative to your working copy.`,
+        `Card refused: browser_page found no page to open. ${here && "refusal" in here ? `${here.refusal} ` : ""}${there.refusal} Name the HTML file you built, relative to your working copy.`,
       );
     }
     return { kind: "page", label: words, taskId, path };

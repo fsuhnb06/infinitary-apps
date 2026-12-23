@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "b2470237d2c45991"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
@@ -52,6 +52,8 @@ Die Zeile **Projekt hinzufügen** hat vier Schaltflächen:
 
 1. **Ordner auf diesem Computer** fügt einen Ordner hinzu, den du schon auf dem Computer hast, auf dem dein erster Offizier lebt.
    Auf einem Computer, der deinen ersten Offizier steuert, nennt die Option den Computer deines ersten Offiziers, etwa **Ordner auf Mac mini**, und nimmt den Pfad des Ordners dort.
+   Auf einem Mac wird ein Ordner in Dokumente, Schreibtisch, Downloads oder iCloud Drive abgelehnt, weil Infinitary sie nie liest; verschiebe das Projekt zuerst in einen anderen Ordner.
+   Auf einem Mac wird eine Datei oder ein Ordner an diesen Orten genauso abgelehnt, wenn du sie auf eine Karte legst, an eine andere Aufgabe übergibst, als Quelle eines gespeicherten Geheimnisses nutzt, als Verbindungsdatei wählst, ein Panel daraus hinzufügst oder sie von einem Panel aufbewahren lässt.
    Wenn der Ordner noch kein git nutzt, startet Infinitary dort git mit einem leeren ersten Commit.
 2. **Projekt auf GitHub**, **Projekt auf GitLab** oder **Projekt auf Bitbucket** klont ein Projekt von dort, wo es liegt.
    Wähl es unter **Deine Projekte auf GitHub**, such es mit **Projekt suchen** oder füg seinen Link ein.

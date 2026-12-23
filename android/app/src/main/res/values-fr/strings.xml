@@ -766,6 +766,8 @@
     <string name="bootOffRunAgain">Relancez cette commande pour l’arrêter.</string>
     <string name="bootOffStopRefusedLinux">Infinitary ne démarre plus au démarrage en tant que %2$s, mais systemd n’a pas arrêté l’exécution en cours : %1$s</string>
     <string name="bootOffStopRefusedMac">launchd n’a pas arrêté l’exécution d’Infinitary, il démarre donc toujours au démarrage en tant que %2$s : %1$s</string>
+    <string name="bootSettingsFolderNeverRead">« %1$s » dans « path » se trouve dans Documents, Bureau, Téléchargements ou iCloud Drive, qu’Infinitary ne lit jamais ; indiquez un dossier ailleurs</string>
+    <string name="bootSettingsNeverRead">il se trouve dans Documents, Bureau, Téléchargements ou iCloud Drive, qu’Infinitary ne lit jamais ; déplacez-le dans un autre dossier</string>
     <string name="cardAccountSwitchActiveMake">Activer %1$s</string>
     <string name="cardAccountSwitchActiveResumeRoom">%1$s dispose de quota maintenant. Le travail en attente y reprend.</string>
     <string name="cardAccountSwitchActiveRoom">%1$s a de l\'allocation maintenant. Les tâches déplacées commencent une nouvelle conversation là-bas.</string>
@@ -2944,6 +2946,9 @@
     <string name="integrationsMcpPolicyNone">La politique de votre organisation n’autorise aucun serveur MCP.</string>
     <string name="integrationsMcpPolicyOnly">La politique de votre organisation n’autorise que ces serveurs MCP : %1$s.</string>
     <string name="integrationsMcpPolicySetting">La politique de votre organisation n’autorise que les serveurs MCP listés, la ligne du programme ne peut donc pas définir %1$s.</string>
+    <string name="integrationsMcpProgramNeverRead">Infinitary ne lit jamais %1$s, car il se trouve dans Documents, Bureau, Téléchargements ou iCloud Drive, ou y mène. Déplacez le programme du serveur dans un autre dossier.</string>
+    <string name="integrationsMcpProgramNoAnswer">%1$s n’a pas répondu à temps, donc Infinitary ne l’a pas lu. macOS pose peut-être une question sur son dossier. Réessayez plus tard.</string>
+    <string name="integrationsMcpProgramNotLooked">Infinitary n’a pas pu examiner %1$s. Réessayez dans une minute.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s n’a pas laissé Infinitary s’enregistrer lui-même pour se connecter (statut %2$s). Il lui faut peut-être votre propre app : enregistrez-en une là-bas, puis connectez-vous avec son ID sous « Utiliser votre propre app » dans le formulaire de serveur MCP.</string>
     <string name="integrationsMcpRenewOperation">Renouveler la connexion à %1$s pour que ses outils continuent de fonctionner</string>
     <string name="integrationsMcpRenewReason">Infinitary renouvelle votre connexion à %1$s pour que ses outils continuent de fonctionner.</string>

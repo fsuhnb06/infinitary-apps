@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -132,5 +132,23 @@ describe("carryPanelInstructions", () => {
     expect(carried.state).toBe("left");
     expect(existsSync(join(dir, OLD_PANEL_INSTRUCTIONS_PATH))).toBe(true);
     expect((await git(dir, ["rev-list", "--count", "HEAD"])).trim()).toBe("1");
+  });
+
+  // INA-12: a crewmate can make the old file a link to one outside the
+  // workspace, which could sit in a folder macOS protects (a scratch folder
+  // stands in for it); nothing is read through it, and what it names stays.
+  it("carries nothing through a file that is a link out of the workspace", async () => {
+    const dir = scratchDir("infinitary-panel-instructions-");
+    const outside = scratchDir("infinitary-panel-instructions-documents-");
+    writeFileSync(join(outside, "SKILL.md"), OLD_FILE);
+    const path = join(dir, OLD_PANEL_INSTRUCTIONS_PATH);
+    mkdirSync(dirname(path), { recursive: true });
+    symlinkSync(join(outside, "SKILL.md"), path);
+    const knowledge = knowledgeAt();
+    expect(
+      await carryPanelInstructions({ workspaceDir: dir, scope: PERSONAL.id, knowledge }),
+    ).toEqual({ state: "absent" });
+    expect(texts(knowledge)).toEqual([]);
+    expect(readFileSync(join(outside, "SKILL.md"), "utf8")).toBe(OLD_FILE);
   });
 });

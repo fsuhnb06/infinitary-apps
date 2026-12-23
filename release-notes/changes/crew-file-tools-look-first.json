@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crew-file-tools-look-first",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate reading a file outside its project can no longer freeze the app",
+      "body": "When a crewmate on a subscription other than Claude or Antigravity reads, edits, searches or lists a file or folder outside its project, the app now looks at it first in a separate step that stops after 3 seconds, so a folder macOS holds no longer freezes the app; the crewmate is told the folder did not answer. On a Mac, a file in Documents, Desktop, Downloads or iCloud Drive is refused, as other reads there are.",
+      "noPicture": "This changes what happens while a crewmate's file read waits, not how any view looks.",
+      "noDocsSite": "No page covers what a crewmate reads outside its own working copy.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

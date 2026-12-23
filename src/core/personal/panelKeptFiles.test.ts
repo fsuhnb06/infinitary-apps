@@ -10,12 +10,18 @@ import {
   truncateSync,
   writeFileSync,
 } from "node:fs";
-import { realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CARD_FILE_PIECE_BYTES } from "@shared/cardFiles";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MOVING_BOX_MP4 } from "../../../tests/helpers/mp4Fixture";
+import type { OutsideOrder } from "../outsideReads/outsideOps";
+import {
+  OutsideReader,
+  type OutsideRun,
+  outsideReaderInUse,
+  setOutsideReader,
+} from "../outsideReads/outsideReader";
 import { HANDOVER_FILE_BYTES } from "../tasks/handoverFiles";
 import { PanelKeptFiles } from "./panelKeptFiles";
 
@@ -27,13 +33,6 @@ import { PanelKeptFiles } from "./panelKeptFiles";
  * own bytes; it copies the file into that panel's kept files, named by its
  * sha256; and the copies go when the panel is removed and with the purge.
  */
-
-// Lets a test swap a file at the moment its path is resolved, a moment no
-// test can otherwise time against the real file system.
-vi.mock("node:fs/promises", async (importOriginal) => {
-  const real = await importOriginal<typeof import("node:fs/promises")>();
-  return { ...real, realpath: vi.fn(real.realpath) };
-});
 
 const REPORT = readFileSync("tests/fixtures/pdf/boiler-service-report.pdf");
 const RECORDING = readFileSync(MOVING_BOX_MP4);
@@ -138,24 +137,31 @@ describe("keeping a file for a panel's pages to show", () => {
     expect(folder("reports")).toEqual([]);
   });
 
+  // The copy is bound to the file the helper looked at, so a file that takes
+  // the name after the helper's answer is refused, never kept unlooked.
   it("refuses a file swapped for another after it was looked at", async () => {
     const store = kept();
     const named = file("boiler.pdf", REPORT);
     const other = file("other.mp4", RECORDING);
-    const original = vi.mocked(realpath).getMockImplementation() as typeof realpath;
-    // The first time the path is resolved, after its look, another file takes its name.
+    const before = outsideReaderInUse();
     let swapped = false;
-    vi.mocked(realpath).mockImplementation(((path: string, ...rest: never[]) => {
-      if (path === named && !swapped) {
-        swapped = true;
-        renameSync(other, named);
+    class SwapsAfterLook extends OutsideReader {
+      override async read(order: OutsideOrder): Promise<OutsideRun> {
+        const run = await super.read(order);
+        if (order.op === "inspect" && order.path === named) {
+          renameSync(other, named);
+          swapped = true;
+        }
+        return run;
       }
-      return original(path, ...rest);
-    }) as typeof realpath);
+    }
+    setOutsideReader(new SwapsAfterLook());
     try {
-      await expect(store.keep("reports", named)).rejects.toThrow("changed while it was looked at");
+      await expect(store.keep("reports", named)).rejects.toThrow(
+        `Not kept: ${named} changed while it was being read; ask for it again.`,
+      );
     } finally {
-      vi.mocked(realpath).mockImplementation(original);
+      setOutsideReader(before);
     }
     expect(swapped).toBe(true);
     expect(folder("reports")).toEqual([]);

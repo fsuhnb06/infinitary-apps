@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { chmod, copyFile, mkdir, readdir, realpath, rename, rm, stat } from "node:fs/promises";
+import { chmod, copyFile, mkdir, readdir, rename, rm, stat } from "node:fs/promises";
 import { basename, extname, isAbsolute, join } from "node:path";
 import { HANDOVER_FILE_NAME, type HandoverFile } from "@shared/work";
+import { namedPath } from "../outsideReads/namedPath";
 
 /**
  * Files one task hands another (INF-992, direction B): a crewmate names
@@ -79,11 +80,13 @@ export async function keepHandoverFiles(
   const kept: HandoverFile[] = [];
   for (const path of paths) {
     if (!isAbsolute(path)) throw new Error(`Hand on files by absolute path: ${path} is not one.`);
-    const real = await realpath(path).catch(() => {
-      throw new Error(`There is no file at ${path} to hand on.`);
-    });
+    // A refusal (a place never read, or one that did not answer) says so in its own words.
+    const found = await namedPath(path);
+    if (!found) throw new Error(`There is no file at ${path} to hand on.`);
+    const { real } = found;
+    if (found.type !== "file")
+      throw new Error(`${path} is not a file; hand on files, never a folder.`);
     const info = await stat(real);
-    if (!info.isFile()) throw new Error(`${path} is not a file; hand on files, never a folder.`);
     if (info.size === 0) throw new Error(`${path} is empty, so there is nothing to hand on.`);
     if (info.size > HANDOVER_FILE_BYTES)
       throw new Error(`${path} is larger than 1 GB, the most one handed file may be.`);

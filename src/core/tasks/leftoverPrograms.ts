@@ -13,6 +13,7 @@ import {
   type TaskStop,
 } from "@shared/leftoverPrograms";
 import { hostEnv } from "../hostEnv";
+import { namedPath } from "../outsideReads/namedPath";
 import { windowsBash } from "../pi/windowsBash";
 import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
 import { endHolder, findFolderHolders, type HolderOptions } from "../placed/folderHolders";
@@ -64,8 +65,15 @@ export type LeftoverSweep = {
  * commands run and the stop was written (`windowsBash`), and one that runs
  * past its time ends with every program under it (`taskkill /T`).
  */
-export function runStop(stop: TaskStop, fallbackCwd: string, timeMs: number): Promise<StopOutcome> {
-  const cwd = stop.cwd && existsSync(stop.cwd) ? stop.cwd : fallbackCwd;
+export async function runStop(
+  stop: TaskStop,
+  fallbackCwd: string,
+  timeMs: number,
+): Promise<StopOutcome> {
+  // The registered folder is the crewmate's word: a helper looks at it first, since
+  // starting a program in a folder macOS holds waits on that folder.
+  const registered = stop.cwd ? await namedPath(stop.cwd).catch(() => undefined) : undefined;
+  const cwd = registered?.type === "folder" ? stop.cwd : undefined;
   const windows = hostPlatform() === "win32";
   const ownGroup = !windows;
   const bash = windows ? windowsBash() : undefined;
@@ -81,7 +89,7 @@ export function runStop(stop: TaskStop, fallbackCwd: string, timeMs: number): Pr
     try {
       child = spawn(bash ?? stop.command, bash ? ["-c", stop.command] : [], {
         shell: !bash,
-        cwd: existsSync(cwd) ? cwd : undefined,
+        cwd: cwd ?? (existsSync(fallbackCwd) ? fallbackCwd : undefined),
         env: hostEnv(),
         stdio: "ignore",
         detached: ownGroup,

@@ -40,6 +40,7 @@ import { captureDockedPanel } from "./panelCapture";
 import { createPanelProcessSpawner } from "./panelProcess";
 import { createProgramProcessSpawner } from "./programProcess";
 import { createSecretRecoveryDialogs } from "./secretRecoveryDialogs";
+import { createOutsideReadProcessSpawner } from "./outsideReadProcess";
 import { createSetAsideProcessSpawner } from "./setAsideProcess";
 import { createSqlProcessSpawner } from "./sqlProcess";
 import { createTaskBrowserHost } from "./taskBrowser";
@@ -92,6 +93,8 @@ export type ElectronHostOptions = {
   panelProcessPath?: string | undefined;
   /** The built `setAsideProcess` entry: the process one file the files command copies is set aside in. */
   setAsideProcessPath?: string | undefined;
+  /** The built `outsideReadProcess` entry: the process one read outside the app's own folders runs in. */
+  outsideReadProcessPath?: string | undefined;
   /** The Linux autostart entry's name: this run's data folder's name (`startAtLoginFor`). */
   autostartName?: string | undefined;
   /** The flavor of this run's folders (../workContext.ts `ownRunFlavor`), when the window knows it. */
@@ -207,6 +210,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     programProcessPath,
     panelProcessPath,
     setAsideProcessPath,
+    outsideReadProcessPath,
     openWindow,
   } = options;
   const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
@@ -407,6 +411,9 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     ...(panelProcessPath ? { panelProcess: createPanelProcessSpawner(panelProcessPath) } : {}),
     ...(setAsideProcessPath
       ? { setAsideProcess: createSetAsideProcessSpawner(setAsideProcessPath) }
+      : {}),
+    ...(outsideReadProcessPath
+      ? { outsideReadProcess: createOutsideReadProcessSpawner(outsideReadProcessPath) }
       : {}),
   };
 }

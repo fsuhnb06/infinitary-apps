@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "중지하려면 이 명령을 다시 실행하세요.",
   "bootOffStopRefusedLinux": "Infinitary가 더 이상 {user}(으)로 부팅 시 시작되지 않지만, systemd가 지금 실행 중인 작업을 중지하지 않았습니다: {reason}",
-  "bootOffStopRefusedMac": "launchd가 Infinitary 실행을 중지하지 않아 여전히 {user}(으)로 부팅 시 시작됩니다: {reason}"
+  "bootOffStopRefusedMac": "launchd가 Infinitary 실행을 중지하지 않아 여전히 {user}(으)로 부팅 시 시작됩니다: {reason}",
+  "bootSettingsFolderNeverRead": "\"path\"에 있는 \"{folder}\" 폴더는 문서, 데스크탑, 다운로드, iCloud Drive 중 한 곳에 있어 Infinitary가 읽지 않아요. 다른 곳의 폴더를 지정하세요",
+  "bootSettingsNeverRead": "문서, 데스크탑, 다운로드, iCloud Drive 중 한 곳에 있어 Infinitary가 읽지 않아요. 다른 폴더로 옮기세요"
 }

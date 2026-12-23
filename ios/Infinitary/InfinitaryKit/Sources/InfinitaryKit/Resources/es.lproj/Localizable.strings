@@ -608,6 +608,8 @@
 "bootOffRunAgain" = "Vuelve a ejecutar esto para detenerla.";
 "bootOffStopRefusedLinux" = "Infinitary ya no se inicia al arrancar como %2$@, pero systemd no detuvo la ejecución en curso: %1$@";
 "bootOffStopRefusedMac" = "launchd no detuvo la ejecución de Infinitary, así que sigue iniciándose al arrancar como %2$@: %1$@";
+"bootSettingsFolderNeverRead" = "\"%1$@\" en \"path\" está en Documentos, Escritorio, Descargas o iCloud Drive, que Infinitary nunca lee; indica una carpeta en otro lugar";
+"bootSettingsNeverRead" = "está en Documentos, Escritorio, Descargas o iCloud Drive, que Infinitary nunca lee; muévelo a otra carpeta";
 "cardAccountSwitchActiveMake" = "Activar %1$@";
 "cardAccountSwitchActiveResumeRoom" = "%1$@ tiene saldo ahora. El trabajo en espera continúa allí.";
 "cardAccountSwitchActiveRoom" = "%1$@ tiene asignación ahora. Las tareas movidas comienzan una nueva conversación allí.";
@@ -2451,6 +2453,9 @@
 "integrationsMcpPolicyNone" = "La política de tu organización no permite ningún servidor MCP.";
 "integrationsMcpPolicyOnly" = "La política de tu organización solo permite estos servidores MCP: %1$@.";
 "integrationsMcpPolicySetting" = "La política de tu organización solo permite servidores MCP de su lista, así que la línea del programa no puede definir %1$@.";
+"integrationsMcpProgramNeverRead" = "Infinitary nunca lee %1$@, porque está en Documentos, Escritorio, Descargas o iCloud Drive, o lleva allí. Mueve el programa del servidor a otra carpeta.";
+"integrationsMcpProgramNoAnswer" = "%1$@ no respondió a tiempo, así que Infinitary no lo leyó. Puede que macOS esté preguntando por su carpeta; inténtalo más tarde.";
+"integrationsMcpProgramNotLooked" = "Infinitary no pudo revisar %1$@. Inténtalo de nuevo en un minuto.";
 "integrationsMcpRegistrationRejected" = "%1$@ no dejó que Infinitary se registrara solo para iniciar sesión (estado %2$@). Puede que necesite una app propia: registra una ahí y luego conéctate con su ID en «Usar una app propia» del formulario de servidor MCP.";
 "integrationsMcpRenewOperation" = "Renovar el inicio de sesión en %1$@ para que sus herramientas sigan funcionando";
 "integrationsMcpRenewReason" = "Infinitary renueva tu inicio de sesión en %1$@ para que sus herramientas sigan funcionando.";

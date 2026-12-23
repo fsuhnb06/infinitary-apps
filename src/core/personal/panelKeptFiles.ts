@@ -1,15 +1,5 @@
 import { randomBytes } from "node:crypto";
-import {
-  lstat,
-  mkdir,
-  open,
-  readdir,
-  readFile,
-  realpath,
-  rename,
-  rm,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, open, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join } from "node:path";
 import { CARD_FILE_PIECE_BYTES, type CardFilePiece } from "@shared/cardFiles";
 import type { PanelKeptFile } from "@shared/personal/contracts";
@@ -22,8 +12,8 @@ import {
   withinViewLimit,
 } from "@shared/viewableFiles";
 import { z } from "zod";
-import { isProtectedFile, setAsideThrough } from "../files/fileReach";
-import { FileRefusal, sameFile } from "../files/setAside";
+import { inspectCardFile, setAsideThrough } from "../files/fileReach";
+import { FileRefusal } from "../files/setAside";
 import type { HostChildSpawner } from "../host";
 import { HANDOVER_FILE_BYTES, sha256OfFile } from "../tasks/handoverFiles";
 
@@ -118,29 +108,33 @@ export class PanelKeptFiles {
     if (typeof path !== "string" || !isAbsolute(path))
       throw new Error("Not kept: name the file by its absolute path on this computer.");
     const shown = shownName(path, name);
-    const looked = await lstat(path).catch(() => undefined);
-    if (!looked) throw new Error(`Not kept: there is no file at ${path}.`);
-    if (looked.isSymbolicLink())
+    // A helper looks at the named path first, so a folder macOS holds never holds this process.
+    const inspected = await inspectCardFile(path, this.options.protectedPlaces).catch((error) => {
+      throw new Error(
+        `Not kept: ${path} could not be read: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    });
+    if (!inspected) throw new Error(`Not kept: there is no file at ${path}.`);
+    if (inspected.linked)
       throw new Error(`Not kept: ${path} is a link; keep the file it points to by its own path.`);
-    if (looked.isDirectory())
+    if (inspected.type === "folder")
       throw new Error(`Not kept: ${path} is a folder; keep one file at a time.`);
-    if (!looked.isFile()) throw new Error(`Not kept: ${path} is not a file.`);
-    if (await isProtectedFile(path, this.options.protectedPlaces))
+    if (inspected.type !== "file") throw new Error(`Not kept: ${path} is not a file.`);
+    if (inspected.protected)
       throw new Error(
         `Not kept: ${path} holds the app's own sign-ins or keys, which a panel never keeps.`,
       );
-    if (looked.size === 0)
+    if (inspected.size === 0)
       throw new Error(`Not kept: ${path} is empty, so there is nothing to show.`);
-    if (looked.size > this.maxFileBytes)
+    if (inspected.size > this.maxFileBytes)
       throw new Error(`Not kept: ${path} is larger than 1 GB, the most one kept file may be.`);
-    // A folder above it may be a link: the copy is bound to the file it reaches,
-    // which must be the very file looked at, so a link swapped in since is refused.
-    const file = await realpath(path).catch(() => undefined);
-    const checked = file ? await lstat(file).catch(() => undefined) : undefined;
-    if (!file || !checked || !sameFile(checked, looked))
-      throw new Error(`Not kept: ${path} changed while it was looked at; keep it again.`);
+    // Neither the named path nor the real one is looked at here: a folder above
+    // either may be a link swapped in since the helper's answer. The set-aside
+    // step opens the real path the helper answered and refuses any file but the
+    // one it looked at (`openChecked`).
+    const { real: file, dev, ino } = inspected;
     return this.serial(slice, () =>
-      this.copyIn(slice, { path, file, checked: { dev: checked.dev, ino: checked.ino } }, shown),
+      this.copyIn(slice, { path, file, checked: { dev, ino } }, shown),
     );
   }
 

@@ -788,7 +788,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       // it swapped out instead.
       if (this.asked === undefined && recorded) this.asked = this.record.swappedFrom(this.id);
       const project = await this.projectResources();
-      const folder = recorded ? this.shellFolder() : undefined;
+      const folder = recorded ? await this.shellFolder() : undefined;
       const read = await readClaudeWorkSettings(this.deps.resolveWorkSettings, configDir);
       const policy = this.bypassRefused ? { ...read, bypassOff: true } : read;
       const role: ClaudeModeRole = this.spec.builtins === "coding" ? "crew" : "app-tools";
@@ -935,7 +935,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * Where a resumed coding session's shell goes back to (`claudeShellFolder.ts`).
    * Not on Windows: its shell's handling of the quoted folder is unmeasured.
    */
-  private shellFolder(): string | undefined {
+  private async shellFolder(): Promise<string | undefined> {
     if (this.spec.builtins !== "coding" || hostPlatform() === "win32") return undefined;
     const transcript = this.record.clientTranscript(this.id);
     return transcript ? folderToRestore(lastRecordedFolder(transcript), this.spec.cwd) : undefined;

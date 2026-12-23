@@ -340,7 +340,7 @@ export class FileRouter {
     const split = splitTarget(target);
     if (!split)
       throw new Refused(
-        `Name a computer and a path, such as ${HOME_ALIAS}:~/Documents; run ${FILES_COMMAND} for the computers' names.`,
+        `Name a computer and a path, such as ${HOME_ALIAS}:~/projects; run ${FILES_COMMAND} for the computers' names.`,
       );
     const source = this.source(split.computer);
     if (source.id === this.options.machineOf(taskId))

@@ -1,8 +1,9 @@
 import { realpath, stat } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
+import { NamedPathRefusal } from "../outsideReads/namedPath";
 import type { BrokerInput, ProgramFacts, SecretBroker } from "./brokers";
 import { canonical, sha256 } from "./custody";
-import { digestFile, regularFile, scriptInterpreter } from "./recipient";
+import { digestFile, namedFile, regularFile, scriptInterpreter } from "./recipient";
 
 /**
  * A consumer's program as it would start it (docs/secrets.md, "Programs that
@@ -35,7 +36,8 @@ const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
  * MCP server over its pipes, where a protected launch would own the whole
  * run. The facts bind the program and the interpreter its `#!` line names by
  * real path and digest, each argument naming a regular file by its real
- * path, the arguments, the folder, and which variable gets which secret;
+ * path (one in a place never read is left unbound, as one naming no file is),
+ * the arguments, the folder, and which variable gets which secret;
  * each is checked again right before the start. `start` is a code capability supplied at
  * composition: it receives the values in the program's environment, starts
  * it through the consumer's own transport and answers its handle, which only
@@ -45,7 +47,7 @@ const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
  */
 export function programSecretBroker<T>(options: {
   id: string;
-  resolve(input: BrokerInput): BoundProgram | undefined;
+  resolve(input: BrokerInput): BoundProgram | undefined | Promise<BoundProgram | undefined>;
   start(program: {
     program: string;
     args: string[];
@@ -58,7 +60,7 @@ export function programSecretBroker<T>(options: {
     id: options.id,
     givenWithProgram: true,
     async prepare(input) {
-      const resolved = options.resolve(structuredClone(input));
+      const resolved = await options.resolve(structuredClone(input));
       if (!resolved) return undefined;
       const bound = structuredClone(resolved);
       const variables = Object.keys(bound.keys);
@@ -144,7 +146,12 @@ async function bindProgram(
     if (interpreter) files.set(interpreter.path, interpreter.sha256);
     const inputs: ProgramFacts["inputs"] = [];
     for (const [offset, arg] of bound.args.entries()) {
-      const file = await regularFile(resolve(cwd, arg));
+      // An argument in a place never read starts as written and is left unbound, as one that
+      // names no file is: refusing would leave the person only the key in plain text on the line.
+      const file = await namedFile(resolve(cwd, arg)).catch((error: unknown) => {
+        if (error instanceof NamedPathRefusal && error.reason === "never") return undefined;
+        throw error;
+      });
       if (file) inputs.push({ index: offset + 1, path: file });
     }
     const facts: ProgramFacts = {

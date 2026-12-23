@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
 import { delimiter, isAbsolute, resolve } from "node:path";
+import { droppedPlaceOf, guardFor } from "@core/outsideReads/droppedPlaces";
+import { homeFolder } from "@core/outsideReads/homeFolder";
+import * as m from "@shared/i18n/messages.generated";
 
 /**
  * The settings file a run names (`<app> run --settings <file>`, docs/run.md;
@@ -24,10 +27,20 @@ const KNOWN = new Set(["path"]);
 /**
  * Reads the file `file` names, relative to `cwd` when it is not a full path.
  * Each reason is part of one sentence that names the file (`RUN_WORDS.settings`).
+ *
+ * The file is read before the app is ready, when no outside-read helper (a
+ * utility process) can start yet, so a path in a place never read is refused
+ * by its text, never read here (docs/outside-reads.md). So is a folder its
+ * `path` names there, so the starter hears at once which folder to change;
+ * the core looks at every folder in a helper before a program search walks
+ * it (`lookAtSettingsPath`, src/core/hostEnv.ts).
  */
 export function readRunSettings(file: string, cwd: string = process.cwd()): RunSettingsReading {
   const full = resolve(cwd, file);
   const refuse = (reason: string): RunSettingsReading => ({ ok: false, file: full, reason });
+  const { dropped, caseInsensitive } = guardFor(homeFolder());
+  if (droppedPlaceOf(full, dropped, caseInsensitive) !== undefined)
+    return refuse(m.bootSettingsNeverRead());
   let text: string;
   try {
     text = readFileSync(full, "utf8");
@@ -62,6 +75,9 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
     }
     if (!isAbsolute(entry)) {
       return refuse(`"${entry}" in "path" is not a full folder path, such as /opt/homebrew/bin`);
+    }
+    if (droppedPlaceOf(entry, dropped, caseInsensitive) !== undefined) {
+      return refuse(m.bootSettingsFolderNeverRead({ folder: entry }));
     }
   }
   return { ok: true, file: full, settings: { path: path as string[] } };

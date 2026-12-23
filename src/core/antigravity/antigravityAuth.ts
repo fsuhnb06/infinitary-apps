@@ -30,7 +30,7 @@ import {
   versionAtLeast,
   versionOf,
 } from "./acpReading";
-import { antigravityAppFound, resolveAgyExecutable } from "./agyExecutable";
+import { agyAnswered, antigravityAppFound, resolveAgyExecutable } from "./agyExecutable";
 import {
   ANTIGRAVITY_TIER_FILE,
   buildAgyFolderLaunch,
@@ -230,6 +230,7 @@ export class AntigravityAuthBackend implements AccountBackend {
   async login(request: AccountLoginRequest): Promise<void> {
     if (request.type !== "oauth") throw new Error(ANTIGRAVITY_LOGIN_WORDS.keyRefused);
     const env = this.env();
+    await agyAnswered(env);
     const program = this.program(env);
     if (!program) throw new Error(antigravityMissingText());
     this.signingIn += 1;
@@ -433,6 +434,7 @@ export class AntigravityAuthBackend implements AccountBackend {
    */
   async checkOffers(account: AccountRef): Promise<OfferCheck> {
     const env = this.env();
+    await agyAnswered(env);
     const program = this.program(env);
     if (!program) return { outcome: "skipped", why: "missing" };
     if (this.signingIn > 0) return { outcome: "skipped", why: "signing-in" };
@@ -575,6 +577,7 @@ export class AntigravityAuthBackend implements AccountBackend {
     const geminiDir = readAntigravityFolder(account.dir);
     if (!geminiDir) return { login: "kept" };
     const env = this.env();
+    await agyAnswered(env);
     const program = this.program(env);
     // One more hard link held across ACP logout, so the wipe empties it even
     // if logout fails or unlinks the account's own token path.

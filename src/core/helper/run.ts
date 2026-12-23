@@ -79,6 +79,7 @@ import {
   ReachListener,
 } from "../homeMove/reach";
 import { hostEnv } from "../hostEnv";
+import { OutsideReader, setOutsideReader } from "../outsideReads/outsideReader";
 import { startCrewWatch } from "../placed/crewWatch";
 import { diskPausesAt } from "../placed/diskPauses";
 import { readAutoRestart, withAutomatic } from "../placed/fseventsdAutoRestart";
@@ -409,6 +410,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // another computer (docs/files.md), with the app's sign-ins and keys
   // refused here and in the app data folder this one sits in.
   const filesHome = hostEnv().HOME ?? homedir();
+  const outside = new OutsideReader({ spawner: options.outsideReadProcess });
+  // Every named-path look in this process (`namedPath`) stops at 3 seconds with this reader.
+  if (options.outsideReadProcess) setOutsideReader(outside);
   const files = new FileReach({
     home: filesHome,
     protectedPlaces: protectedPlaces({
@@ -418,6 +422,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     }),
     stagingDir: join(dataDir, "file-reach"),
     ...(options.setAsideProcess ? { setAsideProcess: options.setAsideProcess } : {}),
+    outside,
   });
   let name = joined.name;
   let onHomeMac = joined.grant.onHomeMac ?? null;

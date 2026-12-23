@@ -608,6 +608,8 @@
 "bootOffRunAgain" = "Uruchom to ponownie, aby je zatrzymać.";
 "bootOffStopRefusedLinux" = "Infinitary nie uruchamia się już przy starcie systemu jako %2$@, ale systemd nie zatrzymał trwającego teraz uruchomienia: %1$@";
 "bootOffStopRefusedMac" = "launchd nie zatrzymał uruchomienia Infinitary, więc aplikacja nadal uruchamia się przy starcie systemu jako %2$@: %1$@";
+"bootSettingsFolderNeverRead" = "\"%1$@\" w \"path\" jest w Dokumentach, na Biurku, w Pobranych albo w iCloud Drive, których Infinitary nigdy nie czyta; wskaż folder w innym miejscu";
+"bootSettingsNeverRead" = "jest w Dokumentach, na Biurku, w Pobranych albo w iCloud Drive, których Infinitary nigdy nie czyta; przenieś go do innego folderu";
 "cardAccountSwitchActiveMake" = "Ustaw konto %1$@ jako aktywne";
 "cardAccountSwitchActiveResumeRoom" = "Konto %1$@ ma teraz wolny limit. Czekająca praca będzie tam kontynuowana.";
 "cardAccountSwitchActiveRoom" = "Konto %1$@ ma teraz wolny limit. Przeniesione zadania zaczynają tam nową rozmowę.";
@@ -2451,6 +2453,9 @@
 "integrationsMcpPolicyNone" = "Zasady twojej organizacji nie zezwalają na żaden serwer MCP.";
 "integrationsMcpPolicyOnly" = "Zasady twojej organizacji zezwalają tylko na te serwery MCP: %1$@.";
 "integrationsMcpPolicySetting" = "Zasady twojej organizacji zezwalają tylko na wymienione serwery MCP, więc wiersz programu nie może ustawić: %1$@.";
+"integrationsMcpProgramNeverRead" = "Infinitary nigdy nie czyta %1$@, bo jest w Dokumentach, na Biurku, w Pobranych albo w iCloud Drive, albo prowadzi tam. Przenieś program serwera do innego folderu.";
+"integrationsMcpProgramNoAnswer" = "%1$@ nie odpowiedział na czas, więc Infinitary go nie przeczytał. macOS może pytać o jego folder; spróbuj ponownie później.";
+"integrationsMcpProgramNotLooked" = "Infinitary nie mógł sprawdzić %1$@. Spróbuj ponownie za minutę.";
 "integrationsMcpRegistrationRejected" = "Serwer %1$@ nie pozwolił Infinitary zarejestrować się samodzielnie na potrzeby logowania (status %2$@). Być może potrzebna jest własna aplikacja: zarejestruj ją tam, a potem połącz się, podając jej identyfikator w sekcji „Użyj własnej aplikacji” w formularzu serwera MCP.";
 "integrationsMcpRenewOperation" = "Odnów logowanie do serwera %1$@, aby jego narzędzia nadal działały";
 "integrationsMcpRenewReason" = "Infinitary odnawia twoje logowanie do serwera %1$@, aby jego narzędzia nadal działały.";

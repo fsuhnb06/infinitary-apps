@@ -1,5 +1,5 @@
 import { execFile, spawn } from "node:child_process";
-import { accessSync, constants, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join } from "node:path";
 import { withoutAwsEnvironment } from "@shared/awsEnvironment";
@@ -9,7 +9,15 @@ import { returnsToLoopback } from "@shared/signIns";
 import { hostEnv, loginPathCapture } from "../hostEnv";
 import { unpackedAsarPath } from "../plainFs";
 import { hostPlatform, hostPlatformProfile } from "../platform";
-import { homeFolders } from "../userBin";
+import {
+  foldersListed,
+  homeFolders,
+  isExecutable,
+  programLooksBegun,
+  programsAnswered,
+  settingsFolderNames,
+  settingsProgramLook,
+} from "../userBin";
 import { isDefaultClaudeConfigDir } from "./claudeQuota";
 
 /**
@@ -150,11 +158,13 @@ function wingetPackageDirs(root: string): string[] {
 }
 
 function nodeVersionDirs(root: string): string[] {
-  let names: string[];
-  try {
-    names = readdirSync(root);
-  } catch {
-    return [];
+  let names = settingsFolderNames(root);
+  if (names === undefined) {
+    try {
+      names = readdirSync(root);
+    } catch {
+      return [];
+    }
   }
   return names
     .filter((name) => /^v?\d+\.\d+\.\d+$/.test(name))
@@ -192,36 +202,23 @@ export function resolveClaudeExecutable(
     if (isExecutable(cachedExecutable)) return cachedExecutable;
     cachedExecutable = undefined;
   }
-  const homes = options.homes ?? knownClaudeHomes(env);
   const found =
-    homes.flatMap(clientsIn).find(isExecutable) ??
-    findOnPath(env) ??
+    clientCandidates(env, options).find(isExecutable) ??
     (shellFound !== undefined && isExecutable(shellFound) ? shellFound : undefined);
   if (options.homes === undefined && found !== undefined) cachedExecutable = found;
   return found;
 }
 
-function findOnPath(env: NodeJS.ProcessEnv): string | undefined {
-  for (const entry of (env.PATH ?? "").split(delimiter)) {
-    if (!entry) continue;
-    const found = clientsIn(entry).find(isExecutable);
-    if (found !== undefined) return found;
-  }
-  return undefined;
+/** Each file the locator tries but a login shell's answer, in its order: the known homes', then each search path folder's. */
+function clientCandidates(env: NodeJS.ProcessEnv, options: ResolveClaudeOptions): string[] {
+  const homes = options.homes ?? knownClaudeHomes(env);
+  const onPath = (env.PATH ?? "").split(delimiter).filter(Boolean);
+  return [...homes, ...onPath].flatMap(clientsIn);
 }
 
 /** The client's own file in a folder, then the one an npm global install keeps under it. */
 function clientsIn(dir: string): string[] {
   return [join(dir, hostPlatform() === "win32" ? "claude.exe" : "claude"), join(dir, NPM_CLIENT)];
-}
-
-function isExecutable(path: string): boolean {
-  try {
-    accessSync(path, constants.X_OK);
-    return statSync(path).isFile();
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -239,7 +236,7 @@ export async function primeClaudeExecutable(
   env: NodeJS.ProcessEnv = hostEnv(),
   options: ResolveClaudeOptions = {},
 ): Promise<string | undefined> {
-  const found = resolveClaudeExecutable(env, options);
+  const found = await resolveAnswered(env, options);
   if (found !== undefined || settingFrom(env, "CLAUDE_CLI")?.trim()) return found;
   if (hostPlatform() === "win32" || loginPathCapture()?.source === "settings") return undefined;
   if (Date.now() - shellFailedAt < SHELL_LOOKUP_RETRY_MS) return undefined;
@@ -254,6 +251,36 @@ export async function primeClaudeExecutable(
     return path;
   });
   return shellLookup;
+}
+
+/**
+ * `resolveClaudeExecutable` for a caller that can wait. In a run whose
+ * settings file named the folders, a helper begun after this call first
+ * lists the Node version folder below one (`foldersListed`) and answers for
+ * each candidate in them (`programsAnswered`), the override's file as it is
+ * started included, and the search starts over in its order, so a client no
+ * look had answered for yet is neither missed nor passed over for a later one
+ * a search remembered meanwhile.
+ */
+async function resolveAnswered(
+  env: NodeJS.ProcessEnv,
+  options: ResolveClaudeOptions,
+): Promise<string | undefined> {
+  if (loginPathCapture()?.source === "settings") {
+    const after = programLooksBegun();
+    const override = settingFrom(env, "CLAUDE_CLI")?.trim();
+    if (override) await programsAnswered([unpackedAsarPath(override) ?? override], after);
+    else {
+      if (options.homes === undefined)
+        await foldersListed(
+          homeFolders(env).map((home) => join(home, ".nvm", "versions", "node")),
+          after,
+        );
+      await programsAnswered(clientCandidates(env, options), after);
+      if (options.homes === undefined) cachedExecutable = undefined;
+    }
+  }
+  return resolveClaudeExecutable(env, options);
 }
 
 function lookupThroughLoginShell(env: NodeJS.ProcessEnv): Promise<string | undefined> {
@@ -334,20 +361,42 @@ export const readClaudeClientVersion: ReadClientVersion = (executable) =>
 
 /**
  * The installed client's version, read once per build of the binary: the
- * cache key is the file's identity, so the client's own updater (which
- * replaces the file behind the symlink) invalidates it. A failed read is
- * not remembered.
+ * cache key is the file's identity (`clientIdentity`), so the client's own
+ * updater (which replaces the file behind the symlink) invalidates it. A
+ * failed read is not remembered, and a client that is no program now has
+ * no version.
  */
 export async function claudeClientVersion(
   executable: string,
   read: ReadClientVersion = readClaudeClientVersion,
 ): Promise<string | undefined> {
-  const key = fileIdentity(executable);
+  const identity = await clientIdentity(executable);
+  return identity === undefined ? undefined : versionOf(executable, identity, read);
+}
+
+async function versionOf(
+  executable: string,
+  key: string,
+  read: ReadClientVersion,
+): Promise<string | undefined> {
   const cached = versionCache.get(executable);
   if (cached && cached.key === key) return cached.version;
   const version = await read(executable);
   if (version !== undefined) versionCache.set(executable, { key, version });
   return version;
+}
+
+/**
+ * Which file the client's path reaches now. One in a folder a run's settings
+ * file names may since lead into a place never read, so a helper looks at it
+ * again (`settingsProgramLook`) and the engine never does; nothing when that
+ * look finds no program there. A look begun after the `after`th serves
+ * (`programLooksBegun`).
+ */
+async function clientIdentity(executable: string, after?: number): Promise<string | undefined> {
+  const looked = await settingsProgramLook(executable, after);
+  if (looked === undefined) return fileIdentity(executable);
+  return looked.runs ? looked.identity : undefined;
 }
 
 function fileIdentity(path: string): string {
@@ -381,12 +430,15 @@ export async function checkClaudeClient(
   env: NodeJS.ProcessEnv = hostEnv(),
   options: CheckClaudeClientOptions = {},
 ): Promise<ClaudeClientCheck> {
+  // The search below asks a helper about the client after this, so its answer serves the identity too.
+  const after = programLooksBegun();
   const executable =
     options.homes === undefined
       ? await primeClaudeExecutable(env)
-      : resolveClaudeExecutable(env, { homes: options.homes });
-  if (executable === undefined) return { state: "missing" };
-  const version = await claudeClientVersion(executable, options.read);
+      : await resolveAnswered(env, { homes: options.homes });
+  const identity = executable === undefined ? undefined : await clientIdentity(executable, after);
+  if (executable === undefined || identity === undefined) return { state: "missing" };
+  const version = await versionOf(executable, identity, options.read ?? readClaudeClientVersion);
   const floor = options.floor ?? claudeClientFloor();
   if (version !== undefined && floor !== undefined && compareVersions(version, floor) < 0) {
     return { state: "outdated", executable, version, floor };

@@ -1,4 +1,13 @@
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -96,6 +105,46 @@ describe("seeding the workspace skills", () => {
       "Unknown is never zero",
     );
     expect(readdirSync(skillPath(dir, "github-prs"))).toEqual(["SKILL.md"]);
+  });
+
+  // INA-12: a crewmate can link a managed skill, or a file in one, to any
+  // folder, such as one macOS protects (a scratch folder stands in for it).
+  // The heal takes the link away and writes the copy again; what the link
+  // names is never read, written or removed.
+  it("writes a managed skill again in place of a link, or of a copy holding one, never through it", async () => {
+    const dir = workspace();
+    await seedWorkspaceSkills({ sourceDir: REPO_ROOT, workspaceDir: dir });
+    const outside = workspace();
+    writeFileSync(join(outside, "SKILL.md"), "Outside words.\n");
+    rmSync(skillPath(dir, "personal-panel"), { recursive: true });
+    symlinkSync(outside, skillPath(dir, "personal-panel"));
+    rmSync(skillPath(dir, "quota", "SKILL.md"));
+    symlinkSync(join(outside, "SKILL.md"), skillPath(dir, "quota", "SKILL.md"));
+
+    const result = await seedWorkspaceSkills({ sourceDir: REPO_ROOT, workspaceDir: dir });
+    expect(result.healed.sort()).toEqual(
+      ["personal-panel", "quota"].map((id) => join(WORKSPACE_SKILLS_DIR, id)),
+    );
+    expect(lstatSync(skillPath(dir, "personal-panel")).isDirectory()).toBe(true);
+    expect(readFileSync(skillPath(dir, "personal-panel", "SKILL.md"), "utf8")).toContain(
+      "No emoji",
+    );
+    expect(lstatSync(skillPath(dir, "quota", "SKILL.md")).isFile()).toBe(true);
+    expect(readFileSync(skillPath(dir, "quota", "SKILL.md"), "utf8")).toContain(
+      "Unknown is never zero",
+    );
+    expect(readdirSync(outside)).toEqual(["SKILL.md"]);
+    expect(readFileSync(join(outside, "SKILL.md"), "utf8")).toBe("Outside words.\n");
+  });
+
+  it("seeds nothing under a skills folder that is a link out of the workspace", async () => {
+    const dir = workspace();
+    const outside = workspace();
+    mkdirSync(join(dir, ".claude"));
+    symlinkSync(outside, join(dir, WORKSPACE_SKILLS_DIR));
+    const result = await seedWorkspaceSkills({ sourceDir: REPO_ROOT, workspaceDir: dir });
+    expect(result).toEqual({ healed: [], missing: [], linkedOut: true });
+    expect(readdirSync(outside)).toEqual([]);
   });
 
   // The Infinitary rename (step 9) moved the design skill's folder: a

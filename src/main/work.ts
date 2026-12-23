@@ -24,6 +24,7 @@ import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
 import { hostProbes } from "./host/hostProbes";
 import { nativeStandbyLock } from "./host/nativeSecrets";
+import { createOutsideReadProcessSpawner } from "./host/outsideReadProcess";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
 import { createTaskBrowserHost } from "./host/taskBrowser";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
@@ -329,6 +330,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // own, so the copy never drops this process's locks (docs/files.md).
     diskDiscovery: diskDiscovery(join(mainDir, "diskVolumeProcess.js")),
     setAsideProcess: createSetAsideProcessSpawner(join(mainDir, "setAsideProcess.js")),
+    outsideReadProcess: createOutsideReadProcessSpawner(join(mainDir, "outsideReadProcess.js")),
     env: process.env,
     stdin: hostPlatform() === "win32" ? windowsStdin() : process.stdin,
     stdout: process.stdout,

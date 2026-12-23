@@ -1,9 +1,9 @@
-import { chmod, copyFile, mkdir, open, realpath, rename, rm, stat } from "node:fs/promises";
+import { chmod, copyFile, mkdir, open, rename, rm, stat } from "node:fs/promises";
 import { basename, isAbsolute, join, resolve } from "node:path";
 import { type CardFile, cardFileId, cardFileStoredName } from "@shared/cardFiles";
 import type { PresentationFile, PresentationFileDraft } from "@shared/changePresentation";
 import { type CardFileKind, VIEWABLE_HEAD_BYTES, viewableType } from "@shared/viewableFiles";
-import { isProtectedFile } from "../files/fileReach";
+import { inspectCardFile } from "../files/fileReach";
 import { HANDOVER_FILE_BYTES, sha256OfFile } from "../tasks/handoverFiles";
 import { git, writeGitBlob } from "../workspace/git";
 
@@ -95,10 +95,14 @@ async function keepNamedFile(
   const path = named.trim();
   if (!path) throw new Error(`${prefix} a file in files is empty; name each file by its path.`);
   const full = isAbsolute(path) ? path : resolve(root.worktree, path);
-  const real = await realpath(full).catch(() => {
-    throw new Error(`${prefix} there is no file at ${path} to put on the card.`);
+  const looked = await inspectCardFile(full, root.protectedPlaces).catch((error) => {
+    throw new Error(
+      `${prefix} ${path} could not be read: ${error instanceof Error ? error.message : String(error)}`,
+    );
   });
-  if (await isProtectedFile(real, root.protectedPlaces))
+  if (!looked) throw new Error(`${prefix} there is no file at ${path} to put on the card.`);
+  const { real } = looked;
+  if (looked.protected)
     throw new Error(
       `${prefix} ${path} holds the app's own sign-ins or keys, which a card never carries.`,
     );

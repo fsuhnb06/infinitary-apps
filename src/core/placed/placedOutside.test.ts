@@ -22,7 +22,7 @@ import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
 import { decode } from "@toon-format/toon";
 import Database from "better-sqlite3";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StubRequest } from "../../../tests/helpers/anthropicDialect";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
@@ -43,10 +43,13 @@ import type { ChannelReply } from "../axi/protocol";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { CardFileReads } from "../files/cardFileReads";
 import { saveIntoDownloads } from "../files/downloadsSave";
+import type { HostChildSpawner } from "../host";
 import * as hostEnvironment from "../hostEnv";
 import { CREWMATE_INTEGRATIONS_LINE, INTEGRATIONS_COMMAND } from "../integrations";
 import { READ_HOUR_MS } from "../integrations/outsideReads";
 import { renderWake } from "../orchestrator/wakes";
+import { NamedPathRefusal, namedPath } from "../outsideReads/namedPath";
+import { OutsideReader, setOutsideReader } from "../outsideReads/outsideReader";
 import { crewmatePlacedDir, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import { backgroundJobReceipt } from "../pi/bashWords";
 import { CREWMATE_STOPS_LINE } from "../pi/piResources";
@@ -64,6 +67,12 @@ import { ProtectedSecrets } from "../secrets/protected";
 import { SecretsSettings } from "../secrets/settings";
 import { seedTask } from "../tasks/seedTask";
 import { KEEP_AS_ANOTHER_USER } from "../tasks/taskStops";
+
+// The never-read places are a Mac's (docs/outside-reads.md); these tests run on any system.
+vi.mock("../platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../platform")>()),
+  hostPlatform: () => "darwin",
+}));
 
 /**
  * A task that runs on a computer that runs work (`tests/helpers/placedWorld.ts`):
@@ -117,6 +126,25 @@ function onlyFixtureTools(): void {
     environment.mockRestore();
   });
 }
+
+describe("a named path on a computer that runs work", () => {
+  afterEach(() => setOutsideReader(new OutsideReader()));
+
+  it("is looked at in the computer's killable helper, not in its own process", async () => {
+    let started = 0;
+    const outsideReadProcess: HostChildSpawner = {
+      spawn: () => {
+        started += 1;
+        throw new Error("no helper process here");
+      },
+    };
+    await world(undefined, { outsideReadProcess });
+    await expect(namedPath(scratchDir("infinitary-named-there-"))).rejects.toThrow(
+      NamedPathRefusal,
+    );
+    expect(started).toBe(1);
+  });
+});
 
 // INF-795: "A crewmate on a computer that runs work gets
 // infinitary-integrations-axi, whose list, show and call are forwarded to the
@@ -492,7 +520,7 @@ describe("the files command between this Mac and a computer that runs work", () 
     expect(refused?.output).toContain("never copies");
     expect(closed?.exit).toBe(1);
     expect(closed?.output).toContain(
-      "~/Documents/letter.txt is in a private folder - Desktop, Documents, Library or ~/.ssh - which the files command never copies for another user on the same computer.",
+      "~/Documents/letter.txt is in Documents, Desktop, Downloads, iCloud Drive's Mobile Documents or CloudStorage, which Infinitary never reads.",
     );
 
     const notes = home.tasks

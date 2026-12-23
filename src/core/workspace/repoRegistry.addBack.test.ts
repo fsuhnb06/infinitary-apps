@@ -162,7 +162,7 @@ describe("RepoRegistry adding back a removed project", () => {
   it("links the folder left in a chosen projects folder, and links it from the fleet root again", async () => {
     const registry = registryOn();
     const chosen = realpathSync(scratchDir("infinitary-projects-"));
-    registry.setProjectsFolder(chosen);
+    await registry.setProjectsFolder(chosen);
     const origin = await remote();
     const first = await registry.setup({ kind: "clone", origin });
     registry.unregister(first.repo.id);
@@ -182,7 +182,7 @@ describe("RepoRegistry adding back a removed project", () => {
     const first = await registry.setup({ kind: "clone", origin });
     registry.unregister(first.repo.id);
     const chosen = realpathSync(scratchDir("infinitary-projects-"));
-    registry.setProjectsFolder(chosen);
+    await registry.setProjectsFolder(chosen);
 
     const again = await registry.setup({ kind: "clone", origin });
 

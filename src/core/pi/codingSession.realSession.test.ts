@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { BashOutcome } from "../jobs/jobManager";
+import { OutsideReader, setOutsideReader } from "../outsideReads/outsideReader";
 import { boundTool } from "../session/tools";
 import type { ModelRuntime } from "./types";
 
@@ -435,7 +436,51 @@ describe("the Pi coding session's production contract", () => {
       unknown
     >;
     expect(options.tools).toEqual([...CREWMATE_TOOLS, "emit_card"]);
-    expect(customToolNames(options)).toEqual(["emit_card"]);
+    expect(customToolNames(options)).toEqual([
+      "read",
+      "edit",
+      "write",
+      "grep",
+      "find",
+      "ls",
+      "emit_card",
+    ]);
+  });
+
+  // The task's goal: a path a crewmate names outside its working copy is looked
+  // at in the outside-read helper before the engine's own process touches it.
+  it("serves a crewmate Pi's file tools that look at a path outside its working copy in a helper first", async () => {
+    const cwd = scratchDir("fm-crew-");
+    const outside = scratchDir("fm-outside-");
+    writeFileSync(join(outside, "notes.md"), "outside");
+    setOutsideReader(
+      new OutsideReader({
+        spawner: {
+          spawn: () => {
+            throw new Error("no helper process here");
+          },
+        },
+      }),
+    );
+    try {
+      await openCodingSession({ ...spec, cwd });
+      const options = (piMocks.createAgentSession.mock.calls.at(-1) as unknown[])[0] as Record<
+        string,
+        unknown
+      >;
+      const read = (options.customTools as ToolDefinition[]).find((tool) => tool.name === "read");
+      await expect(
+        read?.execute(
+          "call-1",
+          { path: join(outside, "notes.md") },
+          undefined,
+          undefined,
+          undefined as never,
+        ),
+      ).rejects.toThrow("could not be looked at");
+    } finally {
+      setOutsideReader(new OutsideReader());
+    }
   });
 
   // INF-2223: a failed stop is not proof that a backend released its store.
@@ -489,6 +534,15 @@ describe("the Pi coding session's production contract", () => {
       "emit_card",
       "bash",
     ]);
-    expect(customToolNames(options)).toEqual(["emit_card", "bash"]);
+    expect(customToolNames(options)).toEqual([
+      "read",
+      "edit",
+      "write",
+      "grep",
+      "find",
+      "ls",
+      "emit_card",
+      "bash",
+    ]);
   });
 });

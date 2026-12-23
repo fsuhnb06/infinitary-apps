@@ -9,17 +9,24 @@ import {
   configureSettingsPath,
   hostEnv,
   loginPathCapture,
+  lookAtSettingsPath,
   mergeSearchPath,
   refreshLoginPath,
   resetLoginPathForTests,
+  SETTINGS_LOOKS_AT_ONCE,
   SHELL_CAP_ENV,
   SHELL_ID_ENV,
   SHELL_STARTED_ENV,
   withTaskShell,
 } from "./hostEnv";
 import { plantProgram, writeLoginShellStub } from "./loginShellStub";
+import { NamedPathRefusal, settingsLooks } from "./outsideReads/namedPath";
+import { OutsideReader } from "./outsideReads/outsideReader";
 import {
+  findOnPath,
+  findOnPathLater,
   installerDirs,
+  PROGRAM_LOOKS_AT_ONCE,
   parseMarkedPath,
   readLoginShellPath,
   SHELL_LOOKUP_TIMEOUT_MS,
@@ -363,6 +370,7 @@ describe("configureSettingsPath (a run's settings file names the folders)", () =
     process.env.SHELL = stub.shell;
 
     configureSettingsPath([tools, "/usr/bin", "/bin"]);
+    await lookAtSettingsPath(settingsLooks(new OutsideReader()));
     expect(await captureLoginPath()).toEqual({
       source: "settings",
       entries: [tools, "/usr/bin", "/bin"],
@@ -372,6 +380,99 @@ describe("configureSettingsPath (a run's settings file names the folders)", () =
     // The file's folders, then what the starter's path adds, and no installer guesses.
     expect(hostEnv().PATH?.split(":")).toEqual([tools, "/usr/bin", "/bin", "/usr/sbin", "/sbin"]);
     expect(existsSync(stub.log)).toBe(false);
+  });
+
+  // Each look starts a helper process, so a file naming many folders, or one
+  // folder twice, must not start a helper per line all at once.
+  it("looks at a folder named twice once, and at no more folders at once than its bound", async () => {
+    const dir = scratch();
+    const folders = Array.from({ length: SETTINGS_LOOKS_AT_ONCE * 2 + 1 }, (_, at) =>
+      join(dir, `tools-${at}`, "bin"),
+    );
+    const silent = join(dir, "tools-2", "bin");
+    configureSettingsPath([...folders, join(dir, "tools-0", "bin"), silent]);
+    const looked: string[] = [];
+    const held: Array<() => void> = [];
+    let open = 0;
+    let peak = 0;
+    const done = lookAtSettingsPath({
+      folder: (folder) => {
+        looked.push(folder);
+        open += 1;
+        peak = Math.max(peak, open);
+        return new Promise<void>((resolve, reject) => {
+          held.push(() => {
+            open -= 1;
+            if (folder !== silent) resolve();
+            else
+              reject(new NamedPathRefusal(`${folder} did not answer within 3 seconds.`, "silent"));
+          });
+        });
+      },
+      programs: async () => ({ answers: new Map() }),
+    });
+    // Each pass answers every look still held, as helpers end, so the next ones start.
+    for (let answering = held.splice(0); answering.length > 0; answering = held.splice(0)) {
+      for (const answer of answering) answer();
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    await done;
+    expect(peak).toBe(SETTINGS_LOOKS_AT_ONCE);
+    expect([...looked].sort()).toEqual([...folders].sort());
+    expect(loginPathCapture()?.entries).toEqual(folders.filter((folder) => folder !== silent));
+  });
+
+  // Each look at a program file starts a helper process, so a file a search on
+  // the engine's thread and a waiting start both name before its helper begins
+  // must start one, and searches for many names must not start a helper each
+  // all at once.
+  it("asks about a program file once while it is asked, and starts no more helpers at once than its bound", async () => {
+    const dir = scratch();
+    const tools = join(dir, "tools", "bin");
+    configureSettingsPath([tools]);
+    const asked: string[] = [];
+    const held: Array<() => void> = [];
+    let open = 0;
+    let peak = 0;
+    await lookAtSettingsPath({
+      folder: async () => {},
+      programs: async ({ paths, folders }) => {
+        // The folder's own listing gives no answer, so every file in it is asked about by name.
+        if (folders.length > 0) return { answers: new Map(), stopped: "held" };
+        asked.push(...paths);
+        open += 1;
+        peak = Math.max(peak, open);
+        await new Promise<void>((resolve) => held.push(resolve));
+        open -= 1;
+        return {
+          answers: new Map(
+            paths.map((path) => [
+              path,
+              path === join(tools, "shared")
+                ? { runs: true as const, identity: "12:345:678" }
+                : { runs: false as const },
+            ]),
+          ),
+        };
+      },
+    });
+    const env = hostEnv();
+    expect(findOnPath("shared", env)).toBeUndefined();
+    const later = findOnPathLater("shared", env);
+    await new Promise((resolve) => setImmediate(resolve));
+    const names = Array.from({ length: PROGRAM_LOOKS_AT_ONCE * 2 }, (_, at) => `tool-${at}`);
+    for (const name of names) {
+      findOnPath(name, env);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    // Each pass answers every look still held, as helpers end, so the next ones start.
+    for (let answering = held.splice(0); answering.length > 0; answering = held.splice(0)) {
+      for (const answer of answering) answer();
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    expect(await later).toBe(join(tools, "shared"));
+    expect(peak).toBe(PROGRAM_LOOKS_AT_ONCE);
+    expect([...asked].sort()).toEqual(["shared", ...names].map((name) => join(tools, name)).sort());
   });
 });
 

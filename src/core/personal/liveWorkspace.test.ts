@@ -6,10 +6,11 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join, relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
@@ -287,6 +288,18 @@ describe("liveWorkspace", () => {
     expect(await extensionSources(dir, "missing")).toEqual([]);
   });
 
+  it("lists nothing for an id that climbs out of the workspace", async () => {
+    // A lint_panel id is the crewmate's word (docs/outside-reads.md): the
+    // panel's files sit beside the workspace, reached only by climbing.
+    const dir = repo();
+    const beside = scratchDir("infinitary-live-ws-beside-");
+    writeFileSync(join(beside, "panel.tsx"), "p");
+    expect(await extensionSources(dir, relative(dir, beside))).toEqual([]);
+    expect(await extensionSources(join(beside, ".."), basename(beside))).toEqual([
+      { path: "panel.tsx", text: "p" },
+    ]);
+  });
+
   it("copies an extension as its last commit holds it, byte for byte, leaving out what no compile reads", async () => {
     const dir = repo();
     expect(await committedTrees(dir)).toEqual(new Map());
@@ -327,5 +340,29 @@ describe("liveWorkspace", () => {
     expect(await readStamp(dir, "clock")).toBeNull();
     writeFileSync(join(dir, "clock", "manifest.json"), JSON.stringify({ origin: {} }));
     expect(await readStamp(dir, "clock")).toBeNull();
+  });
+
+  // INA-12: a crewmate building here can link to any folder, such as one
+  // macOS protects (a sibling scratch folder stands in for Downloads); a
+  // folder or manifest that is such a link is never looked at, read or written.
+  it("finds, reads, stamps and lists nothing through a link that leaves the workspace", async () => {
+    const dir = repo();
+    const outside = scratchDir("infinitary-live-ws-downloads-");
+    const manifest = JSON.stringify({ title: "Outside", origin: { taskId: "t-outside" } });
+    writeFileSync(join(outside, "panel.tsx"), "export default () => null;");
+    writeFileSync(join(outside, "manifest.json"), manifest);
+    symlinkSync(outside, join(dir, "clock"));
+    mkdirSync(join(dir, "weather"));
+    writeFileSync(join(dir, "weather", "panel.tsx"), "export default () => null;");
+    symlinkSync(join(outside, "manifest.json"), join(dir, "weather", "manifest.json"));
+
+    expect(await changedExtensionIds(dir)).toEqual(["weather"]);
+    expect(await readStamp(dir, "clock")).toBeNull();
+    expect(await readStamp(dir, "weather")).toBeNull();
+    expect(await stampOrigin(dir, "clock", "t-1")).toBe(false);
+    expect(await stampOrigin(dir, "weather", "t-1")).toBe(false);
+    expect(await extensionSources(dir, "clock")).toEqual([]);
+    expect(readdirSync(outside).sort()).toEqual(["manifest.json", "panel.tsx"]);
+    expect(readFileSync(join(outside, "manifest.json"), "utf8")).toBe(manifest);
   });
 });

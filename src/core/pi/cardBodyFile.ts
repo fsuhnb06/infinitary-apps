@@ -1,6 +1,7 @@
 import { open, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { servedNumber } from "@shared/i18n/format";
+import { NamedPathRefusal, namedPathWithin } from "../outsideReads/namedPath";
 
 /** The existing card limit is in JS characters, not encoded bytes. */
 export const MAX_CARD_BODY_LENGTH = 65_536;
@@ -13,8 +14,13 @@ export async function readCardBodyFile(path: string, dir?: string): Promise<stri
   let file: string;
   try {
     root = await realpath(dir);
-    file = await realpath(resolve(dir, path));
-  } catch {
+    // The author's path may run through a link; a helper looks at it before this process does.
+    const found = await namedPathWithin(dir, resolve(dir, path));
+    if (!found) throw new Error("not found");
+    file = found.real;
+  } catch (error) {
+    if (error instanceof NamedPathRefusal)
+      throw new Error(`Card body file refused: ${error.message}`);
     throw new Error("Card body file refused: file not found in the task's card body folder.");
   }
   const rel = relative(root, file);

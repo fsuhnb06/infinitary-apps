@@ -785,6 +785,7 @@ describe("a project folder that is missing or behind (INF-572, real git)", {
     expect(h.sessions.open.mock.calls[0]?.[0].cwd).toBe(parent);
     untouched();
 
+    await h.repos.vetFolder(moved);
     h.repos.configure(h.repo.id, { path: moved });
     h.sessions.open.mockRejectedValueOnce(unchecked);
     await h.supervisor.starts.dispatchQueuedTask(repair.id, { requested: { by: "captain" } });
@@ -822,6 +823,7 @@ describe("a project folder that is missing or behind (INF-572, real git)", {
     );
     expect(h.sessions.open.mock.calls[0]?.[0].cwd).toBe(parent);
 
+    await h.repos.vetFolder(moved);
     const named = h.repos.configure(h.repo.id, { path: moved }).path;
     await h.supervisor.starts.dispatchQueuedTask(repair.id, { requested: { by: "captain" } });
     await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);

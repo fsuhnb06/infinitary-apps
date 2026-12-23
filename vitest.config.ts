@@ -101,6 +101,18 @@ const isolatedUnit = [
   "src/core/personal/panelChange.place.test.ts",
   "tests/classifier-clock.test.ts",
   "src/core/secrets/journalDeletion.test.ts",
+  // Each mocks ../platform to stand in for a Mac, and a shared worker may already
+  // hold the module (ten files import droppedPlaces.ts) through another file's import.
+  "src/core/outsideReads/outsideReads.test.ts",
+  "src/core/outsideReads/namedSites.test.ts",
+  "src/core/files/fileRouter.test.ts",
+  "src/core/files/fileReach.test.ts",
+  "src/core/orchestrator/changePresentations.contributor.test.ts",
+  "src/core/integrations/providers/mcp/mcpNamedProgram.test.ts",
+  "src/core/secrets/recipient.namedPaths.test.ts",
+  "src/main/runSettings.test.ts",
+  // Also swaps node:fs/promises' calls for recording ones, for every module in the worker.
+  "src/core/pi/crewFileTools.test.ts",
   "src/core/axi/cli.test.ts",
   "src/core/axi/browserCommands.test.ts",
   "src/core/accounts/claudeAccounts.test.ts",

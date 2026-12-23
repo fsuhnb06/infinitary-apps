@@ -1,6 +1,8 @@
-import { closeSync, fstatSync, openSync, readSync, realpathSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { isAbsolute, relative, sep } from "node:path";
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
+import { namedPath } from "../outsideReads/namedPath";
+import type { OutsideReader } from "../outsideReads/outsideReader";
 
 /**
  * A resumed client's shell starts at the session's working copy, wherever
@@ -49,13 +51,23 @@ export function lastRecordedFolder(transcript: string): string | undefined {
  * client records the resolved path (a temporary folder under /var reads
  * /private/var on a Mac).
  */
-export function folderToRestore(recorded: string | undefined, cwd: string): string | undefined {
+export async function folderToRestore(
+  recorded: string | undefined,
+  cwd: string,
+  outside?: OutsideReader,
+): Promise<string | undefined> {
   if (!recorded) return undefined;
   let root: string;
   let folder: string;
   try {
-    root = realpathSync(cwd);
-    folder = realpathSync(recorded);
+    // The recorded folder is the client's word; a place never read or silent answers nothing.
+    const [rootFound, folderFound] = await Promise.all([
+      namedPath(cwd, outside),
+      namedPath(recorded, outside),
+    ]);
+    if (!rootFound || !folderFound) return undefined;
+    root = rootFound.real;
+    folder = folderFound.real;
   } catch {
     return undefined;
   }
@@ -70,12 +82,8 @@ function quoted(folder: string): string {
   return `'${folder.replaceAll("'", `'\\''`)}'`;
 }
 
-function isFolder(path: string): boolean {
-  try {
-    return statSync(path).isDirectory();
-  } catch {
-    return false;
-  }
+async function isFolder(path: string): Promise<boolean> {
+  return (await namedPath(path).catch(() => undefined))?.type === "folder";
 }
 
 /**
@@ -94,7 +102,7 @@ export function shellFolderRestore(folder: string): HookCallback {
     const command = call.tool_input?.command;
     if (spent || call.tool_name !== "Bash" || typeof command !== "string") return {};
     if (call.tool_input?.run_in_background !== true) spent = true;
-    if (!isFolder(folder)) return {};
+    if (!(await isFolder(folder))) return {};
     return {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",

@@ -704,6 +704,8 @@
     <string name="bootOffRunAgain">Chạy lại lệnh này để dừng.</string>
     <string name="bootOffStopRefusedLinux">Infinitary không còn khởi động cùng hệ thống dưới tên người dùng %2$s, nhưng systemd không dừng lần chạy hiện tại: %1$s</string>
     <string name="bootOffStopRefusedMac">launchd không dừng lần chạy của Infinitary, nên ứng dụng vẫn khởi động cùng hệ thống dưới tên người dùng %2$s: %1$s</string>
+    <string name="bootSettingsFolderNeverRead">\"%1$s\" trong \"path\" nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, nơi Infinitary không bao giờ đọc; hãy chỉ định một thư mục ở nơi khác</string>
+    <string name="bootSettingsNeverRead">tệp này nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, nơi Infinitary không bao giờ đọc; hãy chuyển nó sang một thư mục khác</string>
     <string name="cardAccountSwitchActiveMake">Đặt %1$s làm tài khoản đang dùng</string>
     <string name="cardAccountSwitchActiveResumeRoom">%1$s hiện còn hạn mức. Công việc đang chờ sẽ tiếp tục tại đó.</string>
     <string name="cardAccountSwitchActiveRoom">%1$s hiện còn hạn mức. Các tác vụ được chuyển sẽ bắt đầu một cuộc trò chuyện mới tại đó.</string>
@@ -2748,6 +2750,9 @@
     <string name="integrationsMcpPolicyNone">Chính sách của tổ chức bạn không cho phép máy chủ MCP nào.</string>
     <string name="integrationsMcpPolicyOnly">Chính sách của tổ chức bạn chỉ cho phép các máy chủ MCP này: %1$s.</string>
     <string name="integrationsMcpPolicySetting">Chính sách của tổ chức bạn chỉ cho phép các máy chủ MCP có trong danh sách, nên dòng chương trình không được đặt %1$s.</string>
+    <string name="integrationsMcpProgramNeverRead">Infinitary không bao giờ đọc %1$s, vì nó nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, hoặc dẫn tới đó. Hãy chuyển chương trình của máy chủ sang một thư mục khác.</string>
+    <string name="integrationsMcpProgramNoAnswer">%1$s không phản hồi kịp, nên Infinitary đã không đọc nó. Có thể macOS đang hỏi về thư mục của nó; hãy thử lại sau.</string>
+    <string name="integrationsMcpProgramNotLooked">Infinitary không thể kiểm tra %1$s. Hãy thử lại sau một phút.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái %2$s). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.</string>
     <string name="integrationsMcpRenewOperation">Gia hạn đăng nhập %1$s để các công cụ tiếp tục hoạt động</string>
     <string name="integrationsMcpRenewReason">Infinitary gia hạn đăng nhập %1$s của bạn để các công cụ tiếp tục hoạt động.</string>

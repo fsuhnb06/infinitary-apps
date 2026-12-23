@@ -20,6 +20,12 @@ import { deliverHandoverFile, handoverFileName } from "../tasks/handoverFiles";
 import { FileReach, privateFolders, protectedPlaces } from "./fileReach";
 import { type FileComputer, FileRouter, splitTarget } from "./fileRouter";
 
+// The never-read places are a Mac's (docs/outside-reads.md); these tests run on any system.
+vi.mock("../platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../platform")>()),
+  hostPlatform: () => "darwin",
+}));
+
 /**
  * The home's side of the files command (docs/files.md): every task's list
  * and copy, wherever the task runs and wherever the file is. Each computer
@@ -37,7 +43,7 @@ function reachOn(name: string) {
   const userData = join(home, "Library", "Application Support", "infinitary");
   mkdirSync(join(userData, "accounts"), { recursive: true });
   writeFileSync(join(userData, "accounts", "registry.json"), "{}");
-  mkdirSync(join(home, "Documents"), { recursive: true });
+  mkdirSync(join(home, "Work"), { recursive: true });
   const stagingDir = join(scratchDir(`infinitary-files-${name}-staging-`), "set-aside");
   const reach = new FileReach({
     home,
@@ -178,8 +184,8 @@ describe("the files command at the home", () => {
   // The plan's "both names select the same computer": the name the captain chose and the computer's own.
   it("names a renamed computer by its chosen name with its own beside it, and answers to both", async () => {
     const { home, mini, router } = setUp({ renamed: true });
-    writeFileSync(join(mini.home, "Documents", "clips.csv"), "clip,length\n");
-    writeFileSync(join(home.home, "Documents", "notes.txt"), "notes\n");
+    writeFileSync(join(mini.home, "Work", "clips.csv"), "clip,length\n");
+    writeFileSync(join(home.home, "Work", "notes.txt"), "notes\n");
     const files = router.forTask("task-home");
     const { computers } = (await files.computers()).data as { computers: object[] };
     expect(computers.slice(0, 2)).toEqual([
@@ -199,13 +205,13 @@ describe("the files command at the home", () => {
       },
     ]);
     for (const word of ["build box", "Kun's Mac mini"])
-      expect((await files.list(`${word}:~/Documents`)).data).toMatchObject({
+      expect((await files.list(`${word}:~/Work`)).data).toMatchObject({
         computer: "Build box",
         entries: [{ name: "clips.csv", kind: "file" }],
       });
     const there = router.forTask("task-mini");
     for (const word of ["desk", "Kun's MacBook Pro"])
-      expect((await there.list(`${word}:~/Documents`)).data).toMatchObject({
+      expect((await there.list(`${word}:~/Work`)).data).toMatchObject({
         entries: [{ name: "notes.txt", kind: "file" }],
       });
   });
@@ -213,14 +219,14 @@ describe("the files command at the home", () => {
   it("copies a file from a computer that runs work into a home task's hand-over folder, and notes it", async () => {
     const { mini, router, notes, asked, handover, fetchedDir } = setUp();
     const bytes = Buffer.from("clip,length\nintro,12\n".repeat(400_000));
-    writeFileSync(join(mini.home, "Documents", "clips.csv"), bytes);
+    writeFileSync(join(mini.home, "Work", "clips.csv"), bytes);
     const files = router.forTask("task-home");
-    const listing = await files.list("kuns mac mini:~/Documents");
+    const listing = await files.list("kuns mac mini:~/Work");
     expect(listing.data).toMatchObject({
       computer: "Kun's Mac mini",
       entries: [{ name: "clips.csv", kind: "file", size: bytes.length }],
     });
-    const copied = await files.copy("Kun's Mac mini:~/Documents/clips.csv");
+    const copied = await files.copy("Kun's Mac mini:~/Work/clips.csv");
     const into = join(
       handover.get("task-home") ?? "",
       handoverFileName("clips.csv", sha256(bytes)),
@@ -228,7 +234,7 @@ describe("the files command at the home", () => {
     expect(copied).toEqual({
       data: {
         copied: into,
-        from: `Kun's Mac mini:${join(mini.home, "Documents", "clips.csv")}`,
+        from: `Kun's Mac mini:${join(mini.home, "Work", "clips.csv")}`,
         size: bytes.length,
         sha256: sha256(bytes),
       },
@@ -240,7 +246,7 @@ describe("the files command at the home", () => {
     expect(notes).toEqual([
       {
         task: "task-home",
-        text: `copied ${join(mini.home, "Documents", "clips.csv")} from Kun's Mac mini into its hand-over folder (8.0 MB)`,
+        text: `copied ${join(mini.home, "Work", "clips.csv")} from Kun's Mac mini into its hand-over folder (8.0 MB)`,
       },
     ]);
     expect(leftIn(mini.stagingDir)).toEqual([]);
@@ -276,13 +282,13 @@ describe("the files command at the home", () => {
 
   it("refuses in words a crewmate can act on, and copies nothing", async () => {
     const { home, mini, router, notes, handover } = setUp();
-    writeFileSync(join(home.home, "Documents", "a.txt"), "a");
-    writeFileSync(join(mini.home, "Documents", "b.txt"), "b");
+    writeFileSync(join(home.home, "Work", "a.txt"), "a");
+    writeFileSync(join(mini.home, "Work", "b.txt"), "b");
     const cases: [string, string, string][] = [
       [
         "task-mini",
-        "Kun's Mac mini:~/Documents/b.txt",
-        "~/Documents/b.txt is on Kun's Mac mini, where this task runs: read it there with your own tools.",
+        "Kun's Mac mini:~/Work/b.txt",
+        "~/Work/b.txt is on Kun's Mac mini, where this task runs: read it there with your own tools.",
       ],
       [
         "task-home",
@@ -297,12 +303,12 @@ describe("the files command at the home", () => {
       ],
       [
         "task-home",
-        "~/Documents/a.txt",
-        "Name a computer and a path, such as home:~/Documents; run infinitary-files-axi for the computers' names.",
+        "~/Work/a.txt",
+        "Name a computer and a path, such as home:~/projects; run infinitary-files-axi for the computers' names.",
       ],
       [
         "task-closed",
-        "Kun's Mac mini:~/Documents/b.txt",
+        "Kun's Mac mini:~/Work/b.txt",
         "Nothing was copied: this task is not running, so it has no hand-over folder to save into.",
       ],
       [
@@ -322,8 +328,8 @@ describe("the files command at the home", () => {
 
   it("refuses a copy that did not arrive whole, and delivers nothing", async () => {
     const { mini, router, notes, handover, fetchedDir } = setUp({ tamper: true });
-    writeFileSync(join(mini.home, "Documents", "b.txt"), "the real words");
-    const answer = await router.forTask("task-home").copy("Kun's Mac mini:~/Documents/b.txt");
+    writeFileSync(join(mini.home, "Work", "b.txt"), "the real words");
+    const answer = await router.forTask("task-home").copy("Kun's Mac mini:~/Work/b.txt");
     expect(answer).toEqual({
       text: "The copy from Kun's Mac mini did not arrive whole; ask for it again.",
       refused: "refused",
@@ -344,6 +350,7 @@ describe("the files command at the home", () => {
     mkdirSync(project, { recursive: true, mode: 0o700 });
     writeFileSync(join(project, "plan.txt"), "the captain's plan", { mode: 0o600 });
     closedToBuilder.push(project);
+    mkdirSync(join(home.home, "Documents"));
     writeFileSync(join(home.home, "Documents", "letter.txt"), "dear");
     mkdirSync(join(home.home, ".ssh"));
     writeFileSync(join(home.home, ".ssh", "id_ed25519"), "key");
@@ -352,6 +359,7 @@ describe("the files command at the home", () => {
     writeFileSync(join(home.home, "Public", "shared.txt"), shared);
     // A link outside the private folders that leads into one, followed as that user reads it.
     symlinkSync(join(home.home, "Documents"), join(home.home, "Public", "letters"));
+    symlinkSync(join(home.home, ".ssh"), join(home.home, "Public", "keys"));
     const files = router.forTask("task-builder");
 
     // What that user can read itself arrives, read on its own computer and noted as the home's.
@@ -369,10 +377,13 @@ describe("the files command at the home", () => {
 
     const privateWords =
       "is in a private folder - Desktop, Documents, Library or ~/.ssh - which the files command never copies for another user on the same computer.";
+    // Documents, Desktop and Downloads are never read, whoever asks.
+    const droppedWords = "which Infinitary never reads.";
     const cases: [string, string][] = [
-      ["home:~/Documents/letter.txt", `~/Documents/letter.txt ${privateWords}`],
+      ["home:~/Documents/letter.txt", droppedWords],
       ["home:~/.ssh/id_ed25519", `~/.ssh/id_ed25519 ${privateWords}`],
-      ["home:~/Public/letters/letter.txt", `~/Public/letters/letter.txt ${privateWords}`],
+      ["home:~/Public/letters/letter.txt", droppedWords],
+      ["home:~/Public/keys/id_ed25519", `~/Public/keys/id_ed25519 ${privateWords}`],
       [
         `home:${join(home.userData, "accounts", "registry.json")}`,
         "holds the app's own sign-ins or keys, which the files command never copies.",
@@ -414,6 +425,7 @@ describe("the files command at the home", () => {
       Library: "protected",
       Projects: "folder",
       Public: "folder",
+      Work: "folder",
     });
 
     // A task on another Mac keeps the full reach: the file only the captain can read arrives.
@@ -426,14 +438,14 @@ describe("the files command at the home", () => {
   });
 
   it("splits a target at the colon that starts its path", () => {
-    expect(splitTarget("Kun's Mac mini:~/Documents")).toEqual({
+    expect(splitTarget("Kun's Mac mini:~/Work")).toEqual({
       computer: "Kun's Mac mini",
-      path: "~/Documents",
+      path: "~/Work",
     });
     expect(splitTarget("home:/a:b.txt")).toEqual({ computer: "home", path: "/a:b.txt" });
     expect(splitTarget("home:")).toEqual({ computer: "home", path: "~" });
     expect(splitTarget("lab:1:/data")).toEqual({ computer: "lab:1", path: "/data" });
-    expect(splitTarget("~/Documents")).toBeUndefined();
+    expect(splitTarget("~/Work")).toBeUndefined();
     expect(splitTarget(":/x")).toBeUndefined();
   });
 });

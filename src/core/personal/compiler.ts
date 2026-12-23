@@ -16,6 +16,7 @@ import {
   panelCardViewSource,
 } from "@shared/plugins/panelCards";
 import type TypeScript from "typescript";
+import { insideFolder } from "../insideFolder";
 
 /**
  * The personal-extension compiler (talk-to-personalize Step 2, report
@@ -202,9 +203,11 @@ export async function compilePersonalModule(options: CompileOptions): Promise<Co
  * passed over. Helpers a view imports live outside `cards/` or as `.ts`.
  */
 async function cardViews(extensionId: string, extensionRoot: string): Promise<string[]> {
+  const cards = await insideFolder(extensionRoot, "cards");
+  if (!cards) return [];
   let entries: import("node:fs").Dirent[];
   try {
-    entries = await readdir(join(extensionRoot, "cards"), { withFileTypes: true });
+    entries = await readdir(cards, { withFileTypes: true });
   } catch {
     return [];
   }
@@ -409,7 +412,8 @@ function isLocal(specifier: string): boolean {
  * Resolves a local import on the source tree: the exact file when the
  * specifier carries a module extension, else the first of `<base>.<ext>`
  * then `<base>/index.<ext>` that exists. The resolved REAL path must stay
- * inside the extension directory - `..` and a symlink are the same escape.
+ * inside the extension directory - `..` and a symlink are the same escape -
+ * and a link is judged before anything is read through it (`insideFolder`).
  */
 async function resolveLocal(
   specifier: string,
@@ -423,9 +427,9 @@ async function resolveLocal(
     const rel = relative(extensionRoot, path);
     return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
   };
-  if (!inside(base)) {
+  const leaves = (): never =>
     refuse(`${where(fromPath, extensionRoot)} imports "${specifier}", which leaves ${id}/`);
-  }
+  if (!inside(base)) leaves();
   const ext = extname(specifier);
   const candidates =
     LOCAL_EXTENSIONS.includes(ext) || ext === STYLESHEET_EXTENSION
@@ -435,16 +439,15 @@ async function resolveLocal(
           ...LOCAL_EXTENSIONS.map((suffix) => join(base, `index${suffix}`)),
         ];
   for (const candidate of candidates) {
+    const plain = (await insideFolder(extensionRoot, candidate)) ?? leaves();
     let real: string;
     try {
-      if (!(await stat(candidate)).isFile()) continue;
-      real = await realpath(candidate);
+      if (!(await stat(plain)).isFile()) continue;
+      real = await realpath(plain);
     } catch {
       continue;
     }
-    if (!inside(real)) {
-      refuse(`${where(fromPath, extensionRoot)} imports "${specifier}", which leaves ${id}/`);
-    }
+    if (!inside(real)) leaves();
     return real;
   }
   return refuse(

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { PanelTheme } from "@shared/personal/contracts";
 import type { PersonalError, PersonalSnapshot } from "@shared/personal/manifest";
-import { personalDraftPanelId } from "@shared/personal/manifest";
+import { PERSONAL_ID_PATTERN, personalDraftPanelId } from "@shared/personal/manifest";
 import { mountKindOf, type PanelMount, type PanelMountKind } from "@shared/personal/mounts";
 import type { HostPanelCapture } from "../host";
 import { stoppedLine } from "../panels/panelRuntimes";
@@ -107,6 +107,12 @@ export class PanelBuildTools {
     }
     const sections: string[] = [...off];
     for (const extensionId of ids) {
+      if (!PERSONAL_ID_PATTERN.test(extensionId)) {
+        sections.push(
+          `${extensionId}: not a panel id. Pass the name of one panel's folder at the top of the personal workspace.`,
+        );
+        continue;
+      }
       const sources = await extensionSources(this.host.options.workspaceDir, extensionId);
       if (sources.length === 0) {
         sections.push(`${extensionId}: no files found under ${extensionId}/.`);

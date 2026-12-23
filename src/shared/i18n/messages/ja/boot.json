@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "停止するには、もう一度実行してください。",
   "bootOffStopRefusedLinux": "Infinitary は {user} として起動時に開始しなくなりましたが、systemd は実行中の処理を停止しませんでした：{reason}",
-  "bootOffStopRefusedMac": "launchd が Infinitary の実行を停止しなかったため、引き続き {user} として起動時に開始します：{reason}"
+  "bootOffStopRefusedMac": "launchd が Infinitary の実行を停止しなかったため、引き続き {user} として起動時に開始します：{reason}",
+  "bootSettingsFolderNeverRead": "\"path\" の「{folder}」は「書類」「デスクトップ」「ダウンロード」「iCloud Drive」のいずれかにあり、Infinitary はそこを読み取りません。別の場所のフォルダを指定してください",
+  "bootSettingsNeverRead": "「書類」「デスクトップ」「ダウンロード」「iCloud Drive」のいずれかにあり、Infinitary はそこを読み取りません。別のフォルダに移動してください"
 }

@@ -1,8 +1,17 @@
 import { delimiter, win32 } from "node:path";
 import { SETTING_PREFIXES } from "../shared/envSettings";
+import { foldsCase, placeKey } from "./outsideReads/placeKey";
 import { hostPlatform } from "./platform";
 import { DEV_STARTER_SETTING } from "./update/devStarter";
-import { installerDirs, type LoginShellMiss, readLoginShellPath } from "./userBin";
+import {
+  installerDirs,
+  type LoginShellMiss,
+  type ProgramLook,
+  programsKeptIn,
+  programsNamedIn,
+  readLoginShellPath,
+  resetSettingsProgramsForTests,
+} from "./userBin";
 import { windowsGit } from "./windowsGit";
 import { readWindowsSavedPath } from "./windowsSavedPath";
 
@@ -26,7 +35,9 @@ import { readWindowsSavedPath } from "./windowsSavedPath";
  *
  * A run started with a settings file (`<app> run --settings`, docs/run.md)
  * names its folders instead (`configureSettingsPath`): then no shell is
- * asked at all, since nobody may be logged in to answer.
+ * asked at all, since nobody may be logged in to answer, and each folder
+ * joins the search path once a helper looked at it, as each program file in
+ * it is looked at in a helper (`lookAtSettingsPath`).
  *
  * Windows has no such shell to ask. There a program sees the folders that
  * were saved in its `Path` when it started, and an installer that adds one
@@ -59,6 +70,37 @@ export type LoginPathCapture = {
 
 let captured: LoginPathCapture | undefined;
 let capturing: Promise<LoginPathCapture> | undefined;
+/** The folders a settings file names that no helper has looked at yet. */
+let unlooked: readonly string[] | undefined;
+/** Every folder a settings file names, kept or not, by its `placeOf` (`settingsSearchPath`). */
+let settingsNamed: ReadonlySet<string> = new Set();
+/** The same folders by `foldedPlaceOf`. */
+let settingsNamedFolded: ReadonlySet<string> = new Set();
+/**
+ * The starter's search path folders a settings file names only in another
+ * case, by their `placeOf`, and whether their own look kept them: on a disk
+ * that tells case apart each is another folder, and on one that does not, the
+ * same one, so only a look tells (`lookAtSettingsPath`).
+ */
+let otherCases: Map<string, boolean> = new Map();
+
+/** A folder's text as named, normalized and with no trailing separator (`placeKey`). */
+function placeOf(path: string): string {
+  return placeKey(path, false);
+}
+
+/** `placeOf` in one case where this system's disks usually fold case. */
+function foldedPlaceOf(path: string): string {
+  return placeKey(path, foldsCase(hostPlatform()));
+}
+
+/**
+ * How many of a settings file's folders are looked at at once: as many as
+ * the killed helpers that may linger (`MAX_LINGERING`, outsideReader.ts),
+ * so a file listing many silent folders starts no more helpers than can be
+ * stuck, and the rest are still each looked at.
+ */
+export const SETTINGS_LOOKS_AT_ONCE = 4;
 
 /**
  * Ask the person's shell for its search path, once per process: a second
@@ -79,14 +121,92 @@ export function captureLoginPath(env: NodeJS.ProcessEnv = process.env): Promise<
 /**
  * The folders a settings file names, in its order (`<app> run --settings`,
  * docs/run.md), in place of the shell's answer, set before anything asks:
- * every later `captureLoginPath` returns them and no shell is ever asked.
- * Children then search these folders first and the process path after them,
+ * every later `captureLoginPath` answers `settings` and no shell is ever
+ * asked. Once `lookAtSettingsPath` has looked at them, children search the
+ * folders it kept first and the process path's other folders after them,
  * with no installer guesses (`hostPath`); Claude's locator asks no shell
  * either (`claudeCli.ts`).
  */
 export function configureSettingsPath(entries: readonly string[]): void {
-  captured = { source: "settings", entries: [...entries] };
+  unlooked = [...entries];
+  settingsNamed = new Set(entries.map(placeOf));
+  settingsNamedFolded = new Set(entries.map(foldedPlaceOf));
+  otherCases = new Map(
+    (process.env.PATH ?? "")
+      .split(delimiter)
+      .filter(
+        (entry) =>
+          entry.length > 0 &&
+          !settingsNamed.has(placeOf(entry)) &&
+          settingsNamedFolded.has(foldedPlaceOf(entry)),
+      )
+      .map((entry) => [placeOf(entry), false]),
+  );
+  programsNamedIn([...entries, ...otherCases.keys()]);
+  captured = { source: "settings", entries: [] };
   capturing = undefined;
+}
+
+/** How the core looks at a settings file's folders, each in a helper the engine kills after 3 seconds (docs/outside-reads.md). */
+export type SettingsLooks = {
+  /** A folder the file names; the core's is `namedPath`. */
+  folder: (folder: string) => Promise<unknown>;
+  /** The program files in a folder it kept, and any a search names in one later; the core's is `namedPrograms`. */
+  programs: ProgramLook;
+};
+
+/**
+ * Puts the folders `configureSettingsPath` was given on the search path,
+ * each once `looks.folder` answered for it and `looks.programs` looked at
+ * the program files in it (`programsKeptIn`, userBin.ts). Every program
+ * search the engine makes walks the search path's folders itself
+ * (`findOnPath`, `onSearchPath`), so none of them is on it before its look,
+ * and a file in one is answered for by a helper, never looked at by the
+ * engine, since it may be a link into a place never read.
+ * A folder whose look throws - reached through a link into a place never
+ * read, silent, or not looked at because helpers are stuck or cannot start -
+ * stays off, and a log line names it, as does one whose program listing finds
+ * it leads into a place never read by then; one with nothing there is kept,
+ * since the helper answered for it. A folder named twice, in the same spelling or
+ * another of the same text (`placeOf`), is looked at once in its first
+ * spelling; one named again in another case is looked at on its own, since
+ * on a disk that tells case apart it is another folder, as is a folder of the
+ * starter's path the file names only in another case (`otherCases`). At most
+ * `SETTINGS_LOOKS_AT_ONCE` folders are looked at together.
+ */
+export async function lookAtSettingsPath(looks: SettingsLooks): Promise<void> {
+  const named = unlooked;
+  if (named === undefined) return;
+  unlooked = undefined;
+  const byPlace = new Map<string, string>();
+  for (const folder of named)
+    if (!byPlace.has(placeOf(folder))) byPlace.set(placeOf(folder), folder);
+  const folders = [...byPlace.values()];
+  const refused = new Map<string, unknown>();
+  const waiting = [...folders, ...otherCases.keys()];
+  const lookInTurn = async (): Promise<void> => {
+    for (;;) {
+      const folder = waiting.shift();
+      if (folder === undefined) return;
+      try {
+        await looks.folder(folder);
+        await programsKeptIn(folder, looks.programs);
+      } catch (reason) {
+        refused.set(folder, reason);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: SETTINGS_LOOKS_AT_ONCE }, lookInTurn));
+  const keep = (folder: string): boolean => {
+    if (!refused.has(folder)) return true;
+    const reason = refused.get(folder);
+    const why = reason instanceof Error ? reason.message : String(reason);
+    console.warn(`[host-env] ${folder} stays off the search path: ${why}`);
+    return false;
+  };
+  const kept = folders.filter(keep);
+  for (const folder of otherCases.keys()) otherCases.set(folder, keep(folder));
+  captured = { source: "settings", entries: kept };
   console.info(`[host-env] ${describeCapture(captured)}`);
 }
 
@@ -110,6 +230,11 @@ export function resetLoginPathForTests(): void {
   captured = undefined;
   capturing = undefined;
   savedPath = undefined;
+  unlooked = undefined;
+  settingsNamed = new Set();
+  settingsNamedFolded = new Set();
+  otherCases = new Map();
+  resetSettingsProgramsForTests();
 }
 
 /**
@@ -218,16 +343,30 @@ export function mergeSearchPath(
 
 /**
  * The search path a child gets when a settings file named the folders: the
- * file's folders in its order, then whatever the process path holds that the
- * file does not, so the system folders a starter sets stay reachable behind
- * them. Nothing is guessed: the installer directories count only when the
- * file or the process path names them.
+ * file's folders its look kept (`lookAtSettingsPath`), in its order, then
+ * whatever the process path holds that the file does not name, so the system
+ * folders a starter sets stay reachable behind them. A folder the file names
+ * comes only from its look: one still waiting for it, or refused by it, is
+ * not searched through the starter's path either, in that path's spelling or
+ * another of the same text, such as one with a trailing separator
+ * (`placeOf`); each folder keeps its own spelling. A starter's folder the
+ * file names only in another case stays where it is once its own look kept
+ * it (`otherCases`), and is off until then. Nothing is guessed: the
+ * installer directories count only when the file or the process path names
+ * them.
  */
 function settingsSearchPath(
   settingsEntries: readonly string[],
   processPath: string | undefined,
 ): string {
-  const processEntries = (processPath ?? "").split(delimiter).filter((entry) => entry.length > 0);
+  const processEntries = (processPath ?? "")
+    .split(delimiter)
+    .filter(
+      (entry) =>
+        entry.length > 0 &&
+        !settingsNamed.has(placeOf(entry)) &&
+        (!settingsNamedFolded.has(foldedPlaceOf(entry)) || otherCases.get(placeOf(entry)) === true),
+    );
   return [...new Set([...settingsEntries, ...processEntries])].join(delimiter);
 }
 

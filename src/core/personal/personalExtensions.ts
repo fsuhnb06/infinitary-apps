@@ -65,7 +65,7 @@ import {
   type RunbookPanelEntry,
   runbookRefusal,
 } from "./framedPanels";
-import { committedTrees, isPanelFolder } from "./liveWorkspace";
+import { committedTrees, isPanelFolder, panelFile } from "./liveWorkspace";
 import {
   findOffPanel,
   hasOwnPanelFolder,
@@ -1222,9 +1222,11 @@ export class PersonalExtensions {
   }
 
   private async logRefusal(id: string, dir: string): Promise<void> {
+    const path = await panelFile(dir, PERSONAL_ENTRY_FILES.server);
+    if (!path) return;
     let text: string;
     try {
-      text = await readFile(join(dir, PERSONAL_ENTRY_FILES.server), "utf8");
+      text = await readFile(path, "utf8");
     } catch {
       return;
     }
@@ -1300,7 +1302,7 @@ export class PersonalExtensions {
     // panel whose grant was silently dropped.
     const retired = "error" in manifest && manifest.retired === true;
 
-    if (!retired && (await isFile(join(dir, PERSONAL_ENTRY_FILES.panel)))) {
+    if (!retired && (await panelFile(dir, PERSONAL_ENTRY_FILES.panel))) {
       try {
         next.panel = await compilePersonalModule({
           extensionId: id,
@@ -1322,7 +1324,7 @@ export class PersonalExtensions {
       next.manifest = withoutPanelCards(next.manifest);
     }
 
-    const hasServer = !retired && (await isFile(join(dir, PERSONAL_ENTRY_FILES.server)));
+    const hasServer = !retired && (await panelFile(dir, PERSONAL_ENTRY_FILES.server)) !== undefined;
     // Background work answers its store asynchronously (panel API 2): a
     // module written for the store that answered at once is refused before
     // it runs, never run with answers it would misread.
@@ -1534,8 +1536,8 @@ export class PersonalExtensions {
     | { manifest: PersonalManifest; granted: PluginCapabilities }
     | { error: PersonalError; retired?: true }
   > {
-    const path = join(dir, "manifest.json");
-    if (!(await isFile(path))) return { manifest: {}, granted: {} };
+    const path = await panelFile(dir, "manifest.json");
+    if (!path) return { manifest: {}, granted: {} };
     let raw: unknown;
     try {
       raw = JSON.parse(await readFile(path, "utf8"));
@@ -1731,12 +1733,4 @@ function compileError(
 ): PersonalError {
   if (error instanceof PersonalCompileError) return { stage, message: error.message };
   return { stage, message: `${id}/${entry}: ${errorText(error)}` };
-}
-
-async function isFile(path: string): Promise<boolean> {
-  try {
-    return (await stat(path)).isFile();
-  } catch {
-    return false;
-  }
 }

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "wait-check-counts-engine-reads",
+      "reason": "Repo check only: the main-thread wait ledger drops the synchronous reads that now run in the outside-read helper, and the two non-following link reads in insideFolder.ts stay off that ledger. Nothing in the app changes."
+    }
+  ]
+}

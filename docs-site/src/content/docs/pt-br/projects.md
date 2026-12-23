@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "b2470237d2c45991"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
@@ -52,6 +52,8 @@ A linha **Adicionar projeto** tem quatro botões:
 
 1. **Pasta neste computador** adiciona uma pasta que você já tem no computador onde seu imediato mora.
    Em um computador que controla seu imediato, ela nomeia esse computador, como **Pasta em Mac mini**, e recebe o caminho da pasta lá.
+   No Mac, uma pasta em Documentos, Mesa, Downloads ou iCloud Drive é recusada, porque o Infinitary nunca as lê; mova o projeto para outra pasta primeiro.
+   No Mac, um arquivo ou uma pasta nesses lugares é recusado da mesma forma quando você o coloca em um cartão, o entrega a outra tarefa, o usa como fonte de um segredo guardado, o escolhe como arquivo de conexões, adiciona um painel a partir dele ou deixa um painel guardá-lo.
    Se a pasta ainda não usa git, o Infinitary inicia o git nela com um primeiro commit vazio.
 2. **Repositório do GitHub**, **Repositório do GitLab** ou **Repositório do Bitbucket** clona um projeto de onde ele fica.
    Escolha-o em **Seus repositórios do GitHub**, use **Buscar um repositório** para procurar ou cole o link dele.

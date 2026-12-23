@@ -638,6 +638,8 @@ bedrockUnreachable	host
 bootOffRunAgain		
 bootOffStopRefusedLinux	reason,user	
 bootOffStopRefusedMac	reason,user	
+bootSettingsFolderNeverRead	folder	
+bootSettingsNeverRead		
 cardAccountSwitchActiveMake	to	
 cardAccountSwitchActiveResumeRoom	to	
 cardAccountSwitchActiveRoom	to	
@@ -2548,6 +2550,9 @@ integrationsMcpOwnAppTokenAt	host
 integrationsMcpPolicyNone		
 integrationsMcpPolicyOnly	servers	
 integrationsMcpPolicySetting	names	
+integrationsMcpProgramNeverRead	path	
+integrationsMcpProgramNoAnswer	path	
+integrationsMcpProgramNotLooked	path	
 integrationsMcpRegistrationRejected	name,status	
 integrationsMcpRenewOperation	name	
 integrationsMcpRenewReason	name	

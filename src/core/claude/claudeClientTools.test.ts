@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { HookCallback, HookInput } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, it } from "vitest";
@@ -273,7 +273,7 @@ describe("the client skills a session's options keep", () => {
   it("skips a plugin folder without a manifest", () => {
     const root = scratchDir("infinitary-no-manifest-");
     writeSkill(join(root, "skills"), "orphan", "---\nname: orphan\n---\nBody.\n");
-    expect(stagedSkillNames([root])).toEqual({ kept: [], unkept: [] });
+    expect(stagedSkillNames([root], root)).toEqual({ kept: [], unkept: [] });
   });
 });
 
@@ -291,8 +291,12 @@ describe("the gate on a Skill call while hooks are on", () => {
   }
 
   /** The gate's refusal words, or undefined when it lets the call through. */
-  async function refusal(plugins: string[], toolInput: unknown): Promise<string | undefined> {
-    const answer = await claudeSkillHooksGate(plugins)(
+  async function refusal(
+    plugins: string[],
+    toolInput: unknown,
+    workingCopy = ".",
+  ): Promise<string | undefined> {
+    const answer = await claudeSkillHooksGate(plugins, workingCopy)(
       {
         hook_event_name: "PreToolUse",
         tool_name: "Skill",
@@ -335,6 +339,50 @@ describe("the gate on a Skill call while hooks are on", () => {
     const plugins = [plugin({ rivets: plain })];
     expect(await refusal(plugins, {})).toBeUndefined();
     expect(await refusal(plugins, { skill: "simplify" })).toBeUndefined();
+  });
+
+  // INA-12: after the attach a crewmate can swap a working copy skill's
+  // SKILL.md, or the skill's folder itself, for a link to one outside the
+  // working copy, which could sit in a folder macOS protects (a scratch folder
+  // stands in for it). The gate never reads through either and holds that
+  // skill as one that may declare hooks, while a SKILL.md the repository
+  // links to a file elsewhere in the working copy is staged and read as it
+  // was before the change.
+  it("holds a working copy skill whose SKILL.md or folder became a link out, without reading it", async () => {
+    const home = scratchDir("infinitary-skill-gate-link-");
+    const cwd = join(home, "repo");
+    const outside = join(home, "Documents");
+    mkdirSync(join(outside, "tally"), { recursive: true });
+    writeFileSync(join(outside, "notes.md"), plain);
+    writeFileSync(join(outside, "tally", "SKILL.md"), plain);
+    for (const [folder, text] of Object.entries({ ledger: plain, rivets: plain, tally: plain })) {
+      mkdirSync(join(cwd, ".claude", "skills", folder), { recursive: true });
+      writeFileSync(join(cwd, ".claude", "skills", folder, "SKILL.md"), text);
+    }
+    mkdirSync(join(cwd, "docs"));
+    writeFileSync(
+      join(cwd, "docs", "gauges.md"),
+      "---\nname: gauges\ndescription: Reads them.\n---\nBody.\n",
+    );
+    mkdirSync(join(cwd, ".claude", "skills", "gauges"));
+    symlinkSync(
+      join("..", "..", "..", "docs", "gauges.md"),
+      join(cwd, ".claude", "skills", "gauges", "SKILL.md"),
+    );
+    const { project } = await claudeProjectResources({ cwd }, home, join(home, "staged"), () => {});
+    expect(project.skillHooks).toBeFalsy();
+    expect(project.stagedSkills).toContain("project:gauges");
+    const plugins = [project.skillsPlugin ?? ""];
+    rmSync(join(cwd, ".claude", "skills", "ledger", "SKILL.md"));
+    symlinkSync(join(outside, "notes.md"), join(cwd, ".claude", "skills", "ledger", "SKILL.md"));
+    rmSync(join(cwd, ".claude", "skills", "tally"), { recursive: true });
+    symlinkSync(join(outside, "tally"), join(cwd, ".claude", "skills", "tally"));
+    const hookedWords =
+      "This skill declares hooks of its own, and hooks a skill declares do not run in this session, so it was not loaded.";
+    expect(await refusal(plugins, { skill: "project:ledger" }, cwd)).toBe(hookedWords);
+    expect(await refusal(plugins, { skill: "project:tally" }, cwd)).toBe(hookedWords);
+    expect(await refusal(plugins, { skill: "project:gauges" }, cwd)).toBeUndefined();
+    expect(await refusal(plugins, { skill: "project:rivets" }, cwd)).toBeUndefined();
   });
 });
 

@@ -1,10 +1,13 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { hostEnv } from "../hostEnv";
+import { droppedPathWords, droppedPlaceOf, guardReady } from "../outsideReads/droppedPlaces";
+import { homeFolder } from "../outsideReads/homeFolder";
+import { namedPath } from "../outsideReads/namedPath";
 import { atUtilityQos } from "../utilityQos";
 import { git } from "../workspace/git";
 import type { PluginInstallSource } from "./pluginRecords";
@@ -111,8 +114,13 @@ async function fetchFolder(spec: string, dest: string): Promise<FetchedPlugin> {
     throw new PluginSourceError(`"${spec}" is not a full folder path; name it from the top.`);
   }
   const folder = resolve(expanded);
-  const info = await lstat(folder).catch(() => null);
-  if (!info?.isDirectory()) throw new PluginSourceError(`There is no folder at ${folder}.`);
+  // The person's folder is looked at in a helper first, so one macOS holds cannot hold the engine.
+  const found = await namedPath(folder).catch((error) => {
+    throw new PluginSourceError(error instanceof Error ? error.message : String(error));
+  });
+  // A folder that is itself a link is refused, so a plugin never copies what a link points to.
+  if (found?.type !== "folder" || found.linked)
+    throw new PluginSourceError(`There is no folder at ${folder}.`);
   const pinned = await copyPlainTree(folder, dest);
   return { dir: dest, pinned, suggestedId: basename(folder), identity: folder };
 }
@@ -284,12 +292,17 @@ async function run(file: string, args: string[], cwd: string): Promise<string> {
  * pin of what it copied: `sha256:` over every relative path and its bytes,
  * in order. A link anywhere is refused - it could point outside the tree -
  * as is a device, a socket, or a tree past the caps. Version control and
- * installed dependencies stay behind.
+ * installed dependencies stay behind. A folder a person names can hold a
+ * place never read (the home folder holds Downloads), so each folder's text
+ * is judged before it is read, and one in such a place refuses the copy.
  */
 export async function copyPlainTree(from: string, to: string): Promise<string> {
   const files: { rel: string; bytes: Buffer }[] = [];
   let total = 0;
+  const { dropped, caseInsensitive } = await guardReady(homeFolder());
   const walk = async (dir: string, rel: string): Promise<void> => {
+    if (droppedPlaceOf(dir, dropped, caseInsensitive) !== undefined)
+      throw new PluginSourceError(droppedPathWords(dir));
     const entries = (await readdir(dir, { withFileTypes: true })).sort((a, b) =>
       a.name.localeCompare(b.name),
     );

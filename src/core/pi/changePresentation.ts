@@ -18,6 +18,7 @@ import { TASK_TITLE_MAX } from "@shared/taskTitle";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { presentationHtmlText } from "../forge";
 import { packStoryMap, type StoryMap } from "../forge/storyMap";
+import { namedPathWithin } from "../outsideReads/namedPath";
 import { git } from "../workspace/git";
 import { readCardBodyFile } from "./cardBodyFile";
 import { type CardFileRoot, keepStoryFiles } from "./cardFiles";
@@ -87,9 +88,11 @@ async function readPart(
   const inEvidence =
     evidence !== undefined &&
     isAbsolute(src) &&
-    (await realpath(src).then(
-      (file) => {
-        const rel = relative(evidence, file);
+    // A refusal reads as "not in the evidence folder"; the body-file read then refuses it in words.
+    (await namedPathWithin(evidence, src).then(
+      (found) => {
+        if (!found) return false;
+        const rel = relative(evidence, found.real);
         return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
       },
       () => false,

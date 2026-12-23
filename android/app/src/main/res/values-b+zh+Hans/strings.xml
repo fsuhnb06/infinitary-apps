@@ -704,6 +704,8 @@
     <string name="bootOffRunAgain">再运行一次即可停止它。</string>
     <string name="bootOffStopRefusedLinux">Infinitary 不再以 %2$s 身份在开机时启动，但 systemd 没有停止正在进行的运行：%1$s</string>
     <string name="bootOffStopRefusedMac">launchd 没有停止 Infinitary 的运行，因此它仍会以 %2$s 身份在开机时启动：%1$s</string>
+    <string name="bootSettingsFolderNeverRead">“path”中的“%1$s”位于“文稿”“桌面”“下载”或“iCloud 云盘”中，Infinitary 从不读取这些位置；请指定其他位置的文件夹</string>
+    <string name="bootSettingsNeverRead">它位于“文稿”“桌面”“下载”或“iCloud 云盘”中，Infinitary 从不读取这些位置；请把它移到其他文件夹</string>
     <string name="cardAccountSwitchActiveMake">将 %1$s 设为当前账户</string>
     <string name="cardAccountSwitchActiveResumeRoom">%1$s 当前有可用额度，等待中的工作将在那里继续。</string>
     <string name="cardAccountSwitchActiveRoom">%1$s 现在有额度。移过去的任务会在那里开始新对话。</string>
@@ -2748,6 +2750,9 @@
     <string name="integrationsMcpPolicyNone">你的组织的策略不允许任何 MCP 服务器。</string>
     <string name="integrationsMcpPolicyOnly">你的组织的策略只允许这些 MCP 服务器：%1$s。</string>
     <string name="integrationsMcpPolicySetting">你的组织的策略只允许列出的 MCP 服务器，所以程序行不能设置 %1$s。</string>
+    <string name="integrationsMcpProgramNeverRead">%1$s 位于“文稿”“桌面”“下载”或“iCloud 云盘”中，或指向这些位置，因此 Infinitary 不会读取它。请把服务器的程序移到其他文件夹。</string>
+    <string name="integrationsMcpProgramNoAnswer">%1$s 未及时响应，因此 Infinitary 没有读取它。macOS 可能正在就它所在的文件夹询问你；请稍后重试。</string>
+    <string name="integrationsMcpProgramNotLooked">Infinitary 无法检查 %1$s。请稍后重试。</string>
     <string name="integrationsMcpRegistrationRejected">%1$s 没有允许 Infinitary 自行注册来登录（状态 %2$s）。它可能需要你自己的应用：请在那里注册一个，然后在 MCP 服务器表单的“使用你自己的应用”中用它的 ID 连接。</string>
     <string name="integrationsMcpRenewOperation">续期 %1$s 的登录，让它的工具继续可用</string>
     <string name="integrationsMcpRenewReason">Infinitary 会续期你的 %1$s 登录，让它的工具继续可用。</string>

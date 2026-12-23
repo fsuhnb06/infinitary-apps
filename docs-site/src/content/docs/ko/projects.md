@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "b2470237d2c45991"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
@@ -52,6 +52,8 @@ description: Infinitary에 프로젝트를 추가하고, 한 프로젝트에 저
 
 1. **이 컴퓨터의 폴더**는 일등항해사가 있는 컴퓨터에 이미 가지고 있는 폴더를 추가해요.
    일등항해사를 제어하는 컴퓨터에서는 **Mac mini의 폴더**처럼 그 컴퓨터의 이름이 붙고, 그곳의 폴더 경로를 받아요.
+   Mac에서는 문서, 데스크탑, 다운로드, iCloud Drive 안의 폴더는 Infinitary가 그곳을 읽지 않기 때문에 받아들이지 않아요. 먼저 프로젝트를 다른 폴더로 옮겨 주세요.
+   Mac에서는 이런 위치의 파일이나 폴더도 카드에 올리거나, 다른 작업에 넘기거나, 저장한 비밀 정보의 출처로 쓰거나, 연결 파일로 고르거나, 거기서 패널을 추가하거나 패널이 보관하게 할 때 같은 방식으로 받아들이지 않아요.
    폴더가 아직 git을 쓰지 않으면, Infinitary가 그곳에서 빈 첫 커밋과 함께 git을 시작해요.
 2. **GitHub 저장소**, **GitLab 저장소**, **Bitbucket 저장소**는 프로젝트가 있는 곳에서 프로젝트를 복제해요.
    **내 GitHub 저장소**에서 고르거나, **프로젝트 찾기**로 검색하거나, 링크를 붙여 넣으세요.

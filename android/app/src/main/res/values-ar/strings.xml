@@ -859,6 +859,8 @@
     <string name="bootOffRunAgain">شغّل هذا مرة أخرى لإيقافه.</string>
     <string name="bootOffStopRefusedLinux">لم يعد Infinitary يبدأ عند تشغيل الكمبيوتر باسم %2$s، لكن systemd لم يوقف التشغيل الجاري الآن: %1$s</string>
     <string name="bootOffStopRefusedMac">لم يوقف launchd تشغيل Infinitary، لذا ما زال يبدأ عند تشغيل الكمبيوتر باسم %2$s: %1$s</string>
+    <string name="bootSettingsFolderNeverRead">«%1$s» في \"path\" يقع في المستندات أو سطح المكتب أو التنزيلات أو iCloud Drive، التي لا يقرأها Infinitary أبدًا؛ اذكر مجلدًا في مكان آخر</string>
+    <string name="bootSettingsNeverRead">إنه في المستندات أو سطح المكتب أو التنزيلات أو iCloud Drive، التي لا يقرأها Infinitary أبدًا؛ انقله إلى مجلد آخر</string>
     <string name="cardAccountSwitchActiveMake">جعل %1$s نشطًا</string>
     <string name="cardAccountSwitchActiveResumeRoom">لدى %1$s رصيد متاح الآن. سيستمر العمل المنتظر عليه.</string>
     <string name="cardAccountSwitchActiveRoom">لدى %1$s حصة الآن. تبدأ المهام المنقولة محادثة جديدة هناك.</string>
@@ -3238,6 +3240,9 @@
     <string name="integrationsMcpPolicyNone">لا تسمح سياسة مؤسستك بأي خادم MCP.</string>
     <string name="integrationsMcpPolicyOnly">لا تسمح سياسة مؤسستك إلا بخوادم MCP هذه: %1$s.</string>
     <string name="integrationsMcpPolicySetting">لا تسمح سياسة مؤسستك إلا بخوادم MCP المدرجة، لذا لا يمكن لسطر البرنامج ضبط %1$s.</string>
+    <string name="integrationsMcpProgramNeverRead">لا يقرأ Infinitary أبدًا %1$s، لأنه في المستندات أو سطح المكتب أو التنزيلات أو iCloud Drive، أو يؤدي إليها. انقل برنامج الخادم إلى مجلد آخر.</string>
+    <string name="integrationsMcpProgramNoAnswer">لم يستجب %1$s في الوقت المناسب، لذا لم يقرأه Infinitary. ربما يسأل macOS عن مجلده؛ أعد المحاولة لاحقًا.</string>
+    <string name="integrationsMcpProgramNotLooked">تعذّر على Infinitary فحص %1$s. أعد المحاولة بعد قليل.</string>
     <string name="integrationsMcpRegistrationRejected">لم يسمح %1$s لـ Infinitary بتسجيل نفسه لتسجيل الدخول (الحالة %2$s). قد يحتاج إلى تطبيق خاص بك: سجّل تطبيقًا هناك، ثم اتصل بمعرّفه من خلال «استخدم تطبيقًا خاصًا بك» في نموذج خادم MCP.</string>
     <string name="integrationsMcpRenewOperation">تجديد تسجيل الدخول إلى %1$s لتبقى أدواته تعمل</string>
     <string name="integrationsMcpRenewReason">يجدد Infinitary تسجيل دخولك إلى %1$s لتبقى أدواته تعمل.</string>

@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join, relative, sep } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { PERSONAL_ID_PATTERN } from "@shared/personal/manifest";
 import { cutText } from "@shared/textCut";
+import { insideFolder } from "../insideFolder";
 import type { PanelSourceFile } from "../plugins/pluginLint";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { PERSONAL_ENTRY_FILES } from "./compiler";
@@ -37,7 +38,10 @@ import { PERSONAL_ENTRY_FILES } from "./compiler";
  * back" is a revert, never a rewrite.
  *
  * Every function takes the workspace directory: nothing here holds state,
- * and a test drives it over a temp repo.
+ * and a test drives it over a temp repo. Each read follows a link only to a
+ * target inside the workspace (`insideFolder`): a crewmate building here can
+ * make one to any folder, and a read through it to a folder macOS protects
+ * would wait on the person's answer.
  */
 
 /**
@@ -85,14 +89,26 @@ export function isPanel(id: string, topFiles: Iterable<string>): boolean {
   return false;
 }
 
+/**
+ * The file `name` of the panel folder `dir`, to read, when it is a file: a
+ * panel is a top-level folder, so the folder holding it bounds every link on
+ * the way. Undefined when it is absent or not a file, or a link leads out.
+ */
+export async function panelFile(dir: string, name: string): Promise<string | undefined> {
+  const path = await insideFolder(dirname(dir), join(basename(dir), name));
+  const file = path
+    ? await stat(path).then(
+        (info) => info.isFile(),
+        () => false,
+      )
+    : false;
+  return file ? path : undefined;
+}
+
 export async function isPanelFolder(id: string, dir: string): Promise<boolean> {
   const present: string[] = [];
   for (const name of Object.values(PERSONAL_ENTRY_FILES)) {
-    try {
-      if ((await stat(join(dir, name))).isFile()) present.push(name);
-    } catch {
-      // Absent: not this entry.
-    }
+    if (await panelFile(dir, name)) present.push(name);
   }
   return isPanel(id, present);
 }
@@ -131,7 +147,9 @@ export async function stampOrigin(
   extensionId: string,
   taskId: string,
 ): Promise<boolean> {
-  const dir = join(workspaceDir, extensionId);
+  const dir = await insideFolder(workspaceDir, extensionId);
+  const read = await insideFolder(workspaceDir, join(extensionId, "manifest.json"));
+  if (!dir || !read) return false;
   try {
     if (!(await stat(dir)).isDirectory()) return false;
   } catch {
@@ -140,7 +158,7 @@ export async function stampOrigin(
   const path = join(dir, "manifest.json");
   let manifest: Record<string, unknown> = {};
   try {
-    const raw = JSON.parse(await readFile(path, "utf8")) as unknown;
+    const raw = JSON.parse(await readFile(read, "utf8")) as unknown;
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return false;
     manifest = raw as Record<string, unknown>;
   } catch (error) {
@@ -201,10 +219,12 @@ export function panelHolder(
 }
 
 export async function readStamp(workspaceDir: string, extensionId: string): Promise<string | null> {
+  const path = await insideFolder(workspaceDir, join(extensionId, "manifest.json"));
+  if (!path) return null;
   try {
-    const raw = JSON.parse(
-      await readFile(join(workspaceDir, extensionId, "manifest.json"), "utf8"),
-    ) as { origin?: { taskId?: unknown } } | null;
+    const raw = JSON.parse(await readFile(path, "utf8")) as {
+      origin?: { taskId?: unknown };
+    } | null;
     const taskId = raw?.origin?.taskId;
     return typeof taskId === "string" && taskId.length > 0 ? taskId : null;
   } catch {
@@ -394,7 +414,8 @@ export async function extensionSources(
   workspaceDir: string,
   extensionId: string,
 ): Promise<PanelSourceFile[]> {
-  const root = join(workspaceDir, extensionId);
+  const root = await insideFolder(workspaceDir, extensionId);
+  if (!root) return [];
   const files: PanelSourceFile[] = [];
   const walk = async (dir: string): Promise<void> => {
     let entries: import("node:fs").Dirent[];

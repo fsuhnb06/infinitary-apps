@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "mcp-program-look-first",
+      "kind": "fix",
+      "area": "settings",
+      "title": "An MCP server whose program sits in a folder macOS holds can no longer freeze the app",
+      "body": "When an MCP server's command names its program by a path, or sets the folders to search for it, the app now looks at that program first in a separate step that stops after 3 seconds, and says the folder did not answer instead of freezing. On a Mac, a program in Documents, Desktop, Downloads or iCloud Drive is refused, as other reads there are. A server that keeps its key in Secrets still starts when its line names a file in one of those folders, which is passed to it as written; one whose file did not answer says so in Settings.",
+      "noPicture": "This changes what happens while the app looks for a server's program, not how any view looks.",
+      "noDocsSite": "No page covers where the app looks for an MCP server's program.",
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "secrets-run-look-first",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate's Secrets run naming a file outside its project can no longer freeze the app",
+      "body": "When a crewmate asks Secrets to run a program whose folder, program, files or script interpreter lie outside its project, the app now looks at each first in a separate step that stops after 3 seconds, and refuses the run instead of freezing when a folder macOS holds does not answer. On a Mac, a file in Documents, Desktop, Downloads or iCloud Drive is refused, as other reads there are.",
+      "noPicture": "This changes what happens while Secrets checks a run, not how any view looks.",
+      "noDocsSite": "The Secrets page says what a run binds, not where the app looks before binding it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

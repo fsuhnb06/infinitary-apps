@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "再运行一次即可停止它。",
   "bootOffStopRefusedLinux": "Infinitary 不再以 {user} 身份在开机时启动，但 systemd 没有停止正在进行的运行：{reason}",
-  "bootOffStopRefusedMac": "launchd 没有停止 Infinitary 的运行，因此它仍会以 {user} 身份在开机时启动：{reason}"
+  "bootOffStopRefusedMac": "launchd 没有停止 Infinitary 的运行，因此它仍会以 {user} 身份在开机时启动：{reason}",
+  "bootSettingsFolderNeverRead": "“path”中的“{folder}”位于“文稿”“桌面”“下载”或“iCloud 云盘”中，Infinitary 从不读取这些位置；请指定其他位置的文件夹",
+  "bootSettingsNeverRead": "它位于“文稿”“桌面”“下载”或“iCloud 云盘”中，Infinitary 从不读取这些位置；请把它移到其他文件夹"
 }

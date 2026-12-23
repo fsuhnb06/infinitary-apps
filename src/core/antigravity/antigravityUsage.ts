@@ -7,7 +7,7 @@ import { killGroup } from "../jobs/jobManager";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { PushedWindow } from "../quota/pushedQuota";
-import { resolveAgyExecutable } from "./agyExecutable";
+import { agyAnswered, resolveAgyExecutable } from "./agyExecutable";
 import {
   agyOwnHome,
   buildAgyFolderLaunch,
@@ -112,6 +112,7 @@ export async function readUsageReport(options: {
 }): Promise<UsageRead> {
   const baseEnv = options.env ?? hostEnv();
   const platform = options.platform ?? hostPlatform();
+  await agyAnswered(baseEnv);
   const program = (options.launch ?? defaultAgyUsageLaunch)(baseEnv);
   if (!program) return { status: "missing" };
   let env: NodeJS.ProcessEnv;

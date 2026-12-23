@@ -147,7 +147,7 @@ export function startSecrets(options: {
     !TaskService.isClosed(tasks.get(task) ?? { status: "dropped" });
   const taskTitle = (task: string) => tasks.get(task)?.title;
   const changed = () => emit("inf:secrets:changed", {});
-  const secrets = new SecretsSettings({
+  const secrets: SecretsSettings = new SecretsSettings({
     beforeUse: options.beforeUse,
     ...(host
       ? {
@@ -199,7 +199,7 @@ export function startSecrets(options: {
         secretChangeLine(change, options.computerName?.(change.window) ?? change.window),
       ),
   });
-  const secretBrings = new SecretBrings({
+  const secretBrings: SecretBrings = new SecretBrings({
     owner: async (initialize) => (await secrets.ready(initialize))?.protected,
     offered: !!host,
     environment: hostEnv,

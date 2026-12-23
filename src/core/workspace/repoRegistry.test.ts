@@ -846,7 +846,7 @@ describe("RepoRegistry projects folder", () => {
     const registry = registryOn();
     const before = await registry.setup({ kind: "init", name: "older" });
 
-    expect(registry.setProjectsFolder(chosen)).toEqual({ path: chosen, custom: true });
+    expect(await registry.setProjectsFolder(chosen)).toEqual({ path: chosen, custom: true });
     expect(registryOn().projectsFolder()).toEqual({ path: chosen, custom: true });
 
     const created = await registryOn().setup({ kind: "init", name: "nebula" });
@@ -864,7 +864,7 @@ describe("RepoRegistry projects folder", () => {
     expect(registry.get(before.repo.id)?.path).toBe(join(fleetRoot, "older"));
     expect(lstatSync(join(fleetRoot, "older")).isDirectory()).toBe(true);
 
-    expect(registry.setProjectsFolder(null)).toEqual({ path: fleetRoot, custom: false });
+    expect(await registry.setProjectsFolder(null)).toEqual({ path: fleetRoot, custom: false });
     const after = await registry.setup({ kind: "init", name: "later" });
     expect(after.repo.path).toBe(join(fleetRoot, "later"));
     expect(registry.get(created.repo.id)?.path).toBe(join(chosen, "nebula"));
@@ -872,7 +872,7 @@ describe("RepoRegistry projects folder", () => {
 
   it("never takes a folder already in the chosen one, and adopting from it keeps the name", async () => {
     const registry = registryOn();
-    registry.setProjectsFolder(chosen);
+    await registry.setProjectsFolder(chosen);
     mkdirSync(join(chosen, "taken"));
     writeFileSync(join(chosen, "taken", "mine.txt"), "the person's own\n");
 
@@ -890,7 +890,7 @@ describe("RepoRegistry projects folder", () => {
 
   it("unregistering drops only the fleet-root link and keeps the directory", async () => {
     const registry = registryOn();
-    registry.setProjectsFolder(chosen);
+    await registry.setProjectsFolder(chosen);
     const { repo } = await registry.setup({ kind: "init", name: "keepme" });
     registry.unregister(repo.id);
     expect(existsSync(join(fleetRoot, "keepme"))).toBe(false);
@@ -902,7 +902,7 @@ describe("RepoRegistry projects folder", () => {
     const registry = registryOn();
     const gone = join(chosen, "drive");
     mkdirSync(gone);
-    registry.setProjectsFolder(gone);
+    await registry.setProjectsFolder(gone);
     rmSync(gone, { recursive: true });
     await expect(registry.setup({ kind: "init", name: "lost" })).rejects.toThrow(
       `The folder chosen for new projects, ${gone}, is not there.`,
@@ -913,21 +913,23 @@ describe("RepoRegistry projects folder", () => {
 
   it("refuses folders new projects cannot go in, with a reason, and keeps the choice", async () => {
     const registry = registryOn();
-    registry.setProjectsFolder(chosen);
+    await registry.setProjectsFolder(chosen);
     const project = await registry.setup({ kind: "init", name: "home-base" });
     mkdirSync(join(appData, "worktrees"), { recursive: true });
 
-    expect(() => registry.setProjectsFolder("code")).toThrow(/full path/);
-    expect(() => registry.setProjectsFolder(join(chosen, "missing"))).toThrow(
+    await expect(registry.setProjectsFolder("code")).rejects.toThrow(/full path/);
+    await expect(registry.setProjectsFolder(join(chosen, "missing"))).rejects.toThrow(
       `No folder exists at ${join(chosen, "missing")}.`,
     );
-    expect(() => registry.setProjectsFolder(join(appData, "worktrees"))).toThrow(
+    await expect(registry.setProjectsFolder(join(appData, "worktrees"))).rejects.toThrow(
       "inside Infinitary's own data",
     );
-    expect(() => registry.setProjectsFolder(appData)).toThrow("inside Infinitary's own data");
+    await expect(registry.setProjectsFolder(appData)).rejects.toThrow(
+      "inside Infinitary's own data",
+    );
     const inside = join(project.repo.path, "nested");
     mkdirSync(inside);
-    expect(() => registry.setProjectsFolder(inside)).toThrow(
+    await expect(registry.setProjectsFolder(inside)).rejects.toThrow(
       `${inside} is inside your project home-base.`,
     );
     if (process.getuid?.() !== 0) {
@@ -935,7 +937,7 @@ describe("RepoRegistry projects folder", () => {
       mkdirSync(locked);
       chmodSync(locked, 0o500);
       try {
-        expect(() => registry.setProjectsFolder(locked)).toThrow(/cannot add anything/);
+        await expect(registry.setProjectsFolder(locked)).rejects.toThrow(/cannot add anything/);
       } finally {
         chmodSync(locked, 0o700);
       }
@@ -943,7 +945,7 @@ describe("RepoRegistry projects folder", () => {
     expect(registry.projectsFolder()).toEqual({ path: chosen, custom: true });
 
     // Choosing the fleet root itself is the default, not a custom folder.
-    expect(registry.setProjectsFolder(fleetRoot)).toEqual({ path: fleetRoot, custom: false });
+    expect(await registry.setProjectsFolder(fleetRoot)).toEqual({ path: fleetRoot, custom: false });
   });
 });
 

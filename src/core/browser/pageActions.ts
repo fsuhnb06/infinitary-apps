@@ -2,6 +2,7 @@ import { realpath, stat } from "node:fs/promises";
 import { basename, resolve, sep } from "node:path";
 import { appTool } from "../axi/appToolWords";
 import type { HostBrowserPage, HostFileChooser } from "../host";
+import { NamedPathRefusal, namedPathWithin } from "../outsideReads/namedPath";
 import { type Browser, type BrowsersCore, pageWords, quoted } from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import {
@@ -316,7 +317,15 @@ export class PageActions {
     const paths: string[] = [];
     for (const file of files) {
       const outside = `${quoted(file)} is not in your working copy: this browser attaches only files from it.`;
-      const real = await realpath(resolve(root, file)).catch(() => undefined);
+      // A link out of the working copy into a folder macOS holds is refused unread.
+      let real: string | undefined;
+      try {
+        real = (await namedPathWithin(root, resolve(root, file)))?.real;
+      } catch (error) {
+        if (error instanceof NamedPathRefusal)
+          return { refusal: `${quoted(file)}: ${error.message}` };
+        throw error;
+      }
       if (!real) return { refusal: `${quoted(file)} is not a file in your working copy.` };
       if (!real.startsWith(`${top}${sep}`)) return { refusal: outside };
       if (

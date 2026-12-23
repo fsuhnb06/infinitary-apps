@@ -273,6 +273,8 @@ A blocked main thread can spend almost no processor time, so `pnpm check` enforc
 - In `src/main`, `src/core` and `src/shared`, `execSync`, `execFileSync` and `spawnSync` need a reason in `LISTED_WAITS` until the file stops waiting, and every `utilityProcess.fork` goes directly inside `stopsWithoutWaiting`.
 - In `src/main` and `src/core`, each file's synchronous `node:fs` references, including callbacks, must match `scripts/main-thread-files.json`, and a change may not raise their total against its base.
   Use asynchronous I/O or a worker instead.
+  `src/core/insideFolder.ts` is the one file off that ledger: its `lstatSync` and `readlinkSync` do not follow a link, so a protected folder cannot hold them, and a caller that already reads on this thread uses them to refuse a link that leaves the folder.
+  A path a person or the first mate names outside the app's own folders is read in a helper the engine kills after 3 seconds, not on this thread (`docs/outside-reads.md`).
   When removing a reference, lower that file's count or delete its entry at zero.
   A split that moves references between files lists each file's new count, since moving adds none to the total.
   The check counts the base's references in its code, not its list: a held batch's version can list fewer than its combined code holds, and its fix's list update adds none.

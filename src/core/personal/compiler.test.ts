@@ -348,6 +348,23 @@ describe("a panel's card views (docs/ui-plugins.md, \"A panel's cards\")", () =>
     expect(again.hash).toBe(compiled.hash);
   });
 
+  // INA-12: a cards/ folder a crewmate links out of the panel, which could
+  // name a folder macOS protects, is never listed.
+  it("lists no card view through a cards folder that links out of the panel", async () => {
+    const { root, cache } = workspace({
+      "notes/panel.tsx": PANEL,
+      "elsewhere/cards/notes.tsx": PANEL,
+    });
+    symlinkSync(join(root, "elsewhere", "cards"), join(root, "notes", "cards"));
+    const compiled = await compilePersonalModule({
+      extensionId: "notes",
+      extensionDir: join(root, "notes"),
+      kind: "panel",
+      cacheRoot: cache,
+    });
+    expect(compiled.views).toEqual([]);
+  });
+
   it("refuses a card view whose name is not kebab-case, naming its file", async () => {
     const { root, cache } = workspace({
       "notes/panel.tsx": PANEL,

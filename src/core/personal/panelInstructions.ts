@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, rm, rmdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { insideFolder } from "../insideFolder";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import { APP_GIT_IDENTITY, git, isGitRepo } from "../workspace/git";
 import { WORKSPACE_SKILLS_DIR } from "./workspaceSkills";
@@ -65,9 +66,14 @@ export async function carryPanelInstructions(options: {
   log?: (message: string) => void;
 }): Promise<PanelInstructionsCarry> {
   const path = join(options.workspaceDir, OLD_PANEL_INSTRUCTIONS_PATH);
+  // A link out of the workspace is never read (docs/macos-privacy.md, "Links
+  // in the app's own folders"); the file is taken away at `path`, which
+  // removes a link and never what it names.
+  const read = await insideFolder(options.workspaceDir, OLD_PANEL_INSTRUCTIONS_PATH);
+  if (!read) return { state: "absent" };
   let markdown: string;
   try {
-    markdown = await readFile(path, "utf8");
+    markdown = await readFile(read, "utf8");
   } catch {
     return { state: "absent" };
   }

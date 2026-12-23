@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "b2470237d2c45991"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
@@ -52,6 +52,8 @@ description: 如何把项目添加到 Infinitary、在一个项目中放入多�
 
 1. **这台电脑上的文件夹** 添加一个你在大副所在的电脑上已有的文件夹。
    在控制大副的电脑上，它会写出那台电脑的名称，例如 **Mac mini 上的文件夹**，并取用那台电脑上的文件夹路径。
+   在 Mac 上，位于“文稿”、“桌面”、“下载”或 iCloud Drive 中的文件夹会被拒绝，因为 Infinitary 从不读取这些位置；请先把项目移到其他文件夹。
+   在 Mac 上，这些位置中的文件或文件夹在放到卡片上、交给其他任务、用作已保存机密的来源、选作连接文件、从中添加面板或让面板保存它时，同样会被拒绝。
    如果这个文件夹还没有使用 git，Infinitary 会在那里初始化 git，并创建一个空的首次提交。
 2. **GitHub 仓库**、**GitLab 仓库** 或 **Bitbucket 仓库** 从项目托管处克隆一个项目。
    从 **你的 GitHub 仓库** 中选择它，用 **查找仓库** 搜索，或粘贴它的链接。

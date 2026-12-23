@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "Run this again to stop it.",
   "bootOffStopRefusedLinux": "Infinitary no longer starts at boot as {user}, but systemd did not stop the run going now: {reason}",
-  "bootOffStopRefusedMac": "launchd did not stop Infinitary's run, so it still starts at boot as {user}: {reason}"
+  "bootOffStopRefusedMac": "launchd did not stop Infinitary's run, so it still starts at boot as {user}: {reason}",
+  "bootSettingsFolderNeverRead": "\"{folder}\" in \"path\" is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; name a folder somewhere else",
+  "bootSettingsNeverRead": "it is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; move it to another folder"
 }

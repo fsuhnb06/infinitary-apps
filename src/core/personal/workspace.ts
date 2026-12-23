@@ -1,5 +1,6 @@
-import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { lstat, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { basename, dirname, join } from "node:path";
+import { insideFolder } from "../insideFolder";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { PERSONAL_AGENTS_MD } from "./seed/agentsMd";
 import { INFINITARY_ENV_DTS } from "./seed/infinitaryEnv.generated";
@@ -18,7 +19,11 @@ import { seedWorkspaceSkills } from "./workspaceSkills";
  * - unrelated files stay; app-managed skills, including the sequences guide,
  *   refresh from packaged content and overwrite local edits;
  * - a heal is committed under the app's identity, so the repo's history
- *   shows what the app changed and what a crewmate changed.
+ *   shows what the app changed and what a crewmate changed;
+ * - a managed file that is a link is replaced by the file itself, so the
+ *   heal never reads or writes through a link a crewmate made, which could
+ *   name a folder macOS protects (docs/macos-privacy.md, "Links in the
+ *   app's own folders").
  *
  * The managed set is data (`MANAGED_FILES`) plus, when a source tree is at
  * hand, the app-owned skill TREES under `.claude/skills/`
@@ -81,15 +86,16 @@ export async function seedPersonalWorkspace(options: SeedOptions): Promise<SeedR
   }
   const healed: string[] = [];
   for (const file of managed) {
-    const target = join(dir, file.path);
-    let current: string | null = null;
-    try {
-      current = await readFile(target, "utf8");
-    } catch {
-      current = null;
+    const folder = await insideFolder(dir, dirname(file.path));
+    if (!folder) {
+      // i18n-exempt: a log line, never shown to a person
+      log(`personal workspace: ${file.path} is under a link out of the workspace; not healed`);
+      continue;
     }
-    if (current === file.content) continue;
-    await mkdir(dirname(target), { recursive: true });
+    const target = join(folder, basename(file.path));
+    if ((await lstat(target).catch(() => null))?.isSymbolicLink()) await rm(target);
+    else if ((await readFile(target, "utf8").catch(() => null)) === file.content) continue;
+    await mkdir(folder, { recursive: true });
     await writeFile(target, file.content, "utf8");
     healed.push(file.path);
   }
@@ -98,7 +104,8 @@ export async function seedPersonalWorkspace(options: SeedOptions): Promise<SeedR
   if (managed === MANAGED_FILES)
     for (const path of RETIRED_MANAGED_FILES) {
       const target = join(dir, path);
-      if ((await readFile(target).catch(() => null)) === null) continue;
+      const found = await lstat(target).catch(() => null);
+      if (!found?.isFile() && !found?.isSymbolicLink()) continue;
       await rm(target, { force: true });
       // Committed only when the repo held it; an untracked copy just goes.
       if (await git(dir, ["ls-files", "--", path]).catch(() => "")) retired.push(path);
@@ -109,6 +116,10 @@ export async function seedPersonalWorkspace(options: SeedOptions): Promise<SeedR
       workspaceDir: dir,
     });
     healed.push(...skills.healed);
+    if (skills.linkedOut) {
+      // i18n-exempt: a log line, never shown to a person
+      log("personal workspace: .claude/skills is a link out of the workspace; no skill seeded");
+    }
     if (skills.missing.length > 0) {
       log(`personal workspace: no source for skills ${skills.missing.join(", ")}`);
     }

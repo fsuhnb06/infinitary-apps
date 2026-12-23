@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "b2470237d2c45991"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
@@ -52,6 +52,8 @@ description: 如何把專案加入 Infinitary、在一個專案裡放進多個�
 
 1. **這台電腦上的資料夾** 會加入你在大副所在的電腦上已經有的資料夾。
    在控制大副的電腦上，它會寫出那台電腦的名稱，例如 **Mac mini 上的資料夾**，並取用資料夾在那台電腦上的路徑。
+   在 Mac 上，位於「文件」、「桌面」、「下載項目」或 iCloud Drive 中的資料夾會被拒絕，因為 Infinitary 從不讀取這些位置；請先把專案移到其他資料夾。
+   在 Mac 上，這些位置中的檔案或資料夾在放到卡片上、交給其他任務、用作已儲存機密的來源、選作連線檔案、從中新增面板或讓面板保存它時，同樣會被拒絕。
    如果這個資料夾還沒有使用 git，Infinitary 會在裡面啟用 git，並建立一個空白的第一次提交。
 2. **GitHub 存放庫**、**GitLab 存放庫** 或 **Bitbucket 存放庫** 會從專案所在處複製專案。
    從 **你的 GitHub 存放庫** 裡挑選、用 **尋找存放庫** 搜尋，或貼上它的連結。

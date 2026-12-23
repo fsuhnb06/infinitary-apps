@@ -2,7 +2,8 @@ import { execFile, spawn } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import { access, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { delimiter, join, posix, win32 } from "node:path";
+import { basename, delimiter, dirname, join, normalize, posix, sep, win32 } from "node:path";
+import { foldsCase, placeKey } from "./outsideReads/placeKey";
 import { hostPlatform, hostPlatformProfile } from "./platform";
 
 /**
@@ -19,13 +20,526 @@ import { hostPlatform, hostPlatformProfile } from "./platform";
 /** A login shell can stall on a prompt; a lookup gets this and no more. */
 export const SHELL_LOOKUP_TIMEOUT_MS = 3_000;
 
+/**
+ * Whether `path` is a file that may be run. One in a folder a run's settings
+ * file names is answered from a helper's look instead (`settingsProgram`).
+ */
 export function isExecutable(path: string): boolean {
+  const named = settingsProgram(path);
+  if (named !== undefined) return named;
   try {
     accessSync(path, constants.X_OK);
     return statSync(path).isFile();
   } catch {
     return false;
   }
+}
+
+/**
+ * What a helper said of a file: a program the engine may start, and which
+ * file it reaches (inode, size and change time); or none, `never` when it is
+ * in or leads into a place never read.
+ */
+export type ProgramAnswer = { runs: true; identity: string } | { runs: false; never?: true };
+
+/**
+ * A helper's look at files, and at every entry of folders (`namedPrograms`,
+ * outsideReads/namedPath.ts): its answers by the path as named, the names in
+ * each folder it listed by the folder as ordered (none where nothing is
+ * there), why it ended before answering for them all, when it did, and
+ * `refused`, those words, when a folder is, or now leads into, a place never
+ * read. It looks at the files in order, then lists each folder and looks at
+ * its entries in order.
+ */
+export type ProgramLook = (order: {
+  paths: readonly string[];
+  folders: readonly string[];
+}) => Promise<{
+  answers: ReadonlyMap<string, ProgramAnswer>;
+  listed?: ReadonlyMap<string, readonly string[]>;
+  stopped?: string;
+  refused?: string;
+}>;
+
+/**
+ * How many helpers look at program files at once after the start, as many as
+ * a settings file's folders are looked at with (`SETTINGS_LOOKS_AT_ONCE`,
+ * hostEnv.ts) and for its reason: no more than the killed helpers that may
+ * linger. Files asked about meanwhile wait together for the next.
+ */
+export const PROGRAM_LOOKS_AT_ONCE = 4;
+
+/**
+ * The program files in the folders a run's settings file names (docs/run.md,
+ * "A settings file"), each looked at in a helper, never by the engine: a file
+ * there may be a link into a place never read, where a look waits until the
+ * person answers macOS (docs/outside-reads.md).
+ */
+type SettingsPrograms = {
+  /** Every folder the file names, by its `placeOf`, and whether its look kept it. */
+  folders: Map<string, boolean>;
+  look?: ProgramLook;
+  /**
+   * What a helper last said of each file, by the very name it looked at: on a
+   * disk that tells case apart, or through a link and `..`, another spelling
+   * may be another file, so it is answered by a look of its own.
+   */
+  answers: Map<string, Said>;
+  /** What a helper's last listing of each folder found, by its `placeOf`: a name it lacked was not there then. */
+  listed: Map<string, Listing>;
+  /** Files and folders waiting for the next helper, which starts once fewer than `PROGRAM_LOOKS_AT_ONCE` look. */
+  next?: Batch;
+  /** The helper each file waiting or being looked at will be answered by. */
+  pending: Map<string, Batch>;
+  /** The helper each folder waiting or being listed will be listed by, by its `placeOf`. */
+  pendingFolders: Map<string, Batch>;
+  looking: number;
+  /**
+   * How many looks have begun. Each is numbered in turn, so an answer from one
+   * begun after a caller's moment is told from an older one without a clock,
+   * whose milliseconds a look and the moment can share.
+   */
+  begun: number;
+  /** The files and folders a log line already named. */
+  said: Set<string>;
+};
+
+/** When a look began, and which look it was. */
+type Begun = { at: number; nth: number };
+
+/** What a helper said of a file. */
+type Said = Begun & { answer: ProgramAnswer };
+
+/** The names a helper found in a folder, and the same names by `foldName`. */
+type Listing = Begun & { names: ReadonlySet<string>; folded: ReadonlySet<string> };
+
+/** Files and folders one helper is asked about together, and which look it is once it began. */
+type Batch = {
+  paths: Set<string>;
+  folders: Set<string>;
+  nth?: number;
+  done: Promise<void>;
+  finish: () => void;
+};
+
+let settingsPrograms: SettingsPrograms | undefined;
+
+/**
+ * A path's text as it was named, normalized and with no trailing separator,
+ * as `dirname` gives a folder a name was joined to. Case stays: on a disk
+ * that tells case apart, another case is another folder.
+ */
+function placeOf(path: string): string {
+  return placeKey(path, false);
+}
+
+/**
+ * The folders a run's settings file names (`configureSettingsPath`), and
+ * each of the starter's path's folders the file names only in another case:
+ * from now on a file in one is no program until a helper says it is, and
+ * none is asked about until its folder's look kept it (`programsKeptIn`).
+ */
+export function programsNamedIn(folders: readonly string[]): void {
+  settingsPrograms = {
+    folders: new Map(folders.map((folder) => [placeOf(folder), false])),
+    answers: new Map(),
+    listed: new Map(),
+    pending: new Map(),
+    pendingFolders: new Map(),
+    looking: 0,
+    begun: 0,
+    said: new Set(),
+  };
+}
+
+/**
+ * A folder of the settings file's that its look kept (`lookAtSettingsPath`):
+ * its entries are looked at through `look` before this ends, so a search
+ * after it answers for them at once, and a file a search names in it later
+ * is looked at through `look` too. A folder the listing finds is now, or
+ * leads into, a place never read is no longer kept, and this throws its words.
+ */
+export async function programsKeptIn(folder: string, look: ProgramLook): Promise<void> {
+  const state = settingsPrograms;
+  if (!state) return;
+  const key = placeOf(folder);
+  state.folders.set(key, true);
+  state.look = look;
+  const order = { paths: [], folders: [folder] };
+  const began = begin(state);
+  const looked = await askLook(look, order);
+  const unlisted = keepLook(state, order, looked, began);
+  if (looked.refused !== undefined) {
+    state.folders.set(key, false);
+    throw new Error(looked.refused);
+  }
+  if (unlisted !== undefined) notAllLookedAt(state, unlisted, looked.stopped);
+}
+
+export function resetSettingsProgramsForTests(): void {
+  settingsPrograms = undefined;
+}
+
+/** Whether `path` lies in a folder a run's settings file names, so only a helper may look at it. */
+export function inSettingsFolder(path: string): boolean {
+  return settingsPrograms !== undefined && foldersHolding(settingsPrograms, path).length > 0;
+}
+
+/**
+ * The folders the settings file names that hold `path`. Those in its own
+ * spelling decide; with none, those in another case do where this system's
+ * disks usually fold case, so a path in another spelling of a folder is still
+ * only a helper's to look at. A folder in its own spelling holds it whatever
+ * the disk: where case is told apart another case is another folder, and
+ * where it is not, a helper answers for each file by the name it was given.
+ */
+function foldersHolding(state: SettingsPrograms, path: string): string[] {
+  const folders = [...state.folders.keys()];
+  const exact = folders.filter((folder) => within(placeOf(path), folder));
+  if (exact.length > 0 || !foldsCase(hostPlatform())) return exact;
+  const folded = placeKey(path, true);
+  return folders.filter((folder) => within(folded, placeKey(folder, true)));
+}
+
+function within(path: string, folder: string): boolean {
+  return path === folder || path.startsWith(folder.endsWith(sep) ? folder : `${folder}${sep}`);
+}
+
+/** Whether the settings file's folders that hold `path` were all kept by their looks; undefined when none holds it. */
+function keptHolding(state: SettingsPrograms, path: string): boolean | undefined {
+  const holding = foldersHolding(state, path);
+  if (holding.length === 0) return undefined;
+  return holding.every((folder) => state.folders.get(folder) === true);
+}
+
+/**
+ * What a helper last said of `path`, or what a later listing of its folder
+ * did by lacking it. A listing that holds the name only in another spelling
+ * proves nothing of it: on a disk that folds case or Unicode form it is the
+ * same file, so only a helper's look at the name itself answers.
+ */
+function answerFor(state: SettingsPrograms, path: string): Said | undefined {
+  const said = state.answers.get(path);
+  const listing = state.listed.get(placeOf(dirname(path)));
+  if (listing === undefined || listing.folded.has(foldName(basename(path)))) return said;
+  if (said !== undefined && said.nth >= listing.nth) return said;
+  return { answer: { runs: false }, at: listing.at, nth: listing.nth };
+}
+
+/**
+ * `isExecutable` for a file in a folder a settings file names, undefined for
+ * any other. A search on the engine's thread cannot wait for a helper, so it
+ * answers from what one last said, and asks again off the thread for a file
+ * no helper has answered for, or once its answer is `PROGRAM_LOOKUP_KEPT_MS`
+ * old; until then such a file is no program. A caller that can wait asks
+ * first (`programsAnswered`).
+ */
+function settingsProgram(path: string): boolean | undefined {
+  const state = settingsPrograms;
+  if (!state) return undefined;
+  const kept = keptHolding(state, path);
+  if (kept === undefined) return undefined;
+  if (!kept) return false;
+  const known = answerFor(state, path);
+  if (known === undefined || Date.now() - known.at >= PROGRAM_LOOKUP_KEPT_MS) void ask(state, path);
+  return known?.answer.runs ?? false;
+}
+
+/** The looks at program files in a settings file's folders begun so far, a moment `programsAnswered` waits past. */
+export function programLooksBegun(): number {
+  return settingsPrograms?.begun ?? 0;
+}
+
+/**
+ * Waits for an answer from a helper begun after the `after`th look (by
+ * default, after this call) for each of `paths` in a kept folder a run's
+ * settings file names, until the first program in `paths` is known, by such
+ * an answer or, in a folder the file does not name, by the engine's own
+ * check: a caller about to start a program searches the same paths in order
+ * and starts the first, so a file put there before it is found, never passed
+ * over. The files still without such an answer ahead of the first program
+ * known so far are asked about together, so a later one that look is held on
+ * keeps the wait until the look ends, at most the helper's time limit. A file
+ * a helper begun after that moment is already asked about is answered by it;
+ * one begun before it is not waited for. A helper stopped by a file that did
+ * not answer leaves the files after it unanswered, so they are asked about
+ * again, unless a program ahead of them is known by then: every look answers
+ * at least the file it stopped at. Any other path is not waited for.
+ */
+export async function programsAnswered(
+  paths: readonly string[],
+  after: number = programLooksBegun(),
+): Promise<void> {
+  const state = settingsPrograms;
+  if (!state) return;
+  for (;;) {
+    let unanswered: string[] = [];
+    const unnamed: Array<{ path: string; before: number }> = [];
+    for (const path of paths) {
+      const kept = keptHolding(state, path);
+      if (kept === undefined) unnamed.push({ path, before: unanswered.length });
+      if (kept !== true) continue;
+      const said = answerFor(state, path);
+      if (said === undefined || said.nth <= after) unanswered.push(path);
+      else if (said.answer.runs) break;
+    }
+    // These lie in folders the settings file does not name, which the caller's search checks in the engine in this order, stopping at the first that runs, as this loop does.
+    for (const { path, before } of unnamed) {
+      // Only a file ahead of one still to ask about can end the wait; with none, the asking stays in this turn, so starts made together share one look.
+      if (before >= unanswered.length) break;
+      if (!(await isExecutableLater(path))) continue;
+      unanswered = unanswered.slice(0, before);
+      break;
+    }
+    if (unanswered.length === 0 || !state.look) return;
+    await Promise.all(unanswered.map((path) => ask(state, path, after)));
+  }
+}
+
+/**
+ * For a file in a folder a run's settings file names, what a helper begun
+ * after the `after`th look said of it, asking one when none did, for a caller
+ * that reads the file's identity before it starts it; undefined for any other
+ * file, which the caller looks at itself.
+ */
+export async function settingsProgramLook(
+  path: string,
+  after: number = programLooksBegun(),
+): Promise<ProgramAnswer | undefined> {
+  const state = settingsPrograms;
+  if (!state) return undefined;
+  const kept = keptHolding(state, path);
+  if (kept === undefined) return undefined;
+  if (!kept) return { runs: false };
+  await programsAnswered([path], after);
+  return answerFor(state, path)?.answer ?? { runs: false };
+}
+
+/**
+ * The names in `folder` as a helper last listed them, for a folder in one a
+ * run's settings file names, where only a helper may look; undefined for any
+ * other folder, which the caller lists itself, and none in a folder whose
+ * look did not keep it. Like `settingsProgram` it answers at once, and asks
+ * again off the thread when no helper has listed it or the listing is
+ * `PROGRAM_LOOKUP_KEPT_MS` old; a caller that can wait asks first
+ * (`foldersListed`).
+ */
+export function settingsFolderNames(folder: string): readonly string[] | undefined {
+  const state = settingsPrograms;
+  if (!state) return undefined;
+  const kept = keptHolding(state, folder);
+  if (kept === undefined) return undefined;
+  if (!kept) return [];
+  const listing = state.listed.get(placeOf(folder));
+  if (listing === undefined || Date.now() - listing.at >= PROGRAM_LOOKUP_KEPT_MS)
+    void askFolder(state, folder);
+  return listing === undefined ? [] : [...listing.names];
+}
+
+/**
+ * Waits for a helper begun after the `after`th look to list each of
+ * `folders` in a kept folder a run's settings file names, for a caller whose
+ * search goes on below them (`settingsFolderNames`). Each is listed once: one
+ * whose listing stopped keeps what an earlier listing found.
+ */
+export async function foldersListed(
+  folders: readonly string[],
+  after: number = programLooksBegun(),
+): Promise<void> {
+  const state = settingsPrograms;
+  if (!state) return;
+  await Promise.all(
+    folders
+      .filter(
+        (folder) =>
+          keptHolding(state, folder) === true &&
+          (state.listed.get(placeOf(folder))?.nth ?? 0) <= after,
+      )
+      .map((folder) => askFolder(state, folder, after)),
+  );
+}
+
+/** The helper that will answer for `path` (`joinLook`). */
+function ask(state: SettingsPrograms, path: string, after?: number): Promise<void> {
+  return joinLook(state, state.pending, path, after, (batch) => batch.paths.add(path));
+}
+
+/** The helper that will list `folder` (`joinLook`). */
+function askFolder(state: SettingsPrograms, folder: string, after?: number): Promise<void> {
+  return joinLook(state, state.pendingFolders, placeOf(folder), after, (batch) =>
+    batch.folders.add(folder),
+  );
+}
+
+/**
+ * The helper that will answer: the one already asked, unless it is the
+ * `after`th look or an earlier one, which may have looked before the caller's
+ * moment; otherwise the next, which everything asked before it starts joins.
+ */
+function joinLook(
+  state: SettingsPrograms,
+  waiting: Map<string, Batch>,
+  key: string,
+  after: number | undefined,
+  add: (batch: Batch) => void,
+): Promise<void> {
+  const asked = waiting.get(key);
+  if (asked && (after === undefined || asked.nth === undefined || asked.nth > after))
+    return asked.done;
+  if (!state.look) return Promise.resolve();
+  let next = state.next;
+  if (!next) {
+    let finish = () => {};
+    const done = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    next = { paths: new Set(), folders: new Set(), done, finish };
+    state.next = next;
+    queueMicrotask(() => startNext(state));
+  }
+  add(next);
+  waiting.set(key, next);
+  return next.done;
+}
+
+function startNext(state: SettingsPrograms): void {
+  const batch = state.next;
+  const look = state.look;
+  if (!batch || !look || state.looking >= PROGRAM_LOOKS_AT_ONCE) return;
+  state.next = undefined;
+  state.looking += 1;
+  const began = begin(state);
+  batch.nth = began.nth;
+  void lookAt(state, look, batch, began).finally(() => {
+    // A later helper may have been asked about the same file meanwhile; it answers for it now.
+    for (const path of batch.paths)
+      if (state.pending.get(path) === batch) state.pending.delete(path);
+    for (const folder of batch.folders)
+      if (state.pendingFolders.get(placeOf(folder)) === batch)
+        state.pendingFolders.delete(placeOf(folder));
+    state.looking -= 1;
+    batch.finish();
+    startNext(state);
+  });
+}
+
+function begin(state: SettingsPrograms): Begun {
+  return { at: Date.now(), nth: ++state.begun };
+}
+
+async function lookAt(
+  state: SettingsPrograms,
+  look: ProgramLook,
+  batch: Batch,
+  began: Begun,
+): Promise<void> {
+  const order = { paths: [...batch.paths], folders: [...batch.folders] };
+  const looked = await askLook(look, order);
+  const unlisted = keepLook(state, order, looked, began);
+  if (unlisted !== undefined) notAllLookedAt(state, unlisted, looked.stopped);
+}
+
+async function askLook(
+  look: ProgramLook,
+  order: Parameters<ProgramLook>[0],
+): Promise<Awaited<ReturnType<ProgramLook>>> {
+  try {
+    return await look(order);
+  } catch (error) {
+    return { answers: new Map(), stopped: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/**
+ * Keeps what a look said and the names it listed. When it stopped, the first
+ * file in its turn that it has no answer for is the one it stopped at: that
+ * counts as no program until it is asked again, so a silent file starts no
+ * helper per search, while the files after it were never looked at and keep
+ * no answer. When it stopped before it listed a folder, that folder is
+ * returned.
+ */
+function keepLook(
+  state: SettingsPrograms,
+  order: Parameters<ProgramLook>[0],
+  looked: Awaited<ReturnType<ProgramLook>>,
+  began: Begun,
+): string | undefined {
+  const { answers, listed, stopped } = looked;
+  keepAnswers(state, answers, began);
+  for (const [folder, names] of listed ?? []) keepListing(state, folder, names, began);
+  if (stopped === undefined) {
+    for (const path of order.paths)
+      if (!answers.has(path)) notLookedAt(state, path, undefined, began);
+    return undefined;
+  }
+  const turn = [
+    ...order.paths,
+    ...order.folders.flatMap((folder) =>
+      (listed?.get(folder) ?? []).map((name) => join(normalize(folder), name)),
+    ),
+  ];
+  const at = turn.find((path) => !answers.has(path));
+  if (at === undefined) return order.folders.find((folder) => !listed?.has(folder));
+  notLookedAt(state, at, stopped, began);
+  return undefined;
+}
+
+function notLookedAt(
+  state: SettingsPrograms,
+  path: string,
+  why: string | undefined,
+  began: Begun,
+): void {
+  keep(state, path, { answer: { runs: false }, ...began });
+  if (firstMention(state, path))
+    console.warn(`[host-env] ${path} was not looked at: ${why ?? "no answer came"}`);
+}
+
+function notAllLookedAt(state: SettingsPrograms, folder: string, why: string | undefined): void {
+  if (firstMention(state, folder))
+    console.warn(`[host-env] the programs in ${folder} were not all looked at: ${why}`);
+}
+
+function keepAnswers(
+  state: SettingsPrograms,
+  answers: ReadonlyMap<string, ProgramAnswer>,
+  began: Begun,
+): void {
+  for (const [path, answer] of answers) {
+    keep(state, path, { answer, ...began });
+    if (!answer.runs && answer.never && firstMention(state, path))
+      console.warn(`[host-env] ${path} is not run: it leads into a place Infinitary never reads`);
+  }
+}
+
+/** Keeps what a look said of `path`, unless a look begun later already answered: helpers may end out of turn. */
+function keep(state: SettingsPrograms, path: string, said: Said): void {
+  if ((state.answers.get(path)?.nth ?? 0) > said.nth) return;
+  state.answers.set(path, said);
+}
+
+/** Keeps the names a look found in `folder`, unless a look begun later already listed it, as `keep` does. */
+function keepListing(
+  state: SettingsPrograms,
+  folder: string,
+  names: readonly string[],
+  began: Begun,
+): void {
+  const key = placeOf(folder);
+  if ((state.listed.get(key)?.nth ?? 0) > began.nth) return;
+  state.listed.set(key, { names: new Set(names), folded: new Set(names.map(foldName)), ...began });
+}
+
+/** A file name as a disk that folds case and Unicode form compares it, as a Mac's usually does. */
+function foldName(name: string): string {
+  return name.normalize("NFC").toLowerCase();
+}
+
+/** Whether no log line has named `path` yet; the line the caller writes now does. */
+function firstMention(state: SettingsPrograms, path: string): boolean {
+  if (state.said.has(path)) return false;
+  state.said.add(path);
+  return true;
 }
 
 /** The endings Windows runs a program by when its PATHEXT is unset. */
@@ -85,26 +599,34 @@ export function findOnPath(name: string, env: NodeJS.ProcessEnv): string | undef
   return undefined;
 }
 
+/**
+ * `findOnPath` without holding the thread while each folder is checked: a
+ * helper's look started now answers for every candidate in a folder a run's
+ * settings file names, all asked about together, before the search.
+ */
+export async function findOnPathLater(
+  name: string,
+  env: NodeJS.ProcessEnv,
+): Promise<string | undefined> {
+  const candidates = (env.PATH ?? "")
+    .split(delimiter)
+    .filter(Boolean)
+    .map((entry) => join(entry, name));
+  await programsAnswered(candidates);
+  for (const candidate of candidates) if (await isExecutableLater(candidate)) return candidate;
+  return undefined;
+}
+
+/** `isExecutable` off the thread, once `programsAnswered` has a helper's answer for a file in a settings file's folder. */
 async function isExecutableLater(path: string): Promise<boolean> {
+  const named = settingsProgram(path);
+  if (named !== undefined) return named;
   try {
     await access(path, constants.X_OK);
     return (await stat(path)).isFile();
   } catch {
     return false;
   }
-}
-
-/** `findOnPath` without holding the thread while each folder is checked. */
-export async function findOnPathLater(
-  name: string,
-  env: NodeJS.ProcessEnv,
-): Promise<string | undefined> {
-  for (const entry of (env.PATH ?? "").split(delimiter)) {
-    if (!entry) continue;
-    const candidate = join(entry, name);
-    if (await isExecutableLater(candidate)) return candidate;
-  }
-  return undefined;
 }
 
 /** How long a kept lookup's answer stands before a read checks it again in the background. */

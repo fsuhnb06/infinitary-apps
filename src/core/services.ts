@@ -45,7 +45,7 @@ import { attachHomeProjectGit, homeProjectWorkspace, openHomeProjectGit } from "
 import { startHomeProjects } from "./homeProjects";
 import { openHomeHooks } from "./hooks/openHomeHooks";
 import type { HostCapabilities } from "./host";
-import { captureLoginPath } from "./hostEnv";
+import { captureLoginPath, lookAtSettingsPath } from "./hostEnv";
 import { HomeImages } from "./image/homeImages";
 import type { IntegrationKeys } from "./integrations";
 import { directionYeses } from "./integrations/directionYeses";
@@ -67,6 +67,8 @@ import { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
 import { OfferAnswers } from "./orchestrator/offerAnswers";
 import { printSlowPass, Ticker, tickPeriodFor } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
+import { settingsLooks } from "./outsideReads/namedPath";
+import { OutsideReader } from "./outsideReads/outsideReader";
 import { initOverflowDir } from "./overflow";
 import { appPathsFor } from "./paths";
 import { watchHomeLaunch } from "./personal/homeLaunchWatch";
@@ -208,6 +210,12 @@ export async function createServices(
   // or, on a made-up sign-in, the provider's real address.
   if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
   standInProviders(standIns.providerOrigin);
+  // One reader for the core, the registry's below too, so helpers stuck on a
+  // silent folder are counted once (`MAX_LINGERING`). The folders a run's
+  // settings file names, and the program files in them, are looked at in it
+  // before anything below searches them for a program (hostEnv.ts).
+  const outside = new OutsideReader({ spawner: host.outsideReadProcess });
+  await lookAtSettingsPath(settingsLooks(outside));
   // The person's shell's search path, asked once (a run asked as its code
   // loaded, main/runCommand.ts): every child the core starts runs on it
   // (hostEnv.ts). Awaited below, before anything that can dispatch work.
@@ -288,6 +296,8 @@ export async function createServices(
     policy,
     knownHosts,
     startTimings,
+    outside,
+    outsideReadProcess: host.outsideReadProcess,
   });
   // The app's own sign-ins and forges where projects live (docs/forge.md).
   // The wait before an act that cannot be taken back, which the copies on
@@ -839,6 +849,7 @@ export async function createServices(
     tasks,
     crew: () => supervisor,
     ...(host.setAsideProcess ? { setAsideProcess: host.setAsideProcess } : {}),
+    outside: repos.outside,
   });
   // A computer connected on an older Firstmate takes no new work: answered
   // by the devices list, which is made after the supervisor.

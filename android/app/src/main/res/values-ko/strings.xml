@@ -704,6 +704,8 @@
     <string name="bootOffRunAgain">중지하려면 이 명령을 다시 실행하세요.</string>
     <string name="bootOffStopRefusedLinux">Infinitary가 더 이상 %2$s(으)로 부팅 시 시작되지 않지만, systemd가 지금 실행 중인 작업을 중지하지 않았습니다: %1$s</string>
     <string name="bootOffStopRefusedMac">launchd가 Infinitary 실행을 중지하지 않아 여전히 %2$s(으)로 부팅 시 시작됩니다: %1$s</string>
+    <string name="bootSettingsFolderNeverRead">\"path\"에 있는 \"%1$s\" 폴더는 문서, 데스크탑, 다운로드, iCloud Drive 중 한 곳에 있어 Infinitary가 읽지 않아요. 다른 곳의 폴더를 지정하세요</string>
+    <string name="bootSettingsNeverRead">문서, 데스크탑, 다운로드, iCloud Drive 중 한 곳에 있어 Infinitary가 읽지 않아요. 다른 폴더로 옮기세요</string>
     <string name="cardAccountSwitchActiveMake">%1$s 활성화</string>
     <string name="cardAccountSwitchActiveResumeRoom">%1$s에 사용 가능한 한도가 있습니다. 대기 중인 작업이 거기서 계속됩니다.</string>
     <string name="cardAccountSwitchActiveRoom">%1$s에는 지금 사용 한도가 남아 있어요. 옮긴 작업은 그곳에서 새 대화를 시작해요.</string>
@@ -2748,6 +2750,9 @@
     <string name="integrationsMcpPolicyNone">조직의 정책이 어떤 MCP 서버도 허용하지 않아요.</string>
     <string name="integrationsMcpPolicyOnly">조직의 정책이 허용하는 MCP 서버는 이것뿐이에요: %1$s.</string>
     <string name="integrationsMcpPolicySetting">조직의 정책이 목록에 있는 MCP 서버만 허용해서, 프로그램 줄에서 %1$s을(를) 설정할 수 없어요.</string>
+    <string name="integrationsMcpProgramNeverRead">%1$s은(는) 문서, 데스크탑, 다운로드, iCloud Drive 중 한 곳에 있거나 그곳을 가리켜서 Infinitary가 읽지 않아요. 서버의 프로그램을 다른 폴더로 옮기세요.</string>
+    <string name="integrationsMcpProgramNoAnswer">%1$s이(가) 제때 응답하지 않아서 Infinitary가 읽지 않았어요. macOS가 해당 폴더에 대해 묻고 있을 수 있어요. 나중에 다시 시도하세요.</string>
+    <string name="integrationsMcpProgramNotLooked">Infinitary가 %1$s을(를) 확인하지 못했어요. 잠시 후 다시 시도하세요.</string>
     <string name="integrationsMcpRegistrationRejected">%1$s이(가) Infinitary가 로그인을 위해 스스로 등록하는 것을 허용하지 않았어요(상태 %2$s). 내 앱이 필요할 수 있어요. 거기서 앱을 등록한 뒤, MCP 서버 양식의 ‘내 앱 사용’에서 앱 ID로 연결하세요.</string>
     <string name="integrationsMcpRenewOperation">도구가 계속 작동하도록 %1$s 로그인을 갱신</string>
     <string name="integrationsMcpRenewReason">도구가 계속 작동하도록 Infinitary가 %1$s 로그인을 갱신해요.</string>

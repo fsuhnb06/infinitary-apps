@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "c5bba8ab6df7d818"
+    "b2470237d2c45991"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "bb876d3cdfb6c2ce"
   "#several-accounts-on-one-host":
@@ -52,6 +52,8 @@ Hàng **Thêm dự án** có bốn nút:
 
 1. **Thư mục trên máy tính này** thêm một thư mục bạn đã có trên máy tính nơi thuyền phó của bạn sống.
    Trên máy tính điều khiển thuyền phó của bạn, nút này nêu tên máy tính đó, chẳng hạn **Thư mục trên Mac mini**, và nhận đường dẫn của thư mục ở đó.
+   Trên máy Mac, một thư mục trong Documents, Desktop, Downloads hoặc iCloud Drive bị từ chối, vì Infinitary không bao giờ đọc chúng; hãy chuyển dự án sang một thư mục khác trước.
+   Trên máy Mac, một tệp hoặc thư mục ở những nơi đó cũng bị từ chối theo cách tương tự khi bạn đặt nó lên một thẻ, giao cho tác vụ khác, dùng làm nguồn của một bí mật được lưu, chọn làm tệp kết nối, thêm một bảng từ đó hoặc để một bảng giữ nó.
    Nếu thư mục chưa dùng git, Infinitary khởi tạo git ở đó với một commit đầu tiên trống.
 2. **Dự án GitHub**, **Dự án GitLab** hoặc **Dự án Bitbucket** clone một dự án từ nơi lưu trữ dự án.
    Chọn nó từ **Các dự án GitHub của bạn**, dùng **Tìm dự án** để tìm kiếm, hoặc dán liên kết của nó.

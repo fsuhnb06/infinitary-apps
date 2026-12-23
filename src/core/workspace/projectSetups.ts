@@ -1,6 +1,4 @@
 import { createHash } from "node:crypto";
-import { statSync } from "node:fs";
-import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import type { Card, CardAnswer } from "@shared/cards";
 import { FIRSTMATE_CARD_META } from "@shared/cards";
@@ -48,6 +46,9 @@ import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { WakeFacts } from "../orchestrator/wakes";
+import { directoryAt } from "../outsideReads/folderCheck";
+import { homeFolder } from "../outsideReads/homeFolder";
+import { OutsideReader } from "../outsideReads/outsideReader";
 import { type LocatedProject, locateProject } from "./projectLocator";
 import type { RepoRegistry } from "./repoRegistry";
 
@@ -75,7 +76,7 @@ export type ProjectSetupsOptions = {
   /** Tells the Firstmate how the captain answered, once. */
   tell: (facts: ProjectSetupFacts) => void;
   broadcast: (event: FmEvent) => void;
-  /** The folder a relative or `~` path reads from; os.homedir() unless a test names one. */
+  /** The folder a relative or `~` path reads from; the user's home folder unless a test names one. */
   home?: string;
   /**
    * How many runbooks a folder's own `.infinitary/runbooks/` brings at its
@@ -85,6 +86,12 @@ export type ProjectSetupsOptions = {
   runbooksIn?: (path: string) => Promise<number>;
   /** How many panels its `.infinitary/panels/` brings there (docs/project-files.md, "Panels"), which arrive off. */
   panelsIn?: (path: string) => Promise<number>;
+  /**
+   * Reads a proposed folder in a helper process (docs/outside-reads.md);
+   * absent, in this process under the same time limit - only a test leaves
+   * it out.
+   */
+  outside?: OutsideReader;
 };
 
 function specKey(spec: RepoSetupSpec): string {
@@ -143,7 +150,11 @@ export class ProjectSetups {
    */
   private readonly waitingForSignIn = new Map<string, WaitingProjectSetup>();
 
-  constructor(private readonly options: ProjectSetupsOptions) {}
+  private readonly outside: OutsideReader;
+
+  constructor(private readonly options: ProjectSetupsOptions) {
+    this.outside = options.outside ?? new OutsideReader();
+  }
 
   /** The core's dispatcher, which the setup runs through as Settings' does. */
   bindDispatch(dispatch: CoreDispatch): void {
@@ -157,7 +168,7 @@ export class ProjectSetups {
    */
   async propose(raw: unknown): Promise<{ text: string; cardId?: string }> {
     const parsed = projectSetupProposalSchema.parse(raw);
-    const home = this.options.home ?? homedir();
+    const home = this.options.home ?? homeFolder();
     if (parsed.kind === "batch") {
       return this.proposeBatch(parsed, home);
     }
@@ -168,8 +179,8 @@ export class ProjectSetups {
       asked.kind === "adopt"
         ? { ...asked, path: resolve(home, expandHome(asked.path, home)) }
         : asked;
-    if (spec.kind === "adopt" && !isFolder(spec.path))
-      throw new Error(this.missingFolder(spec.path, home));
+    if (spec.kind === "adopt" && !(await directoryAt(this.outside, home, spec.path, "firstmate")))
+      throw new Error(await this.missingFolder(spec.path, home));
     const checked = await this.options.repos.check(spec);
     if ("existing" in checked) {
       if (checked.existing.kind === "personal")
@@ -200,9 +211,18 @@ export class ProjectSetups {
         asked.kind === "adopt"
           ? { ...asked, path: resolve(home, expandHome(asked.path, home)) }
           : asked;
-      if (spec.kind === "adopt" && !isFolder(spec.path)) {
-        refusals.push(`${label}: ${this.missingFolder(spec.path, home)}`);
-        continue;
+      if (spec.kind === "adopt") {
+        // A folder in a never-read place, or one that does not answer, refuses
+        // this row alone, as the single proposal refuses it.
+        try {
+          if (!(await directoryAt(this.outside, home, spec.path, "firstmate"))) {
+            refusals.push(`${label}: ${await this.missingFolder(spec.path, home)}`);
+            continue;
+          }
+        } catch (error) {
+          refusals.push(`${label}: ${errorText(error)}`);
+          continue;
+        }
       }
       let checked: Awaited<ReturnType<ProjectSetupsOptions["repos"]["check"]>>;
       try {
@@ -711,11 +731,12 @@ export class ProjectSetups {
    * for its last part, and the card to ask the captain on (docs/fleet.md,
    * "A folder that is not there").
    */
-  private missingFolder(path: string, home: string): string {
+  private async missingFolder(path: string, home: string): Promise<string> {
     const managed = this.options.repos
       .list()
       .map((repo) => ({ id: repo.id, name: repo.name, path: repo.path }));
-    return missingFolderWords(path, locateProject(basename(path), { managed, home }));
+    const found = await locateProject(basename(path), { managed, home, outside: this.outside });
+    return missingFolderWords(path, found);
   }
 
   private broadcastAddFailure(name: string, text: string): void {
@@ -803,14 +824,6 @@ const missingFolderWords = (path: string, found: readonly LocatedProject[]): str
         ),
         `Ask the captain on one decision card: offer each folder they may have meant as an action, and ${CHOOSE_FOLDER_WORDS}. Propose the folder they choose with project-setup.`,
       ].join("\n");
-
-function isFolder(path: string): boolean {
-  try {
-    return statSync(path).isDirectory();
-  } catch {
-    return false;
-  }
-}
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "شغّل هذا مرة أخرى لإيقافه.",
   "bootOffStopRefusedLinux": "لم يعد Infinitary يبدأ عند تشغيل الكمبيوتر باسم {user}، لكن systemd لم يوقف التشغيل الجاري الآن: {reason}",
-  "bootOffStopRefusedMac": "لم يوقف launchd تشغيل Infinitary، لذا ما زال يبدأ عند تشغيل الكمبيوتر باسم {user}: {reason}"
+  "bootOffStopRefusedMac": "لم يوقف launchd تشغيل Infinitary، لذا ما زال يبدأ عند تشغيل الكمبيوتر باسم {user}: {reason}",
+  "bootSettingsFolderNeverRead": "«{folder}» في \"path\" يقع في المستندات أو سطح المكتب أو التنزيلات أو iCloud Drive، التي لا يقرأها Infinitary أبدًا؛ اذكر مجلدًا في مكان آخر",
+  "bootSettingsNeverRead": "إنه في المستندات أو سطح المكتب أو التنزيلات أو iCloud Drive، التي لا يقرأها Infinitary أبدًا؛ انقله إلى مجلد آخر"
 }

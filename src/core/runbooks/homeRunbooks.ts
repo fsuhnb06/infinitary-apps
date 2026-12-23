@@ -2,7 +2,8 @@ import { join } from "node:path";
 import type { KnownForgeHost } from "@shared/forge";
 import { desktopConventions } from "@shared/platform";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
-import type { HostCapabilities } from "../host";
+import type { HostCapabilities, HostChildSpawner } from "../host";
+import type { OutsideReader } from "../outsideReads/outsideReader";
 import type { AppPaths } from "../paths";
 import { PluginRecords } from "../plugins/pluginRecords";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -28,9 +29,13 @@ export async function startHomeRunbooks({
   policy,
   knownHosts,
   startTimings,
+  outside,
+  outsideReadProcess,
 }: {
   db: AppDatabase;
   host: Pick<HostCapabilities, "app">;
+  outside?: OutsideReader;
+  outsideReadProcess?: HostChildSpawner;
   paths: Pick<
     AppPaths,
     "pluginsDir" | "personalWorkspaceDir" | "fleetDir" | "userData" | "installedCacheDir"
@@ -42,7 +47,7 @@ export async function startHomeRunbooks({
 }) {
   const settings = new SettingsStore(db, desktopConventions(host.app.platform).dictationKey);
   const pluginRecords = new PluginRecords(db, Date.now, () => policy.current());
-  const runbooks = new Runbooks(
+  const runbooks: Runbooks = new Runbooks(
     join(runbookSource, "resources/runbooks"),
     settings,
     () => pluginRecords.installedDirs("runbook", paths.pluginsDir),
@@ -98,12 +103,14 @@ export async function startHomeRunbooks({
   runbooks.bindProjects(projectRunbooks, () => !policy.current().effective.disableRepositorySkills);
   policy.subscribe(() => runbooks.policyChanged());
   startTimings.mark("settings-runbooks");
-  const repos = new RepoRegistry(db, paths.fleetDir, {
+  const repos: RepoRegistry = new RepoRegistry(db, paths.fleetDir, {
     settings,
     appDataDir: paths.userData,
     knownHosts,
     readSshHosts: readSshHostNames,
     batchesOffered: () => runbooks.offers().has(BATCHED_PULL_REQUESTS_OFFER),
+    ...(outside ? { outside } : {}),
+    ...(outsideReadProcess ? { outsideReadProcess } : {}),
   });
   // Before the forges below stamp the projects already here.
   await readProjectSshHosts(repos.list());

@@ -608,6 +608,8 @@
 "bootOffRunAgain" = "Chạy lại lệnh này để dừng.";
 "bootOffStopRefusedLinux" = "Infinitary không còn khởi động cùng hệ thống dưới tên người dùng %2$@, nhưng systemd không dừng lần chạy hiện tại: %1$@";
 "bootOffStopRefusedMac" = "launchd không dừng lần chạy của Infinitary, nên ứng dụng vẫn khởi động cùng hệ thống dưới tên người dùng %2$@: %1$@";
+"bootSettingsFolderNeverRead" = "\"%1$@\" trong \"path\" nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, nơi Infinitary không bao giờ đọc; hãy chỉ định một thư mục ở nơi khác";
+"bootSettingsNeverRead" = "tệp này nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, nơi Infinitary không bao giờ đọc; hãy chuyển nó sang một thư mục khác";
 "cardAccountSwitchActiveMake" = "Đặt %1$@ làm tài khoản đang dùng";
 "cardAccountSwitchActiveResumeRoom" = "%1$@ hiện còn hạn mức. Công việc đang chờ sẽ tiếp tục tại đó.";
 "cardAccountSwitchActiveRoom" = "%1$@ hiện còn hạn mức. Các tác vụ được chuyển sẽ bắt đầu một cuộc trò chuyện mới tại đó.";
@@ -2451,6 +2453,9 @@
 "integrationsMcpPolicyNone" = "Chính sách của tổ chức bạn không cho phép máy chủ MCP nào.";
 "integrationsMcpPolicyOnly" = "Chính sách của tổ chức bạn chỉ cho phép các máy chủ MCP này: %1$@.";
 "integrationsMcpPolicySetting" = "Chính sách của tổ chức bạn chỉ cho phép các máy chủ MCP có trong danh sách, nên dòng chương trình không được đặt %1$@.";
+"integrationsMcpProgramNeverRead" = "Infinitary không bao giờ đọc %1$@, vì nó nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, hoặc dẫn tới đó. Hãy chuyển chương trình của máy chủ sang một thư mục khác.";
+"integrationsMcpProgramNoAnswer" = "%1$@ không phản hồi kịp, nên Infinitary đã không đọc nó. Có thể macOS đang hỏi về thư mục của nó; hãy thử lại sau.";
+"integrationsMcpProgramNotLooked" = "Infinitary không thể kiểm tra %1$@. Hãy thử lại sau một phút.";
 "integrationsMcpRegistrationRejected" = "%1$@ đã không cho Infinitary tự đăng ký để đăng nhập (trạng thái %2$@). Có thể nó cần một ứng dụng của riêng bạn: hãy đăng ký một ứng dụng ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.";
 "integrationsMcpRenewOperation" = "Gia hạn đăng nhập %1$@ để các công cụ tiếp tục hoạt động";
 "integrationsMcpRenewReason" = "Infinitary gia hạn đăng nhập %1$@ của bạn để các công cụ tiếp tục hoạt động.";

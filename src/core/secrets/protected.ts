@@ -33,6 +33,7 @@ import {
   type RecipientFacts,
   type RecipientRefusal,
   runsFromPrivateCopy,
+  uncheckedRun,
   type WorkingCopy,
 } from "./recipient";
 import {
@@ -1350,9 +1351,12 @@ export class ProtectedSecrets implements SecretsBackend {
         },
         runDir,
         this.options.environment().PATH ?? "",
-      ).catch(() => undefined);
-      if (!recipient) return { problem: "unavailable" };
-      if ("refused" in recipient) return { problem: recipient.refused };
+      ).catch(uncheckedRun);
+      if ("problem" in recipient) return recipient;
+      if ("refused" in recipient) {
+        const { refused, ...why } = recipient;
+        return { problem: refused, ...why };
+      }
       const { facts } = recipient;
       const refs = entries.map((entry) => entry.ref);
       const evaluated = this.evaluate(ready, refs, recipient.operations);

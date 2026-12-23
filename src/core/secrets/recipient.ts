@@ -28,7 +28,14 @@ import {
   win32,
 } from "node:path";
 import type { SecretUseFailure } from "@shared/secretUseFailure";
+import {
+  NamedPathRefusal,
+  type NamedPathRefusalReason,
+  namedPath,
+  plainWithin,
+} from "../outsideReads/namedPath";
 import { hostPlatform } from "../platform";
+import { inSettingsFolder } from "../userBin";
 import { windowsGit } from "../windowsGit";
 import { readRunOutput, type SourceOutput } from "./bringOutput";
 import { canonical, sha256 } from "./custody";
@@ -344,22 +351,29 @@ export async function prepareRecipient(
   const windows = platform === "win32";
   if (Object.keys(input.env).some((name) => keepsHostVariable(name, platform)))
     return { refused: "variable" };
+  // The asking task's working copy is the app's own; any other path the request names is looked at in a helper first.
+  const plain = input.place ? [input.place.root] : [];
   let cwd: string;
   try {
-    cwd = await realpath(input.cwd);
-    if (!(await stat(cwd)).isDirectory()) return { refused: "folder" };
-  } catch {
-    return { refused: "folder" };
+    const folder = await namedFolder(input.cwd, plain);
+    if (!folder) return { refused: "folder" };
+    cwd = folder;
+  } catch (error) {
+    return { refused: "folder", ...unreadOf(error) };
   }
   const [program, ...rest] = input.argv;
   if (!program) return { refused: "program" };
   const named = program.includes("/") || (windows && program.includes("\\"));
   const gitRoot = windows ? windowsGit()?.root : undefined;
   const lookup = windows ? gitBashSearchPath(searchPath, gitRoot) : searchPath;
+  let unread: { unread?: NamedPathRefusalReason } = {};
   const source = named
-    ? await regularFile(resolve(cwd, program))
+    ? await namedFile(resolve(cwd, program), plain).catch((error) => {
+        unread = unreadOf(error);
+        return undefined;
+      })
     : await onSearchPath(program, lookup, windows);
-  if (!source) return { refused: "program" };
+  if (!source) return { refused: "program", ...unread };
   const own = await commandFolders(input.commands ?? []);
   if (insideAny(source, own)) return { refused: "task-command" };
   if (
@@ -431,7 +445,8 @@ export async function prepareRecipient(
   const launchArgs: string[] = [];
   for (const [offset, arg] of rest.entries()) {
     const index = offset + 1;
-    const file = await regularFile(resolve(cwd, arg));
+    // A file argument the helper could not look at refuses the run: it would be neither bound nor left out.
+    const file = await namedFile(resolve(cwd, arg), plain);
     if (!file) {
       launchArgs.push(arg);
       continue;
@@ -807,6 +822,49 @@ export async function nativeProgram(
   }
 }
 
+/**
+ * `regularFile` for a path a request names (docs/outside-reads.md): inside
+ * one of `plain`, folders of the app's own, with no link on the way it is
+ * looked at here; anywhere else in the outside-read helper first, whose
+ * refusal of a place never read, or of one that did not answer, throws.
+ */
+/** Why a helper did not read a path, beside the refusal it causes. */
+function unreadOf(error: unknown): { unread?: NamedPathRefusalReason } {
+  return error instanceof NamedPathRefusal ? { unread: error.reason } : {};
+}
+
+/**
+ * A pre-check's answer for a run whose binding threw: `unavailable`, with why
+ * when a helper did not read a file argument, since such a run would neither
+ * bind that file nor leave it out. Never the error's text, which may name a value.
+ */
+export function uncheckedRun(error: unknown): {
+  problem: "unavailable";
+  unread?: NamedPathRefusalReason;
+} {
+  return { problem: "unavailable", ...unreadOf(error) };
+}
+
+export async function namedFile(
+  path: string,
+  plain: readonly string[] = [],
+): Promise<string | undefined> {
+  for (const base of plain) if (await plainWithin(base, path)) return regularFile(path);
+  const found = await namedPath(path);
+  return found?.type === "file" ? found.real : undefined;
+}
+
+/** The real path of a folder a request names, looked at as `namedFile` looks at a file. */
+async function namedFolder(path: string, plain: readonly string[]): Promise<string | undefined> {
+  for (const base of plain)
+    if (await plainWithin(base, path)) {
+      const real = await realpath(path);
+      return (await stat(real)).isDirectory() ? real : undefined;
+    }
+  const found = await namedPath(path);
+  return found?.type === "folder" ? found.real : undefined;
+}
+
 export async function regularFile(path: string): Promise<string | undefined> {
   try {
     await lstat(path);
@@ -815,6 +873,16 @@ export async function regularFile(path: string): Promise<string | undefined> {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * `regularFile` for a file a search-path folder holds. One in a folder a run's
+ * settings file names is looked at in a helper first (`inSettingsFolder`), as
+ * the engine's own program search looks at it, since it may be a link into a
+ * place never read; a refusal there is no file.
+ */
+export function searchPathFile(path: string): Promise<string | undefined> {
+  return inSettingsFolder(path) ? namedFile(path).catch(() => undefined) : regularFile(path);
 }
 
 /**
@@ -849,12 +917,13 @@ async function onSearchPath(
   name: string,
   searchPath: string,
   windows = false,
+  fileAt: (path: string) => Promise<string | undefined> = searchPathFile,
 ): Promise<string | undefined> {
   const names = windows ? windowsProgramNames(name) : [name];
   for (const dir of searchPath.split(delimiter)) {
     if (!isAbsolute(dir)) continue;
     for (const candidate of names) {
-      const file = await regularFile(join(dir, candidate));
+      const file = await fileAt(join(dir, candidate));
       if (!file) continue;
       try {
         await access(file, constants.X_OK);
@@ -870,7 +939,7 @@ async function onSearchPath(
 /**
  * The interpreter a script's `#!` line names, by real path, with the one
  * argument the line passes it. `env NAME` resolves NAME on the recipient's own
- * search path and starts it directly. A `#!` line naming nothing that resolves
+ * search path, each place on it looked at in a helper, and starts it directly. A `#!` line naming nothing that resolves
  * is refused rather than left unbound.
  */
 export async function scriptInterpreter(
@@ -893,13 +962,17 @@ export async function scriptInterpreter(
   if (!interpreter || !isAbsolute(interpreter) || args.length > 1) return "unbound";
   const [arg] = args;
   if (basename(interpreter) === "env") {
-    if (!arg || arg.startsWith("-")) return "unbound";
-    // A Windows caller passes Git Bash's lookup order (gitBashSearchPath).
-    const resolved = await onSearchPath(arg, searchPath, windows);
+    // The script's author names NAME, so it stays a name: one with a separator would leave the search path's folders.
+    if (!arg || arg.startsWith("-") || /[/\\]/.test(arg)) return "unbound";
+    // A Windows caller passes Git Bash's lookup order (gitBashSearchPath); each place is looked at in a helper first.
+    const resolved = await onSearchPath(arg, searchPath, windows, (path) =>
+      namedFile(path).catch(() => undefined),
+    );
     return resolved ? { path: resolved, name: arg } : "unbound";
   }
   const mapped = windows ? windowsInterpreter(interpreter, windowsGit()?.root) : undefined;
-  const resolved = await regularFile(mapped ?? interpreter);
+  // The script's author names this path; a helper that refused it leaves it unbound.
+  const resolved = await namedFile(mapped ?? interpreter).catch(() => undefined);
   return resolved ? { path: resolved, name: interpreter, ...(arg ? { arg } : {}) } : "unbound";
 }
 

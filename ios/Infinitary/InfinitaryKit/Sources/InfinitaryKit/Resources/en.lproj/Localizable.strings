@@ -608,6 +608,8 @@
 "bootOffRunAgain" = "Run this again to stop it.";
 "bootOffStopRefusedLinux" = "Infinitary no longer starts at boot as %2$@, but systemd did not stop the run going now: %1$@";
 "bootOffStopRefusedMac" = "launchd did not stop Infinitary's run, so it still starts at boot as %2$@: %1$@";
+"bootSettingsFolderNeverRead" = "\"%1$@\" in \"path\" is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; name a folder somewhere else";
+"bootSettingsNeverRead" = "it is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; move it to another folder";
 "cardAccountSwitchActiveMake" = "Make %1$@ active";
 "cardAccountSwitchActiveResumeRoom" = "%1$@ has allowance now. Waiting work carries on there.";
 "cardAccountSwitchActiveRoom" = "%1$@ has allowance now. Moved tasks start a new conversation there.";
@@ -2451,6 +2453,9 @@
 "integrationsMcpPolicyNone" = "Your organization's policy allows no MCP server.";
 "integrationsMcpPolicyOnly" = "Your organization's policy allows only these MCP servers: %1$@.";
 "integrationsMcpPolicySetting" = "Your organization's policy allows only listed MCP servers, so the program line cannot set %1$@.";
+"integrationsMcpProgramNeverRead" = "Infinitary never reads %1$@, because it is in Documents, Desktop, Downloads or iCloud Drive, or leads there. Move the server’s program to another folder.";
+"integrationsMcpProgramNoAnswer" = "%1$@ did not answer in time, so Infinitary did not read it. macOS may be asking about its folder; try again later.";
+"integrationsMcpProgramNotLooked" = "Infinitary could not look at %1$@. Try again in a minute.";
 "integrationsMcpRegistrationRejected" = "%1$@ did not let Infinitary register itself to sign in (status %2$@). It may need an app of your own: register one there, then connect with its ID under “Use an app of your own” in the MCP server form.";
 "integrationsMcpRenewOperation" = "Renew the %1$@ sign-in so its tools keep working";
 "integrationsMcpRenewReason" = "Infinitary renews your %1$@ sign-in so its tools keep working.";

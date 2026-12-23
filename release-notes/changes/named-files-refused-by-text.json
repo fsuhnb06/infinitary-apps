@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "run-settings-never-read",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A run's settings file in Documents, Desktop, Downloads or iCloud Drive is refused instead of read, and a program folder it lists there is refused instead of searched",
+      "body": "On a Mac, a settings file that `run --settings` or `start-at-boot --settings` names in Documents, Desktop, Downloads or iCloud Drive is now refused with words that say to move it, instead of being read where macOS can hold the app behind a privacy question. A file elsewhere whose `path` lists a folder in those places is refused with words naming the folder. Each other folder it lists, and each program in one, is checked in a separate process before any search; one that leads there through a link, or does not answer within 3 seconds, is left out, and the run's output names it.",
+      "noPicture": "This changes the words a run's command prints, not how any view looks.",
+      "noDocsSite": "No docs site page covers the run command's settings file.",
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "plugin-folder-never-read",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A plugin folder that holds Documents, Desktop, Downloads or iCloud Drive is refused instead of read",
+      "body": "On a Mac, adding a plugin from a folder that holds Documents, Desktop, Downloads or iCloud Drive, such as the home folder, is now refused, and nothing in those folders is read, so a folder macOS holds can no longer freeze the app.",
+      "noPicture": "This changes what the first mate hears when it adds a plugin, not how any view looks.",
+      "noDocsSite": "No docs site page covers which folders a plugin may be added from.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

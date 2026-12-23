@@ -16,6 +16,37 @@ A crewmate names a folder instead of searching for it:
 
 Nothing blocks a crewmate that searches widely anyway; that search still raises the dialog.
 
+## Links in the app's own folders
+
+A crewmate can make a link anywhere in its working copy or in the personal workspace, and a repository can commit one.
+A read through a link into a folder macOS protects, such as Documents, Desktop, Downloads or iCloud Drive, waits in the kernel until a person answers macOS's question, and holds the thread that made it: the engine's own thread for a synchronous read, one of the four shared file-system threads for an asynchronous one.
+So the engine's own reads in those two folders judge each link first (`insideFolder` and `insideFolderSync`, `src/core/insideFolder.ts`).
+Each part of the path is looked at without following it, and a link is followed only when its target stays inside the folder; one that leaves answers nothing, and nothing beyond it is read, written or removed.
+A link that stays inside, such as `CLAUDE.md` naming `AGENTS.md` or `.claude/skills` naming `.agents/skills`, still serves what it names.
+
+The reads it covers:
+
+- A working copy's instructions and skills, for every crewmate (`src/core/session/projectResources.ts`).
+  A Pi crewmate's project skills are loaded by the `SKILL.md` file Pi is handed, never by Pi's own folder walk, which follows every link it meets; so like a Claude or Antigravity crewmate, it finds one skill per folder directly under `.claude/skills` and `.agents/skills`.
+- The Claude skill gate's read of a working copy skill's `SKILL.md` before each Skill call, judged from the working copy's root: a skill whose file, folder or a folder above it now leads out is held as one that declares hooks.
+- A working copy's `pnpm-lock.yaml` before the install at a crewmate's start: a lockfile that leads out is skipped, and so is the install.
+- Moved work, when it is unpacked into the new working copy and when a path named to keep is packed: each place is looked at as a link first (`src/core/workspace/workMove.ts`).
+- The personal workspace's panels: finding a panel at a turn's end, its manifest, stamp and entry files, the compiler's `cards/` folder and local imports, the sources the panel lint reads, and the list of panels to take off.
+- The personal workspace's seed: a managed file or skill folder that is a link, or a managed skill folder that holds one, is replaced by the app's own copy, which removes the link and never what it names.
+  When `.claude/skills` itself leads out, no skill is seeded.
+- The first mate's sequences file, served as unreadable when it leads out, and the older panel instructions file.
+- The personal runbooks folder: its look and its watch, which go to the folder above it while it is a link, and the panel paths a runbook's manifest names, looked at only after the walk that refuses a runbook holding a link (`src/core/runbooks/`).
+- The standby record, which looks at a path its watch names without following it, as its own walk leaves links out.
+  A file counts as a database by a SQLite sidecar beside it only when that sidecar is a plain file, and a database with a link at a sidecar's name is never opened, since SQLite opens its sidecars by name.
+
+What it does not cover:
+
+- A path a crewmate, the first mate or a person names, such as a file a Pi crewmate's tools read: that is a model's or a person's choice, not the app's own folder.
+- Git, which reads a working copy in its own process, and the working copy's root itself.
+- A link made between the look and the read: they are two calls.
+- A special file that is not a link, such as a named pipe.
+- The person's own Claude skills and plugins, and installed panels, which the app copies or links from folders the person chose.
+
 ## The dialog's reason
 
 The app ships `NSAppDataUsageDescription` in `electron-builder.yml`, which the local app's config inherits, and `tests/release-contract.test.ts` holds its words.

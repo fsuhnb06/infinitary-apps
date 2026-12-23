@@ -52,9 +52,6 @@ export function checkRunbookFiles(
   if (!manifest.author || !manifest.version)
     throw new Error("An added runbook must name its author and version.");
   const panels = (manifest.panels ?? []).map((file) => runbookPath(root, file));
-  for (const panel of panels) {
-    if (!lstatSync(panel).isDirectory()) throw new Error("A runbook's panel must be a folder.");
-  }
   const inPanel = (path: string) =>
     panels.some((panel) => path === panel || path.startsWith(`${panel}${sep}`));
   const walk = (dir: string) => {
@@ -73,6 +70,10 @@ export function checkRunbookFiles(
     }
   };
   walk(root);
+  // Only once the walk found no link: a panel path's own look would follow one above it.
+  for (const panel of panels) {
+    if (!lstatSync(panel).isDirectory()) throw new Error("A runbook's panel must be a folder.");
+  }
   const reference = (file: string): string => {
     const path = runbookPath(root, file);
     if (inPanel(path) || panels.some((panel) => panel.startsWith(`${path}${sep}`)))
