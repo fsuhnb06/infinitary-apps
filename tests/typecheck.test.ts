@@ -1,7 +1,10 @@
+import assert from "node:assert";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { hostEnv } from "@core/hostEnv";
+import { makeRequest, memoryFileSystem, runTsc } from "@tsrs/wasm/core";
 import { describe, expect, it } from "vitest";
 import { checkerPackage } from "../scripts/typecheck.ts";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -100,6 +103,45 @@ describe("the required tsrs check", () => {
     clean();
     // Eleven compiler processes; budget measured on the hosted Linux runner.
   }, 20_000);
+
+  // An Intel Mac's portable check of this project failed with "offset is out of
+  // bounds": its heap passed 2 GiB, and the host read the module's pointers above
+  // that as negative numbers. Growing the memory before the run places the module's
+  // later allocations above 2 GiB without a check that large.
+  it("reads and reports files the portable checker's module places above 2 GiB", () => {
+    const module = new WebAssembly.Module(
+      readFileSync(createRequire(import.meta.url).resolve("@tsrs/wasm/tsrs.wasm")),
+    );
+    const original = readFileSync(join(root, "src/core/runbooks/words.ts"), "utf8");
+    const check = (source: string) => {
+      const output: Uint8Array[] = [];
+      const result = runTsc(
+        module,
+        makeRequest(["--pretty", "false"], { cwd: "/project" }),
+        memoryFileSystem({
+          "/project/tsconfig.json": JSON.stringify({
+            compilerOptions: { strict: true, noEmit: true, types: [] },
+            files: ["runbookWords.ts"],
+          }),
+          "/project/runbookWords.ts": source,
+        }),
+        {
+          stdout: (chunk) => output.push(chunk),
+          stderr: (chunk) => output.push(chunk),
+          beforeRun: (memory) => {
+            assert(memory instanceof WebAssembly.Memory);
+            memory.grow((2 ** 31 - memory.buffer.byteLength) / 65_536);
+          },
+        },
+      );
+      return { status: result.exitCode, output: Buffer.concat(output).toString("utf8") };
+    };
+    expect(check(original)).toEqual({ status: 0, output: "" });
+    const broken = check(original.replace("`Add ${name}?`", "name.length"));
+    expect(broken.status).not.toBe(0);
+    expect(broken.output).toContain("runbookWords.ts(");
+    expect(broken.output).toContain("TS2322");
+  });
 
   it.skipIf(checkerPackage() !== "tsrs")(
     "does not retry a failed native launch through portable tsrs",

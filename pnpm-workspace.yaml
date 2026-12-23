@@ -106,6 +106,11 @@ minimumReleaseAge: 0
 #   folder, where every checkout left a copy that nothing removed
 #   (docs/testing.md, "Notes"); tests/playwright-transform-cache.test.ts fails
 #   while it is missing.
+# - @tsrs/wasm: the portable checker's host reads every pointer its module
+#   hands it as unsigned, as @tsrs/wasm 7.1.0 does, so a check whose heap
+#   passes 2 GiB, as this project's does on an Intel Mac, reads its files
+#   instead of failing with "offset is out of bounds" (docs/testing.md, "The
+#   required typecheck"). tests/typecheck.test.ts fails while it is missing.
 patchedDependencies:
   '@aws-sdk/credential-provider-login@3.972.79': patches/@aws-sdk__credential-provider-login@3.972.79.patch
   '@aws-sdk/credential-provider-sso@3.973.16': patches/@aws-sdk__credential-provider-sso@3.973.16.patch
@@ -114,6 +119,7 @@ patchedDependencies:
   '@earendil-works/pi-coding-agent@1.10.0': patches/@earendil-works__pi-coding-agent@1.10.0.patch
   '@electron/osx-sign@1.3.3': patches/@electron__osx-sign@1.3.3.patch
   '@electron/universal@2.0.3': patches/@electron__universal@2.0.3.patch
+  '@tsrs/wasm@0.18.0-ts7.1.0-dev.20260929': patches/@tsrs__wasm@0.18.0-ts7.1.0-dev.20260929.patch
   '@vitest/runner@4.1.12': patches/@vitest__runner@4.1.12.patch
   '@vitest/spy@4.1.12': patches/@vitest__spy@4.1.12.patch
   electron-updater@6.8.9: patches/electron-updater@6.8.9.patch

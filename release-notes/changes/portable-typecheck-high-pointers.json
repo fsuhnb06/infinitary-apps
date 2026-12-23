@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "portable-typecheck-high-pointers",
+      "reason": "Internal: the portable type checker that Intel Macs and Windows use reads every pointer its module hands it as unsigned, so this project's check no longer fails with \"offset is out of bounds\" once its heap passes 2 GiB; only how the project is checked changes."
+    }
+  ]
+}

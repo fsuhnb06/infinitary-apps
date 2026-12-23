@@ -32,6 +32,7 @@ patchedDependencies:
   '@earendil-works/pi-coding-agent@1.10.0': a1a5607fc10a5c5dffa07e43cd0bffc22724856935c3ff070f0a600a50177792
   '@electron/osx-sign@1.3.3': 6d13ff15dfb5b11c361a9c1576d03d8c64d5b81afeb2a681a134c58415e31bba
   '@electron/universal@2.0.3': e6c257cc3ea861b496e1101eea127c87ee7602fd26701d2cfdc7ef4369ccacef
+  '@tsrs/wasm@0.18.0-ts7.1.0-dev.20260929': c2fa293ce312275494be286775eec019ce1435f03fe62449f5df088eb0ec36db
   '@vitest/runner@4.1.12': ff8f68e38e62ae9f12ef611db5d01e6ce3a4acc76ba67845768b1ee42e370cd1
   '@vitest/spy@4.1.12': 984b94963d76820fc2d6bf6bcfb05cab976a59aa47bc1b44a90867c8b7cb0688
   electron-updater@6.8.9: db243dcd24bacaa90e5193bf12c04711afd2e5af0269e86a1d766c4864aaae19
@@ -146,7 +147,7 @@ importers:
         version: 1.62.1
       '@tsrs/wasm':
         specifier: 0.18.0-ts7.1.0-dev.20260929
-        version: 0.18.0-ts7.1.0-dev.20260929
+        version: 0.18.0-ts7.1.0-dev.20260929(patch_hash=c2fa293ce312275494be286775eec019ce1435f03fe62449f5df088eb0ec36db)
       '@types/better-sqlite3':
         specifier: 9.6.0
         version: 9.6.0
@@ -5676,7 +5677,7 @@ snapshots:
   '@tsrs/linux-x64-musl@0.18.0-ts7.1.0-dev.20260929':
     optional: true
 
-  '@tsrs/wasm@0.18.0-ts7.1.0-dev.20260929': {}
+  '@tsrs/wasm@0.18.0-ts7.1.0-dev.20260929(patch_hash=c2fa293ce312275494be286775eec019ce1435f03fe62449f5df088eb0ec36db)': {}
 
   '@types/babel__core@7.20.5':
     dependencies:
