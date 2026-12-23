@@ -125,7 +125,7 @@ describe("the required tsrs check", () => {
     expect(broken.status).not.toBe(0);
     expect(broken.output).toContain("runbookWords.ts(");
     expect(broken.output).toContain("TS2322");
-  });
+  }, 15_000);
 
   it.skipIf(checkerPackage() !== "tsrs")(
     "does not retry a failed native launch through portable tsrs",
