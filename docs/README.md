@@ -50,6 +50,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `axi-commands.md`: task commands in a crewmate's shell, their launcher, the task channel and a shell's limit.
 - `task-browser.md`: a task's own browser, which its crewmate drives.
 - `files.md`: files on another computer, the files command and how a copy travels.
+- `outside-reads.md`: reads of folders outside the app's own, the helper killed after 3 seconds, and the folders a Mac never reads.
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.

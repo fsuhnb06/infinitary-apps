@@ -280,7 +280,7 @@ describe("a page a card names for a task with no working copy", () => {
     writeFileSync(join(work, "plain", "index.html"), "<p>from the engine's folder</p>\n");
     vi.spyOn(process, "cwd").mockReturnValue(join(work, "plain"));
     expect(projectPageFile("", "index.html", "your working copy")).toEqual({
-      refusal: "Your working copy is not on this Mac.",
+      refusal: "Your working copy is not on this computer.",
     });
   });
 });

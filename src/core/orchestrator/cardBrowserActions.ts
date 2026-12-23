@@ -264,9 +264,8 @@ export class CardBrowserActions {
         `Card refused: browser_page opens a page from the project folder on ${HERE.this}, and this task runs on another computer. Emit the card without browser_page.`,
       );
     }
-    const here = record.worktreeDir
-      ? projectPageFile(record.worktreeDir, path, "your working copy")
-      : undefined;
+    const copyFolder = record.worktreeDir;
+    const here = copyFolder ? projectPageFile(copyFolder, path, "your working copy") : undefined;
     const there = here && "file" in here ? here : projectPageFile(folder, path);
     if ("refusal" in there) {
       throw new Error(

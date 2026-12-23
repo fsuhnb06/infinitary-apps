@@ -39,6 +39,7 @@ export async function lookBeforeWindowsFind(
   }
   if (looked.stopped) {
     // A kill is no answer in time; any other stop is a look that did not start.
+    // i18n-exempt: matches the helper's English refusal, not words shown
     const words = looked.stopped.includes("did not answer")
       ? m.integrationsMcpProgramNoAnswer({ path: named })
       : m.integrationsMcpProgramNotLooked({ path: named });

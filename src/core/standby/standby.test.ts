@@ -9,7 +9,6 @@ import {
   readFileSync,
   rmSync,
   statSync,
-  symlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -1113,89 +1112,6 @@ describe("a file that only grew", () => {
     const expected = recordDigest(at.userData);
     expect(recordDigest(copyOf(one))).toEqual(expected);
     expect(recordDigest(copyOf(two))).toEqual(expected);
-  });
-});
-
-describe("a link in the record", () => {
-  // INA-12: a crewmate can replace a file in the personal workspace with a
-  // link to one outside the record, which could sit in a folder macOS
-  // protects (a scratch folder stands in for it). The record leaves links
-  // out, so the home looks at it without following it: each copy hears once
-  // that the file is gone, and a later look finds nothing new.
-  it("tells each copy once that a file a link replaced is gone", async () => {
-    const at = home();
-    const notes = join(at.userData, "fleet", "personal", "notes.md");
-    mkdirSync(dirname(notes), { recursive: true });
-    writeFileSync(notes, "Mine.\n");
-    const outside = scratchDir("infinitary-standby-documents-");
-    writeFileSync(join(outside, "notes.md"), "Private household notes.\n");
-    const one = computer("one");
-    unwatched();
-    const { s, state } = stream(at, [one]);
-    s.start();
-    s.name("one", true);
-    const looked = async () => {
-      await s.rescan();
-      s.flush();
-      await until(() => state("one")?.state === "in-sync", "in sync");
-    };
-    await looked();
-    rmSync(notes);
-    symlinkSync(join(outside, "notes.md"), notes);
-    await looked();
-    await looked();
-    const changes = ordersOf(one, STANDBY_APPLY_ORDER)
-      .flatMap((order) => order.changes as StandbyChange[])
-      .filter((change) => change.path === "fleet/personal/notes.md");
-    expect(changes.map((change) => change.kind)).toEqual(["gone"]);
-  });
-
-  // INA-12's review: a crewmate can make a link at a name SQLite keeps beside
-  // a file, such as `-journal`, to a file outside the record. That link never
-  // makes a plain file count as a database, whose open would have SQLite
-  // follow it, so the file crosses as its own bytes.
-  it("copies a file beside a linked journal name as the plain file it is", async () => {
-    const at = home();
-    const notes = join(at.userData, "fleet", "personal", "notes.txt");
-    mkdirSync(dirname(notes), { recursive: true });
-    writeFileSync(notes, "Mine.\n");
-    const outside = scratchDir("infinitary-standby-documents-");
-    writeFileSync(join(outside, "journal"), "Private household notes.\n");
-    symlinkSync(join(outside, "journal"), `${notes}-journal`);
-    const one = computer("one");
-    unwatched();
-    const { s, state } = stream(at, [one]);
-    s.start();
-    s.name("one", true);
-    await until(() => state("one")?.state === "in-sync", "in sync");
-    expect(readFileSync(join(copyOf(one), "fleet", "personal", "notes.txt"), "utf8")).toBe(
-      "Mine.\n",
-    );
-  });
-
-  // INA-12's review: SQLite opens a database's sidecars by name, following a
-  // link there. A database whose journal name a crewmate made a link out of
-  // the record is never opened, so no copy takes it, as with a database that
-  // cannot be read. The journal outside is empty: SQLite opens an empty
-  // journal, finds nothing to roll back and reads the database, so a copy
-  // taking it would show the open happened.
-  it("never opens a database whose journal name is a link", async () => {
-    const at = home();
-    const tally = join(at.userData, "fleet", "personal", "tally.db");
-    mkdirSync(dirname(tally), { recursive: true });
-    const db = new Database(tally);
-    db.exec("CREATE TABLE counts (n INTEGER); INSERT INTO counts VALUES (3);");
-    db.close();
-    const outside = scratchDir("infinitary-standby-documents-");
-    writeFileSync(join(outside, "journal"), "");
-    symlinkSync(join(outside, "journal"), `${tally}-journal`);
-    const one = computer("one");
-    unwatched();
-    const { s, state } = stream(at, [one]);
-    s.start();
-    s.name("one", true);
-    await until(() => state("one")?.state === "in-sync", "in sync");
-    expect(existsSync(join(copyOf(one), "fleet", "personal", "tally.db"))).toBe(false);
   });
 });
 

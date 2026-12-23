@@ -21,13 +21,13 @@ export function projectFile(
   place = "the project folder",
 ): { file: string } | { refusal: string } {
   if (!isProjectPath(path)) return { refusal: `Only a file inside ${place} opens.` };
-  const absent = { refusal: `${capitalized(place)} is not on this Mac.` };
-  if (!isAbsolute(folder)) return absent;
+  const missing = { refusal: `${capitalized(place)} is not on ${HERE.this}.` };
+  if (!isAbsolute(folder)) return missing;
   let root: string;
   try {
     root = realpathSync(folder);
   } catch {
-    return { refusal: `${capitalized(place)} is not on ${HERE.this}.` };
+    return missing;
   }
   const parts = path.split("/");
   let at = root;

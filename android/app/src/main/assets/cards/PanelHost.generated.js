@@ -24540,6 +24540,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `launchd did not stop Infinitary's run, so it still starts at boot as ${user}: ${reason}`;
   }
+  function bootSettingsFolderNeverRead(input2) {
+    const folder = input2.folder;
+    switch (currentLanguage()) {
+      case "ar":
+        return `«${folder}» في "path" يقع في المستندات أو سطح المكتب أو التنزيلات أو iCloud Drive، التي لا يقرأها Infinitary أبدًا؛ اذكر مجلدًا في مكان آخر`;
+      case "cs":
+        return `„${folder}“ v položce „path“ je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, které aplikace Infinitary nikdy nečte; uveďte jinou složku`;
+      case "de":
+        return `„${folder}“ in „path“ liegt in „Dokumente“, „Schreibtisch“, „Downloads“ oder „iCloud Drive“, die Infinitary nie liest; nenn einen Ordner an einem anderen Ort`;
+      case "es":
+        return `"${folder}" en "path" está en Documentos, Escritorio, Descargas o iCloud Drive, que Infinitary nunca lee; indica una carpeta en otro lugar`;
+      case "fr":
+        return `« ${folder} » dans « path » se trouve dans Documents, Bureau, Téléchargements ou iCloud Drive, qu’Infinitary ne lit jamais ; indiquez un dossier ailleurs`;
+      case "ja":
+        return `"path" の「${folder}」は「書類」「デスクトップ」「ダウンロード」「iCloud Drive」のいずれかにあり、Infinitary はそこを読み取りません。別の場所のフォルダを指定してください`;
+      case "ko":
+        return `"path"에 있는 "${folder}" 폴더는 문서, 데스크탑, 다운로드, iCloud Drive 중 한 곳에 있어 Infinitary가 읽지 않아요. 다른 곳의 폴더를 지정하세요`;
+      case "pl":
+        return `"${folder}" w "path" jest w Dokumentach, na Biurku, w Pobranych albo w iCloud Drive, których Infinitary nigdy nie czyta; wskaż folder w innym miejscu`;
+      case "pt-BR":
+        return `"${folder}" em "path" está em Documentos, Mesa, Downloads ou iCloud Drive, que o Infinitary nunca lê; indique uma pasta em outro lugar`;
+      case "ru":
+        return `«${folder}» в «path» находится в «Документах», на рабочем столе, в «Загрузках» или в iCloud Drive, которые Infinitary никогда не читает; укажите папку в другом месте`;
+      case "vi":
+        return `"${folder}" trong "path" nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, nơi Infinitary không bao giờ đọc; hãy chỉ định một thư mục ở nơi khác`;
+      case "zh-Hans":
+        return `“path”中的“${folder}”位于“文稿”“桌面”“下载”或“iCloud 云盘”中，Infinitary 从不读取这些位置；请指定其他位置的文件夹`;
+      case "zh-Hant":
+        return `「path」中的「${folder}」位於「文件」「桌面」「下載」或「iCloud 雲碟」中，Infinitary 從不讀取這些位置；請指定其他位置的資料夾`;
+      case "en-XA":
+        return `["${folder}" îñ "þáţĥ" îš îñ Ðöçûɱéñţš, Ðéšķţöþ, Ðöŵñļöáðš öŕ îÇļöûð Ðŕîṽé, ŵĥîçĥ Îñƒîñîţáŕý ñéṽéŕ ŕéáðš; ñáɱé á ƒöļðéŕ šöɱéŵĥéŕé éļšé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮"‬${folder}‮" in "path" is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; name a folder somewhere else‬`;
+    }
+    return `"${folder}" in "path" is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; name a folder somewhere else`;
+  }
+  function bootSettingsNeverRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنه في المستندات أو سطح المكتب أو التنزيلات أو iCloud Drive، التي لا يقرأها Infinitary أبدًا؛ انقله إلى مجلد آخر`;
+      case "cs":
+        return `je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, které aplikace Infinitary nikdy nečte; přesuňte ho do jiné složky`;
+      case "de":
+        return `sie liegt in „Dokumente“, „Schreibtisch“, „Downloads“ oder „iCloud Drive“, die Infinitary nie liest; verschieb sie in einen anderen Ordner`;
+      case "es":
+        return `está en Documentos, Escritorio, Descargas o iCloud Drive, que Infinitary nunca lee; muévelo a otra carpeta`;
+      case "fr":
+        return `il se trouve dans Documents, Bureau, Téléchargements ou iCloud Drive, qu’Infinitary ne lit jamais ; déplacez-le dans un autre dossier`;
+      case "ja":
+        return `「書類」「デスクトップ」「ダウンロード」「iCloud Drive」のいずれかにあり、Infinitary はそこを読み取りません。別のフォルダに移動してください`;
+      case "ko":
+        return `문서, 데스크탑, 다운로드, iCloud Drive 중 한 곳에 있어 Infinitary가 읽지 않아요. 다른 폴더로 옮기세요`;
+      case "pl":
+        return `jest w Dokumentach, na Biurku, w Pobranych albo w iCloud Drive, których Infinitary nigdy nie czyta; przenieś go do innego folderu`;
+      case "pt-BR":
+        return `está em Documentos, Mesa, Downloads ou iCloud Drive, que o Infinitary nunca lê; mova-o para outra pasta`;
+      case "ru":
+        return `он находится в «Документах», на рабочем столе, в «Загрузках» или в iCloud Drive, которые Infinitary никогда не читает; перенесите его в другую папку`;
+      case "vi":
+        return `tệp này nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, nơi Infinitary không bao giờ đọc; hãy chuyển nó sang một thư mục khác`;
+      case "zh-Hans":
+        return `它位于“文稿”“桌面”“下载”或“iCloud 云盘”中，Infinitary 从不读取这些位置；请把它移到其他文件夹`;
+      case "zh-Hant":
+        return `它位於「文件」「桌面」「下載」或「iCloud 雲碟」中，Infinitary 從不讀取這些位置；請把它移到其他資料夾`;
+      case "en-XA":
+        return `[îţ îš îñ Ðöçûɱéñţš, Ðéšķţöþ, Ðöŵñļöáðš öŕ îÇļöûð Ðŕîṽé, ŵĥîçĥ Îñƒîñîţáŕý ñéṽéŕ ŕéáðš; ɱöṽé îţ ţö áñöţĥéŕ ƒöļðéŕ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮it is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; move it to another folder‬`;
+    }
+    return `it is in Documents, Desktop, Downloads or iCloud Drive, which Infinitary never reads; move it to another folder`;
+  }
   function cardAccountSwitchActiveMake(input2) {
     const to = input2.to;
     switch (currentLanguage()) {
@@ -98905,6 +98976,114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your organization's policy allows only listed MCP servers, so the program line cannot set ‬${names}‮.‬`;
     }
     return `Your organization's policy allows only listed MCP servers, so the program line cannot set ${names}.`;
+  }
+  function integrationsMcpProgramNeverRead(input2) {
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقرأ Infinitary أبدًا ${path}، لأنه في المستندات أو سطح المكتب أو التنزيلات أو iCloud Drive، أو يؤدي إليها. انقل برنامج الخادم إلى مجلد آخر.`;
+      case "cs":
+        return `Aplikace Infinitary nikdy nečte cestu ${path}, protože je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, nebo tam vede. Přesuňte program serveru do jiné složky.`;
+      case "de":
+        return `Infinitary liest ${path} nie, weil es in „Dokumente“, „Schreibtisch“, „Downloads“ oder „iCloud Drive“ liegt oder dorthin führt. Verschieb das Programm des Servers in einen anderen Ordner.`;
+      case "es":
+        return `Infinitary nunca lee ${path}, porque está en Documentos, Escritorio, Descargas o iCloud Drive, o lleva allí. Mueve el programa del servidor a otra carpeta.`;
+      case "fr":
+        return `Infinitary ne lit jamais ${path}, car il se trouve dans Documents, Bureau, Téléchargements ou iCloud Drive, ou y mène. Déplacez le programme du serveur dans un autre dossier.`;
+      case "ja":
+        return `${path} は「書類」「デスクトップ」「ダウンロード」「iCloud Drive」のいずれかにあるか、そこを指しているため、Infinitary は読み取りません。サーバーのプログラムを別のフォルダに移動してください。`;
+      case "ko":
+        return `${path}은(는) 문서, 데스크탑, 다운로드, iCloud Drive 중 한 곳에 있거나 그곳을 가리켜서 Infinitary가 읽지 않아요. 서버의 프로그램을 다른 폴더로 옮기세요.`;
+      case "pl":
+        return `Infinitary nigdy nie czyta ${path}, bo jest w Dokumentach, na Biurku, w Pobranych albo w iCloud Drive, albo prowadzi tam. Przenieś program serwera do innego folderu.`;
+      case "pt-BR":
+        return `O Infinitary nunca lê ${path}, porque está em Documentos, Mesa, Downloads ou iCloud Drive, ou leva até lá. Mova o programa do servidor para outra pasta.`;
+      case "ru":
+        return `Infinitary никогда не читает путь ${path}: он находится в «Документах», на рабочем столе, в «Загрузках» или в iCloud Drive либо ведёт туда. Перенесите программу сервера в другую папку.`;
+      case "vi":
+        return `Infinitary không bao giờ đọc ${path}, vì nó nằm trong Documents, Desktop, Downloads hoặc iCloud Drive, hoặc dẫn tới đó. Hãy chuyển chương trình của máy chủ sang một thư mục khác.`;
+      case "zh-Hans":
+        return `${path} 位于“文稿”“桌面”“下载”或“iCloud 云盘”中，或指向这些位置，因此 Infinitary 不会读取它。请把服务器的程序移到其他文件夹。`;
+      case "zh-Hant":
+        return `${path} 位於「文件」「桌面」「下載」或「iCloud 雲碟」中，或指向這些位置，因此 Infinitary 不會讀取它。請把伺服器的程式移到其他資料夾。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ñéṽéŕ ŕéáðš ${path}, ƀéçáûšé îţ îš îñ Ðöçûɱéñţš, Ðéšķţöþ, Ðöŵñļöáðš öŕ îÇļöûð Ðŕîṽé, öŕ ļéáðš ţĥéŕé. Ṁöṽé ţĥé šéŕṽéŕ’š þŕöĝŕáɱ ţö áñöţĥéŕ ƒöļðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary never reads ‬${path}‮, because it is in Documents, Desktop, Downloads or iCloud Drive, or leads there. Move the server’s program to another folder.‬`;
+    }
+    return `Infinitary never reads ${path}, because it is in Documents, Desktop, Downloads or iCloud Drive, or leads there. Move the server’s program to another folder.`;
+  }
+  function integrationsMcpProgramNoAnswer(input2) {
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يستجب ${path} في الوقت المناسب، لذا لم يقرأه Infinitary. ربما يسأل macOS عن مجلده؛ أعد المحاولة لاحقًا.`;
+      case "cs":
+        return `Cesta ${path} neodpověděla včas, takže ji aplikace Infinitary nepřečetla. macOS se možná ptá na její složku; zkuste to později.`;
+      case "de":
+        return `${path} hat nicht rechtzeitig geantwortet, deshalb hat Infinitary es nicht gelesen. Vielleicht fragt macOS gerade nach diesem Ordner – versuch es später noch einmal.`;
+      case "es":
+        return `${path} no respondió a tiempo, así que Infinitary no lo leyó. Puede que macOS esté preguntando por su carpeta; inténtalo más tarde.`;
+      case "fr":
+        return `${path} n’a pas répondu à temps, donc Infinitary ne l’a pas lu. macOS pose peut-être une question sur son dossier. Réessayez plus tard.`;
+      case "ja":
+        return `${path} が時間内に応答しなかったため、Infinitary は読み取りませんでした。macOS がそのフォルダについて確認している可能性があります。しばらくしてからもう一度お試しください。`;
+      case "ko":
+        return `${path}이(가) 제때 응답하지 않아서 Infinitary가 읽지 않았어요. macOS가 해당 폴더에 대해 묻고 있을 수 있어요. 나중에 다시 시도하세요.`;
+      case "pl":
+        return `${path} nie odpowiedział na czas, więc Infinitary go nie przeczytał. macOS może pytać o jego folder; spróbuj ponownie później.`;
+      case "pt-BR":
+        return `${path} não respondeu a tempo, então o Infinitary não o leu. O macOS pode estar perguntando sobre a pasta dele; tente de novo mais tarde.`;
+      case "ru":
+        return `Путь ${path} не ответил вовремя, поэтому Infinitary не прочитал его. Возможно, macOS спрашивает о его папке; повторите попытку позже.`;
+      case "vi":
+        return `${path} không phản hồi kịp, nên Infinitary đã không đọc nó. Có thể macOS đang hỏi về thư mục của nó; hãy thử lại sau.`;
+      case "zh-Hans":
+        return `${path} 未及时响应，因此 Infinitary 没有读取它。macOS 可能正在就它所在的文件夹询问你；请稍后重试。`;
+      case "zh-Hant":
+        return `${path} 未及時回應，因此 Infinitary 沒有讀取它。macOS 可能正在就它所在的資料夾詢問你；請稍後再試。`;
+      case "en-XA":
+        return `[${path} ðîð ñöţ áñšŵéŕ îñ ţîɱé, šö Îñƒîñîţáŕý ðîð ñöţ ŕéáð îţ. ɱáçÖŠ ɱáý ƀé ášķîñĝ áƀöûţ îţš ƒöļðéŕ; ţŕý áĝáîñ ļáţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${path}‮ did not answer in time, so Infinitary did not read it. macOS may be asking about its folder; try again later.‬`;
+    }
+    return `${path} did not answer in time, so Infinitary did not read it. macOS may be asking about its folder; try again later.`;
+  }
+  function integrationsMcpProgramNotLooked(input2) {
+    const path = input2.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary فحص ${path}. أعد المحاولة بعد قليل.`;
+      case "cs":
+        return `Aplikace Infinitary se nemohla podívat na cestu ${path}. Zkuste to za minutu.`;
+      case "de":
+        return `Infinitary konnte ${path} nicht prüfen. Versuch es in einer Minute noch einmal.`;
+      case "es":
+        return `Infinitary no pudo revisar ${path}. Inténtalo de nuevo en un minuto.`;
+      case "fr":
+        return `Infinitary n’a pas pu examiner ${path}. Réessayez dans une minute.`;
+      case "ja":
+        return `Infinitary は ${path} を確認できませんでした。少し待ってからもう一度お試しください。`;
+      case "ko":
+        return `Infinitary가 ${path}을(를) 확인하지 못했어요. 잠시 후 다시 시도하세요.`;
+      case "pl":
+        return `Infinitary nie mógł sprawdzić ${path}. Spróbuj ponownie za minutę.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu verificar ${path}. Tente de novo daqui a pouco.`;
+      case "ru":
+        return `Infinitary не удалось проверить путь ${path}. Повторите попытку через минуту.`;
+      case "vi":
+        return `Infinitary không thể kiểm tra ${path}. Hãy thử lại sau một phút.`;
+      case "zh-Hans":
+        return `Infinitary 无法检查 ${path}。请稍后重试。`;
+      case "zh-Hant":
+        return `Infinitary 無法檢查 ${path}。請稍後再試。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ļööķ áţ ${path}. Ţŕý áĝáîñ îñ á ɱîñûţé. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not look at ‬${path}‮. Try again in a minute.‬`;
+    }
+    return `Infinitary could not look at ${path}. Try again in a minute.`;
   }
   function integrationsMcpRegistrationRejected(input2) {
     const name = input2.name;
@@ -288208,6 +288387,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     bootOffRunAgain,
     bootOffStopRefusedLinux,
     bootOffStopRefusedMac,
+    bootSettingsFolderNeverRead,
+    bootSettingsNeverRead,
     cardAccountSwitchActiveMake,
     cardAccountSwitchActiveResumeRoom,
     cardAccountSwitchActiveRoom,
@@ -290118,6 +290299,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpPolicyNone,
     integrationsMcpPolicyOnly,
     integrationsMcpPolicySetting,
+    integrationsMcpProgramNeverRead,
+    integrationsMcpProgramNoAnswer,
+    integrationsMcpProgramNotLooked,
     integrationsMcpRegistrationRejected,
     integrationsMcpRenewOperation,
     integrationsMcpRenewReason,
@@ -295519,6 +295703,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "bootOffRunAgain": [],
     "bootOffStopRefusedLinux": ["reason", "user"],
     "bootOffStopRefusedMac": ["reason", "user"],
+    "bootSettingsFolderNeverRead": ["folder"],
+    "bootSettingsNeverRead": [],
     "cardAccountSwitchActiveMake": ["to"],
     "cardAccountSwitchActiveResumeRoom": ["to"],
     "cardAccountSwitchActiveRoom": ["to"],
@@ -297429,6 +297615,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpPolicyNone": [],
     "integrationsMcpPolicyOnly": ["servers"],
     "integrationsMcpPolicySetting": ["names"],
+    "integrationsMcpProgramNeverRead": ["path"],
+    "integrationsMcpProgramNoAnswer": ["path"],
+    "integrationsMcpProgramNotLooked": ["path"],
     "integrationsMcpRegistrationRejected": ["name", "status"],
     "integrationsMcpRenewOperation": ["name"],
     "integrationsMcpRenewReason": ["name"],
