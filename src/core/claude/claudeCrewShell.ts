@@ -1,4 +1,3 @@
-import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { CREW_SHELL_PATH_ENV, CREW_SHELL_PROGRAM } from "../axi/names";
 import { hostPlatform } from "../platform";

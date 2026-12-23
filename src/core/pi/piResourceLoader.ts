@@ -115,9 +115,10 @@ export function createCrewmateResourceLoader(
  * it meets, into a folder macOS protects too; handed one file, Pi reads that
  * file alone.
  */
-function projectSkills(
-  place: SkillPlace & { agentDir: string },
-): { skills: Skill[]; diagnostics: ResourceDiagnostic[] } {
+function projectSkills(place: SkillPlace & { agentDir: string }): {
+  skills: Skill[];
+  diagnostics: ResourceDiagnostic[];
+} {
   return loadSkills({
     cwd: place.cwd,
     agentDir: place.agentDir,

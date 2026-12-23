@@ -1,4 +1,4 @@
-import { accessSync, constants, readdirSync, statSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { posix, win32 } from "node:path";
 import { hostPlatform } from "../platform";
 import { isExecutable, programsAnswered, settingsFolderNames } from "../userBin";

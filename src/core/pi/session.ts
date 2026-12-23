@@ -75,6 +75,7 @@ import { typedWordsBlocks } from "./typedWordsBlocks";
 export { PI_CONTROL_PROFILE } from "./controlProfile";
 
 import { createEventBashTool, type EventBashInput } from "./bashTool";
+import { crewPiFileTools } from "./crewFileTools";
 import {
   cutShortTurn,
   eventType,
@@ -82,7 +83,6 @@ import {
   isFailedTurnEnd,
   rewriteTimedOutTurn,
 } from "./failedTurns";
-import { crewPiFileTools } from "./crewFileTools";
 import { fencedPiReadTools } from "./fencedTools";
 import { inputTokens, LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
 import {

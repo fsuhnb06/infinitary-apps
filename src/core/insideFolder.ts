@@ -29,11 +29,7 @@ export function insideFolderSync(folder: string, path: string): string | undefin
  * The link is read without following it, so a folder macOS holds cannot hold
  * the read. Undefined when `link` is not a link, or its target leaves `folder`.
  */
-export function linkedPathInside(
-  folder: string,
-  link: string,
-  rest: string,
-): string | undefined {
+export function linkedPathInside(folder: string, link: string, rest: string): string | undefined {
   const found = lookSync(link);
   if (found.absent || found.target === undefined) return undefined;
   return insideFolderSync(folder, join(found.target, rest));

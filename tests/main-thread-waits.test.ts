@@ -8,8 +8,8 @@ import {
   readsFile,
   readsIn,
   scan,
-  type Wait,
   UNJUDGED_READS,
+  type Wait,
   waitProblems,
   waitsIn,
 } from "../scripts/main-thread-waits";

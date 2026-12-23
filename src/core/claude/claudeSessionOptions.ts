@@ -22,11 +22,7 @@ import {
   claudeWebSearchResults,
 } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
-import {
-  type ClaudeModeRole,
-  type ClaudeRequestedMode,
-  claudeAutoAskRefusal,
-} from "./claudePermissionMode";
+import { type ClaudeRequestedMode, claudeAutoAskRefusal } from "./claudePermissionMode";
 import {
   type ClaudeProjectResources,
   claudeProjectInstructionsText,

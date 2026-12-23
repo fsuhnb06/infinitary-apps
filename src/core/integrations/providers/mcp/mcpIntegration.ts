@@ -70,11 +70,11 @@ import {
   titleOf,
   toolAnswer,
 } from "./mcpActions";
+import { McpConnectError } from "./mcpConnectError";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
+import { argumentsAnswer, lineProgram, lookBeforeWindowsFind } from "./mcpNamedProgram";
 import { mcpProgramKeys, namedRefs } from "./mcpProgramKeys";
 import { addClient, exchangeForm, keptAppSignIn, ownAppOf } from "./ownApp";
-import { McpConnectError } from "./mcpConnectError";
-import { argumentsAnswer, lineProgram, lookBeforeWindowsFind } from "./mcpNamedProgram";
 import { findProgram } from "./program";
 import {
   factsOf,
@@ -1189,15 +1189,6 @@ export function mcpIntegration(
     auth: (id) => (signInOf(id) && serverOf(id).health !== "needs_reauth" ? authOf(id) : undefined),
     credits,
   });
-
-  const slackServer = (server: Pick<McpSavedServer, "runs">): boolean => {
-    try {
-      const runs = parseRuns(server.runs);
-      return runs.kind === "address" && isSlackAddress(runs.url);
-    } catch {
-      return false;
-    }
-  };
 
   const connectionOf = (server: McpSavedServer): IntegrationConnection => ({
     id: server.id,

@@ -1333,17 +1333,6 @@ export class AntigravitySession implements ModelSession {
   }
 }
 
-/** Two answers' usage added up; a prompt cut short by a steer reports none. */
-function addedUsage(sum: FmUsage | undefined, more: FmUsage | undefined): FmUsage | undefined {
-  if (!more) return sum;
-  if (!sum) return more;
-  const added: FmUsage = { ...sum };
-  for (const key of ["input", "output", "cacheRead", "cacheWrite", "reasoning"] as const) {
-    if (more[key] !== undefined) added[key] = (sum[key] ?? 0) + more[key];
-  }
-  return added;
-}
-
 /** A turn's cut, read fresh: an abort can arrive while the turn awaits its answer. */
 function cutOf(turn: Running): string | undefined {
   return (turn as { cancel?: { cut?: string } }).cancel?.cut;

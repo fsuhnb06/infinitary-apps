@@ -2,12 +2,7 @@ import { lstat, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { SettingsLooks } from "../hostEnv";
 import type { ProgramAnswer, ProgramLook } from "../userBin";
-import {
-  droppedPathWords,
-  droppedPlaceOf,
-  droppedPlaces,
-  guardReady,
-} from "./droppedPlaces";
+import { droppedPathWords, droppedPlaceOf, droppedPlaces, guardReady } from "./droppedPlaces";
 import { homeFolder } from "./homeFolder";
 import type { OutsideEntry } from "./outsideOps";
 import { type OutsideReader, type OutsideRun, outsideReaderInUse } from "./outsideReader";

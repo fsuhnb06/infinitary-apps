@@ -36,11 +36,11 @@ import {
   notificationCenterStandIn,
   type PostedNotification,
 } from "./notificationCenterStandIn";
+import { createOutsideReadProcessSpawner } from "./outsideReadProcess";
 import { captureDockedPanel } from "./panelCapture";
 import { createPanelProcessSpawner } from "./panelProcess";
 import { createProgramProcessSpawner } from "./programProcess";
 import { createSecretRecoveryDialogs } from "./secretRecoveryDialogs";
-import { createOutsideReadProcessSpawner } from "./outsideReadProcess";
 import { createSetAsideProcessSpawner } from "./setAsideProcess";
 import { createSqlProcessSpawner } from "./sqlProcess";
 import { createTaskBrowserHost } from "./taskBrowser";
