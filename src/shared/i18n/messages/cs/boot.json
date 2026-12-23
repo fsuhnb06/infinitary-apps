@@ -1,5 +1,7 @@
 {
   "bootOffRunAgain": "Dalším spuštěním tohoto příkazu ho zastavíte.",
   "bootOffStopRefusedLinux": "Aplikace Infinitary se už nespouští při startu počítače jako {user}, ale systemd nezastavil právě probíhající běh: {reason}",
-  "bootOffStopRefusedMac": "launchd nezastavil běh aplikace Infinitary, takže se stále spouští při startu počítače jako {user}: {reason}"
+  "bootOffStopRefusedMac": "launchd nezastavil běh aplikace Infinitary, takže se stále spouští při startu počítače jako {user}: {reason}",
+  "bootSettingsFolderNeverRead": "„{folder}“ v položce „path“ je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, které aplikace Infinitary nikdy nečte; uveďte jinou složku",
+  "bootSettingsNeverRead": "je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, které aplikace Infinitary nikdy nečte; přesuňte ho do jiné složky"
 }

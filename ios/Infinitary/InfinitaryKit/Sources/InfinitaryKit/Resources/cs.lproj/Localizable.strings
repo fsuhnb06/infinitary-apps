@@ -608,6 +608,8 @@
 "bootOffRunAgain" = "Dalším spuštěním tohoto příkazu ho zastavíte.";
 "bootOffStopRefusedLinux" = "Aplikace Infinitary se už nespouští při startu počítače jako %2$@, ale systemd nezastavil právě probíhající běh: %1$@";
 "bootOffStopRefusedMac" = "launchd nezastavil běh aplikace Infinitary, takže se stále spouští při startu počítače jako %2$@: %1$@";
+"bootSettingsFolderNeverRead" = "„%1$@“ v položce „path“ je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, které aplikace Infinitary nikdy nečte; uveďte jinou složku";
+"bootSettingsNeverRead" = "je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, které aplikace Infinitary nikdy nečte; přesuňte ho do jiné složky";
 "cardAccountSwitchActiveMake" = "Aktivovat účet %1$@";
 "cardAccountSwitchActiveResumeRoom" = "Účet %1$@ teď má volný limit. Čekající práce na něm bude pokračovat.";
 "cardAccountSwitchActiveRoom" = "Účet %1$@ teď má volný limit. Přesunuté úkoly na něm začnou novou konverzaci.";
@@ -2451,6 +2453,9 @@
 "integrationsMcpPolicyNone" = "Politika vaší organizace nepovoluje žádný server MCP.";
 "integrationsMcpPolicyOnly" = "Politika vaší organizace povoluje jen tyto servery MCP: %1$@.";
 "integrationsMcpPolicySetting" = "Politika vaší organizace povoluje jen uvedené servery MCP, takže řádek programu nemůže nastavit %1$@.";
+"integrationsMcpProgramNeverRead" = "Aplikace Infinitary nikdy nečte cestu %1$@, protože je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, nebo tam vede. Přesuňte program serveru do jiné složky.";
+"integrationsMcpProgramNoAnswer" = "Cesta %1$@ neodpověděla včas, takže ji aplikace Infinitary nepřečetla. macOS se možná ptá na její složku; zkuste to později.";
+"integrationsMcpProgramNotLooked" = "Aplikace Infinitary se nemohla podívat na cestu %1$@. Zkuste to za minutu.";
 "integrationsMcpRegistrationRejected" = "Služba %1$@ nedovolila aplikaci Infinitary, aby se pro přihlášení sama zaregistrovala (stav %2$@). Možná bude potřeba vlastní aplikace: zaregistrujte ji tam a pak se připojte s jejím ID v části „Použít vlastní aplikaci“ ve formuláři serveru MCP.";
 "integrationsMcpRenewOperation" = "Obnovit přihlášení ke službě %1$@, aby její nástroje dál fungovaly";
 "integrationsMcpRenewReason" = "Aplikace Infinitary obnovuje vaše přihlášení ke službě %1$@, aby její nástroje dál fungovaly.";

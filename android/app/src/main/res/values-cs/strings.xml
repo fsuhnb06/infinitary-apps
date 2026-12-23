@@ -797,6 +797,8 @@
     <string name="bootOffRunAgain">Dalším spuštěním tohoto příkazu ho zastavíte.</string>
     <string name="bootOffStopRefusedLinux">Aplikace Infinitary se už nespouští při startu počítače jako %2$s, ale systemd nezastavil právě probíhající běh: %1$s</string>
     <string name="bootOffStopRefusedMac">launchd nezastavil běh aplikace Infinitary, takže se stále spouští při startu počítače jako %2$s: %1$s</string>
+    <string name="bootSettingsFolderNeverRead">„%1$s“ v položce „path“ je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, které aplikace Infinitary nikdy nečte; uveďte jinou složku</string>
+    <string name="bootSettingsNeverRead">je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, které aplikace Infinitary nikdy nečte; přesuňte ho do jiné složky</string>
     <string name="cardAccountSwitchActiveMake">Aktivovat účet %1$s</string>
     <string name="cardAccountSwitchActiveResumeRoom">Účet %1$s teď má volný limit. Čekající práce na něm bude pokračovat.</string>
     <string name="cardAccountSwitchActiveRoom">Účet %1$s teď má volný limit. Přesunuté úkoly na něm začnou novou konverzaci.</string>
@@ -3042,6 +3044,9 @@
     <string name="integrationsMcpPolicyNone">Politika vaší organizace nepovoluje žádný server MCP.</string>
     <string name="integrationsMcpPolicyOnly">Politika vaší organizace povoluje jen tyto servery MCP: %1$s.</string>
     <string name="integrationsMcpPolicySetting">Politika vaší organizace povoluje jen uvedené servery MCP, takže řádek programu nemůže nastavit %1$s.</string>
+    <string name="integrationsMcpProgramNeverRead">Aplikace Infinitary nikdy nečte cestu %1$s, protože je v Dokumentech, na Ploše, ve Stažených souborech nebo v iCloud Drive, nebo tam vede. Přesuňte program serveru do jiné složky.</string>
+    <string name="integrationsMcpProgramNoAnswer">Cesta %1$s neodpověděla včas, takže ji aplikace Infinitary nepřečetla. macOS se možná ptá na její složku; zkuste to později.</string>
+    <string name="integrationsMcpProgramNotLooked">Aplikace Infinitary se nemohla podívat na cestu %1$s. Zkuste to za minutu.</string>
     <string name="integrationsMcpRegistrationRejected">Služba %1$s nedovolila aplikaci Infinitary, aby se pro přihlášení sama zaregistrovala (stav %2$s). Možná bude potřeba vlastní aplikace: zaregistrujte ji tam a pak se připojte s jejím ID v části „Použít vlastní aplikaci“ ve formuláři serveru MCP.</string>
     <string name="integrationsMcpRenewOperation">Obnovit přihlášení ke službě %1$s, aby její nástroje dál fungovaly</string>
     <string name="integrationsMcpRenewReason">Aplikace Infinitary obnovuje vaše přihlášení ke službě %1$s, aby její nástroje dál fungovaly.</string>
