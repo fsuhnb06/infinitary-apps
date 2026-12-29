@@ -145,7 +145,7 @@ const WAIVER = /i18n-exempt:\s*\S/;
 
 /** CSS functions and the like: a value with one of these is a style, not words. */
 const CSS_FUNCTIONS =
-  /var\(--|calc\(|min\(|max\(|minmax\(|clamp\(|color-mix\(|translate[XYZ3d]*\(|rotate\(|scale[XY]?\(|rgba?\(|hsla?\(|oklch\(|cubic-bezier\(|steps\(|repeat\(|(linear|radial|conic)-gradient\(|inset\(|drop-shadow\(|blur\(/;
+  /var\(--|calc\(|calc-size\(|min\(|max\(|minmax\(|clamp\(|color-mix\(|translate[XYZ3d]*\(|rotate\(|scale[XY]?\(|rgba?\(|hsla?\(|oklch\(|cubic-bezier\(|steps\(|repeat\(|(linear|radial|conic)-gradient\(|inset\(|drop-shadow\(|blur\(/;
 /** One word of a CSS value: a length, a time, a keyword or an easing. */
 const CSS_WORD =
   /^(-?[\d.]+(px|em|rem|%|ms|s|deg|turn|fr|vh|vw|vmin|vmax|ch|ex|lh|dvh|svh)?|auto|none|solid|dashed|dotted|double|transparent|inherit|initial|unset|currentcolor|ease|ease-in|ease-out|ease-in-out|linear|normal|bold|italic|nowrap|hidden|visible|clip|scroll|absolute|relative|fixed|sticky|flex|grid|block|contents|inline|inline-flex|inline-block|inline-grid|center|start|end|flex-start|flex-end|space-between|space-around|baseline|stretch|pointer|default|column|row|wrap|both|forwards|backwards|infinite|alternate|opacity|transform|background|color|border-color|box-shadow|width|height|top|left|right|bottom|span|dense|min-content|max-content|fit-content|break-word|anywhere|pre-wrap|uppercase|lowercase|tabular-nums|ellipsis|[a-z]+(-[a-z]+)*\(.*\)?|\/)$/i;
