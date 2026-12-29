@@ -56,6 +56,9 @@ let leaf: string;
 let leafKey: string;
 let expired: string;
 let badSignature: string;
+let clientOnly: string;
+let issuingCa: string;
+let issuedChain: string;
 const servers: Server[] = [];
 const MAKE_CERTS = resolve(
   __dirname,
@@ -69,7 +72,8 @@ beforeAll(() => {
   dir = scratchDir("custom-ca-home-");
   vi.stubEnv("HOME", dir);
   vi.stubEnv("INFINITARY_LOCAL_CODESIGN_DIR", join(dir, "signing"));
-  ({ ca, otherCa, leaf, leafKey, expired, badSignature } = customApiCaFixture(dir));
+  ({ ca, otherCa, leaf, leafKey, expired, badSignature, clientOnly, issuingCa, issuedChain } =
+    customApiCaFixture(dir));
   exports = join(dir, "exports");
   execFileSync("bash", [MAKE_CERTS, exports], {
     env: { ...hostEnv(), HOME: dir, INFINITARY_LOCAL_CODESIGN_DIR: join(dir, "signing") },
@@ -188,6 +192,27 @@ it("refuses a certificate the approved CA did not sign as a certificate failure"
     category: "certificate",
   });
   expect(wire.codes.slice(seen)).toEqual(["CERT_SIGNATURE_FAILURE"]);
+});
+
+// Node refuses a gateway certificate made for client authentication only with
+// INVALID_PURPOSE, and a chain whose approved issuing CA has no root above it
+// with UNABLE_TO_GET_ISSUER_CERT; the app's Electron runtime gives the same
+// codes. The person is told the certificate could not be verified, never that
+// the server could not be reached.
+it("refuses a client-only certificate or an issuing CA without its root as a certificate failure", async () => {
+  const cases: [string, string, string, string][] = [
+    ["made for client authentication only", clientOnly, ca, "INVALID_PURPOSE"],
+    ["under a CA approved without its root", issuedChain, issuingCa, "UNABLE_TO_GET_ISSUER_CERT"],
+  ];
+  for (const [what, cert, trusted, code] of cases) {
+    const base = await fixture(cert);
+    const seen = wire.codes.length;
+    const error = await client(base, approval(trusted))
+      .request("models")
+      .catch((error: unknown) => error);
+    expect([what, error]).toMatchObject([what, { category: "certificate" }]);
+    expect([what, wire.codes.slice(seen)]).toEqual([what, [code]]);
+  }
 });
 
 it("public material can restart under the same approval, removal/replacement changes proof and closing is terminal", async () => {

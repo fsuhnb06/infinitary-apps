@@ -110,16 +110,109 @@ export function customApiCaFixture(dir: string) {
     "20000102000000Z",
     "-notext",
   ]);
+  // Refusals Node names with codes of their own: the same leaf made for client
+  // authentication only, and the same leaf under an issuing CA, served with
+  // it, that the caller approves without the root above it.
+  writeFileSync(
+    join(dir, "client-only.ext"),
+    "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=clientAuth\nsubjectAltName=DNS:gateway.example.test\nauthorityKeyIdentifier=keyid\n",
+    { mode: 0o600 },
+  );
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "leaf.csr",
+    "-CA",
+    "ca.pem",
+    "-CAkey",
+    "ca.key",
+    "-set_serial",
+    "6",
+    "-out",
+    "client-only.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "client-only.ext",
+  ]);
+  run([
+    "req",
+    "-new",
+    "-newkey",
+    "rsa:2048",
+    "-nodes",
+    "-keyout",
+    "issuing.key",
+    "-out",
+    "issuing.csr",
+    "-subj",
+    "/CN=Firstmate synthetic issuing CA",
+  ]);
+  writeFileSync(
+    join(dir, "issuing.ext"),
+    "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n",
+    { mode: 0o600 },
+  );
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "issuing.csr",
+    "-CA",
+    "ca.pem",
+    "-CAkey",
+    "ca.key",
+    "-set_serial",
+    "7",
+    "-out",
+    "issuing.pem",
+    "-days",
+    "2",
+    "-extfile",
+    "issuing.ext",
+  ]);
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "leaf.csr",
+    "-CA",
+    "issuing.pem",
+    "-CAkey",
+    "issuing.key",
+    "-set_serial",
+    "8",
+    "-out",
+    "issued.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "leaf.ext",
+  ]);
   const ca = readFileSync(join(dir, "ca.pem"), "utf8");
   const otherCa = readFileSync(join(dir, "other.pem"), "utf8");
   const leaf = readFileSync(join(dir, "leaf.pem"), "utf8");
   const leafKey = readFileSync(join(dir, "leaf.key"), "utf8");
   const expired = readFileSync(join(dir, "expired.pem"), "utf8");
+  const clientOnly = readFileSync(join(dir, "client-only.pem"), "utf8");
+  const issuingCa = readFileSync(join(dir, "issuing.pem"), "utf8");
+  const issuedChain = readFileSync(join(dir, "issued.pem"), "utf8") + issuingCa;
   // The same leaf with one bit of its signature flipped, in Node rather than
   // OpenSSL so every OpenSSL version gives the same damaged certificate.
   const der = Buffer.from(leaf.replace(/-----[A-Z ]+-----|\s/g, ""), "base64");
   der.writeUInt8(der.readUInt8(der.length - 1) ^ 1, der.length - 1);
   const lines = der.toString("base64").match(/.{1,64}/g) ?? [];
   const badSignature = `-----BEGIN CERTIFICATE-----\n${lines.join("\n")}\n-----END CERTIFICATE-----\n`;
-  return { ca, otherCa, leaf, leafKey, expired, badSignature };
+  return {
+    ca,
+    otherCa,
+    leaf,
+    leafKey,
+    expired,
+    badSignature,
+    clientOnly,
+    issuingCa,
+    issuedChain,
+  };
 }

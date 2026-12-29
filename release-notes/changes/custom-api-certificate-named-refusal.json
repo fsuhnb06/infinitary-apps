@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "custom-api-certificate-named-refusal",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A custom connection names more certificate problems",
+      "body": "When a server on your organization's network shows a certificate made for a different job, or you approve your organization's issuing certificate without the root certificate it comes from, Save now says the certificate could not be verified. It used to say the server could not be reached. The connection is still refused.",
+      "picture": {
+        "dark": "custom-api-certificate-named-refusal-dark.webp",
+        "light": "custom-api-certificate-named-refusal-light.webp",
+        "alt": "A custom connection's address on a private network, with the red line \"…'s certificate could not be verified. Add your organization's certificate below.\" under it, above the key, the protocol and the Organization certificates box"
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
