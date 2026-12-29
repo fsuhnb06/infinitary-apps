@@ -65,6 +65,13 @@ This is a transport lifetime, not the account Pause policy.
 - Link-local, unspecified, multicast, reserved/documentation/transition ranges and known metadata-service addresses are refused.
   This cannot identify every internal service or protect against a malicious approved server.
 - HTTPS explicitly uses Node's bundled normal roots with hostname/chain/expiry checks.
+  A chain with any certificate under the trust anchor signed with SHA-1 or an older digest is refused too, as in Chrome and Node's own OpenSSL.
+  The app's Electron runtime (BoringSSL) still verifies SHA-1 and has no security level to raise.
+  So once the chain verifies, the transport reads each certificate's signature algorithm itself and refuses before the request and the key are sent (`checkGatewayCertificate`).
+  The check stops at the first certificate carrying a trusted root's name and key, since Node's chain is matched by name from what the server sent, not the path the verifier took.
+  That anchor's own signature vouches for nothing and is not judged.
+  An old root self-signed with SHA-1 that issues SHA-256 certificates still connects, and so does a server that also sends a SHA-1 cross-signed copy of a trusted root.
+  Save reads the refusal as a certificate that could not be verified.
   Ambient extra roots and global-agent modifications do not grant approval.
   Private HTTPS may append explicitly reviewed, locally supplied public CAs to this transport only ("Organization certificates" below).
   Private keys, remote downloads and client certificates are refused.

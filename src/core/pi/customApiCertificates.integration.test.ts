@@ -3,7 +3,7 @@ import { X509Certificate } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer, type RequestOptions, type Server } from "node:https";
 import { join, resolve } from "node:path";
-import { rootCertificates } from "node:tls";
+import tls, { rootCertificates } from "node:tls";
 import { customCertificateText } from "@shared/customCertificateFile";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { customApiCaFixture } from "../../../tests/helpers/customApiCaFixture";
@@ -56,6 +56,13 @@ let leaf: string;
 let leafKey: string;
 let expired: string;
 let badSignature: string;
+let sha1Signed: string;
+let underSha1Issuing: string;
+let sha1Root: string;
+let underSha1Root: string;
+let withSha1CrossSignedCa: string;
+/** Requests any fixture gateway received, so a test can show nothing reached one. */
+let served = 0;
 const servers: Server[] = [];
 const MAKE_CERTS = resolve(
   __dirname,
@@ -69,7 +76,19 @@ beforeAll(() => {
   dir = scratchDir("custom-ca-home-");
   vi.stubEnv("HOME", dir);
   vi.stubEnv("INFINITARY_LOCAL_CODESIGN_DIR", join(dir, "signing"));
-  ({ ca, otherCa, leaf, leafKey, expired, badSignature } = customApiCaFixture(dir));
+  ({
+    ca,
+    otherCa,
+    leaf,
+    leafKey,
+    expired,
+    badSignature,
+    sha1Signed,
+    underSha1Issuing,
+    sha1Root,
+    underSha1Root,
+    withSha1CrossSignedCa,
+  } = customApiCaFixture(dir));
   exports = join(dir, "exports");
   execFileSync("bash", [MAKE_CERTS, exports], {
     env: { ...hostEnv(), HOME: dir, INFINITARY_LOCAL_CODESIGN_DIR: join(dir, "signing") },
@@ -88,6 +107,7 @@ afterAll(async () => {
 
 async function fixture(cert = leaf, key = leafKey) {
   const server = createServer({ key, cert }, (_req, res) => {
+    served++;
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end('{"data":[{"id":"synthetic-model"}]}');
   });
@@ -188,6 +208,47 @@ it("refuses a certificate the approved CA did not sign as a certificate failure"
     category: "certificate",
   });
   expect(wire.codes.slice(seen)).toEqual(["CERT_SIGNATURE_FAILURE"]);
+});
+
+// A gateway certificate signed with SHA-1, or issued by a CA certificate signed
+// with SHA-1, is refused as a certificate failure before the key is sent, as
+// Chrome and Node's own OpenSSL refuse it. The app's Electron runtime still
+// verifies SHA-1, so security level 0 makes this test's Node accept it the same
+// way and the transport's own check must refuse it. A root's SHA-1 signature on
+// itself stays accepted, as in Chrome and OpenSSL, and so does a SHA-1
+// cross-signed copy of the trusted root that the gateway sends but
+// verification never used.
+it("refuses a SHA-1 signature in the gateway's chain, even where TLS accepts it, before sending anything", async () => {
+  const ciphers = tls.DEFAULT_CIPHERS;
+  tls.DEFAULT_CIPHERS = `${ciphers}:@SECLEVEL=0`;
+  try {
+    const cases: [string, string][] = [
+      ["the gateway's certificate", sha1Signed],
+      ["its issuing CA's certificate", underSha1Issuing],
+    ];
+    for (const [what, cert] of cases) {
+      const base = await fixture(cert);
+      const seen = wire.codes.length;
+      const before = served;
+      const error = await client(base, approval())
+        .request("models")
+        .catch((error: unknown) => error);
+      expect([what, error]).toMatchObject([what, { category: "certificate" }]);
+      expect([what, wire.codes.slice(seen)]).toEqual([what, ["CA_MD_TOO_WEAK"]]);
+      expect([what, served - before]).toEqual([what, 0]);
+    }
+    const accepted: [string, string, string][] = [
+      ["a root's signature on itself", underSha1Root, sha1Root],
+      ["a cross-signed copy of the trusted root", withSha1CrossSignedCa, ca],
+    ];
+    for (const [what, cert, root] of accepted) {
+      const base = await fixture(cert);
+      const reply = await client(base, approval(root)).request("models");
+      expect([what, await reply.json()]).toEqual([what, { data: [{ id: "synthetic-model" }] }]);
+    }
+  } finally {
+    tls.DEFAULT_CIPHERS = ciphers;
+  }
 });
 
 it("public material can restart under the same approval, removal/replacement changes proof and closing is terminal", async () => {

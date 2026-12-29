@@ -1,8 +1,14 @@
+import { X509Certificate } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { type ClientRequest, request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
-import { rootCertificates } from "node:tls";
+import {
+  checkServerIdentity,
+  type DetailedPeerCertificate,
+  type PeerCertificate,
+  rootCertificates,
+} from "node:tls";
 import { type AssistantMessage, isContextOverflow } from "@earendil-works/pi-ai";
 import { CUSTOM_API_REASON_MAX } from "@shared/customApi";
 import {
@@ -187,10 +193,11 @@ export function createCustomApiTransport(
   resolve: CustomApiResolver = lookupAll,
 ): CustomApiTransport {
   const destination = normalizeCustomApiBase(options.baseUrl, options.mode);
-  const roots = [
-    ...normalRoots,
-    ...approvedCustomApiCertificates(options.certificates, destination.mode),
-  ];
+  const approved = approvedCustomApiCertificates(options.certificates, destination.mode);
+  const roots = [...normalRoots, ...approved];
+  let anchors: ReadonlySet<string> | undefined;
+  const checkGateway = (hostname: string, peer: PeerCertificate) =>
+    checkGatewayCertificate(hostname, peer, () => (anchors ??= trustAnchors(approved)));
   const token =
     options.credential.kind === "command" ? customApiToken(options.credential.settings) : undefined;
   let key: string | undefined;
@@ -304,7 +311,9 @@ export function createCustomApiTransport(
             ...(addresses.length > 1 ? { autoSelectFamily: true } : { family: isIP(address) }),
             // Never process NODE_EXTRA_CA_CERTS as a connection-specific approval.
             // Explicit normal roots also avoid ambient global-agent trust changes.
-            ...(url.protocol === "https:" ? { ca: roots, rejectUnauthorized: true } : {}),
+            ...(url.protocol === "https:"
+              ? { ca: roots, rejectUnauthorized: true, checkServerIdentity: checkGateway }
+              : {}),
             lookup: (_hostname, lookupOptions, callback) => {
               // No second DNS resolution between validation and connect.
               if (lookupOptions.all) {
@@ -539,6 +548,23 @@ export function createCustomApiTransport(
 // Bundled Node roots plus a connection's approved public CA material, never
 // a process-global agent, ambient extra-root setting or system trust edit.
 const normalRoots = [...rootCertificates];
+/**
+ * Signature algorithms no certificate under the trust anchor may carry: SHA-1
+ * and the MD digests before it, with RSA, DSA or ECDSA. RSASSA-PSS names its
+ * digest in parameters, not in its identifier, so it has no entry; the app's
+ * runtime already refuses PSS over SHA-1 as a signature failure.
+ */
+const WEAK_SIGNATURES = new Set([
+  "1.2.840.113549.1.1.2", // md2WithRSAEncryption
+  "1.2.840.113549.1.1.3", // md4WithRSAEncryption
+  "1.2.840.113549.1.1.4", // md5WithRSAEncryption
+  "1.2.840.113549.1.1.5", // sha1WithRSAEncryption
+  "1.3.14.3.2.29", // sha1WithRSASignature, OIW's older identifier
+  "1.2.840.10040.4.3", // dsa-with-sha1
+  "1.2.840.10045.4.1", // ecdsa-with-SHA1
+]);
+/** OpenSSL's name for this refusal (X509_V_ERR_CA_MD_TOO_WEAK), which Node itself reports unnamed. */
+const WEAK_SIGNATURE_CODE = "CA_MD_TOO_WEAK";
 const certificateCodes = new Set([
   "CERT_HAS_EXPIRED",
   "CERT_NOT_YET_VALID",
@@ -551,7 +577,93 @@ const certificateCodes = new Set([
   "CERT_SIGNATURE_FAILURE",
   "ERR_TLS_CERT_ALTNAME_INVALID",
   "CERT_REVOKED",
+  WEAK_SIGNATURE_CODE,
 ]);
+
+/**
+ * Node's own name check, then a refusal of any certificate under the trust
+ * anchor signed with SHA-1 or an older digest, as Chrome and Node's own OpenSSL
+ * refuse it. The app's Electron runtime (BoringSSL) still verifies SHA-1
+ * signatures and has no security level to raise, so the transport judges them
+ * here, before the request, and with it the key, is sent.
+ *
+ * Node calls this only once the chain verified, but the chain it hands over,
+ * leaf first, is matched by name from what the gateway sent, not the path the
+ * verifier took: past the anchor it may hold a cross-signed copy of a trusted
+ * root that verification never used. So a weak signature counts only below the
+ * first certificate that carries a trusted root's name and key. That anchor's
+ * own signature vouches for nothing and is not judged, as in Chrome and
+ * OpenSSL: an old root self-signed with SHA-1 that issues SHA-256 certificates
+ * still works. The trusted roots are read only once a weak signature turns up,
+ * since reading them all takes tens of milliseconds.
+ */
+function checkGatewayCertificate(
+  hostname: string,
+  peer: PeerCertificate,
+  anchors: () => ReadonlySet<string>,
+): Error | undefined {
+  const named = checkServerIdentity(hostname, peer);
+  if (named) return named;
+  const walked: X509Certificate[] = [];
+  const seen = new Set<PeerCertificate>();
+  let cert: PeerCertificate | undefined = peer;
+  while (cert && !seen.has(cert)) {
+    seen.add(cert);
+    const x509 = new X509Certificate(cert.raw);
+    walked.push(x509);
+    if (WEAK_SIGNATURES.has(x509.signatureAlgorithmOid)) {
+      const trusted = anchors();
+      const anchored = walked.some((below) => {
+        const name = anchorName(below);
+        return name !== undefined && trusted.has(name);
+      });
+      if (anchored) return undefined;
+      return Object.assign(new Error("CA signature digest algorithm too weak"), {
+        code: WEAK_SIGNATURE_CODE,
+      });
+    }
+    cert = detailed(cert) ? cert.issuerCertificate : undefined;
+  }
+  return undefined;
+}
+
+function detailed(cert: PeerCertificate): cert is DetailedPeerCertificate {
+  return "issuerCertificate" in cert;
+}
+
+let normalAnchors: ReadonlySet<string> | undefined;
+
+/** The trusted roots' names and keys; the bundled roots' are read once per process. */
+function trustAnchors(approved: readonly string[]): ReadonlySet<string> {
+  normalAnchors ??= anchorNames(normalRoots);
+  return approved.length === 0
+    ? normalAnchors
+    : new Set([...normalAnchors, ...anchorNames(approved)]);
+}
+
+function anchorNames(pems: readonly string[]): Set<string> {
+  const names = new Set<string>();
+  for (const pem of pems) {
+    const name = anchorName(pem);
+    if (name !== undefined) names.add(name);
+  }
+  return names;
+}
+
+/**
+ * A certificate's name and key, or undefined for a key this runtime cannot
+ * read: its TLS cannot verify with that key either, so the certificate anchors
+ * no chain. It never throws, since Node runs the identity check without a
+ * catch and a throw there would end the app's process.
+ */
+function anchorName(cert: X509Certificate | string): string | undefined {
+  try {
+    const x509 = typeof cert === "string" ? new X509Certificate(cert) : cert;
+    return `${x509.subject}\n${x509.publicKey.export({ type: "spki", format: "der" }).toString("base64")}`;
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * Read at most 16 KiB of bytes from a generation error, test the decoded text

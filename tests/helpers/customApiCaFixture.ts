@@ -110,16 +110,184 @@ export function customApiCaFixture(dir: string) {
     "20000102000000Z",
     "-notext",
   ]);
+  // SHA-1 signatures in three places: the same leaf signed with SHA-1; an
+  // issuing CA the root signed with SHA-1, which signs the same leaf with
+  // SHA-256; and a root self-signed with SHA-1, which signs the same leaf with
+  // SHA-256.
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "leaf.csr",
+    "-CA",
+    "ca.pem",
+    "-CAkey",
+    "ca.key",
+    "-set_serial",
+    "4",
+    "-sha1",
+    "-out",
+    "sha1.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "leaf.ext",
+  ]);
+  writeFileSync(
+    join(dir, "issuing.ext"),
+    "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n",
+    { mode: 0o600 },
+  );
+  run([
+    "req",
+    "-new",
+    "-newkey",
+    "rsa:2048",
+    "-nodes",
+    "-keyout",
+    "issuing.key",
+    "-out",
+    "issuing.csr",
+    "-subj",
+    "/CN=Firstmate synthetic issuing CA",
+  ]);
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "issuing.csr",
+    "-CA",
+    "ca.pem",
+    "-CAkey",
+    "ca.key",
+    "-set_serial",
+    "6",
+    "-sha1",
+    "-out",
+    "issuing.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "issuing.ext",
+  ]);
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "leaf.csr",
+    "-CA",
+    "issuing.pem",
+    "-CAkey",
+    "issuing.key",
+    "-set_serial",
+    "7",
+    "-sha256",
+    "-out",
+    "under-issuing.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "leaf.ext",
+  ]);
+  writeFileSync(
+    join(dir, "sha1-root.cnf"),
+    "[req]\ndistinguished_name=dn\nx509_extensions=ca\nprompt=no\n[dn]\nCN=Firstmate synthetic SHA-1 CA\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n",
+    { mode: 0o600 },
+  );
+  run([
+    "req",
+    "-x509",
+    "-newkey",
+    "rsa:2048",
+    "-nodes",
+    "-sha1",
+    "-keyout",
+    "sha1-root.key",
+    "-out",
+    "sha1-root.pem",
+    "-days",
+    "2",
+    "-config",
+    "sha1-root.cnf",
+  ]);
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "leaf.csr",
+    "-CA",
+    "sha1-root.pem",
+    "-CAkey",
+    "sha1-root.key",
+    "-set_serial",
+    "8",
+    "-sha256",
+    "-out",
+    "under-sha1-root.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "leaf.ext",
+  ]);
+  // The root's own name and key, cross-signed by the SHA-1 root with SHA-1, as
+  // a gateway may send after its certificate for clients that lack the root.
+  run([
+    "req",
+    "-new",
+    "-key",
+    "ca.key",
+    "-out",
+    "ca-cross.csr",
+    "-subj",
+    "/CN=Firstmate synthetic CA",
+  ]);
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "ca-cross.csr",
+    "-CA",
+    "sha1-root.pem",
+    "-CAkey",
+    "sha1-root.key",
+    "-set_serial",
+    "9",
+    "-sha1",
+    "-out",
+    "ca-cross.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "issuing.ext",
+  ]);
   const ca = readFileSync(join(dir, "ca.pem"), "utf8");
   const otherCa = readFileSync(join(dir, "other.pem"), "utf8");
   const leaf = readFileSync(join(dir, "leaf.pem"), "utf8");
   const leafKey = readFileSync(join(dir, "leaf.key"), "utf8");
   const expired = readFileSync(join(dir, "expired.pem"), "utf8");
+  const sha1Signed = readFileSync(join(dir, "sha1.pem"), "utf8");
+  // The chain the gateway serves: its own certificate, then the issuing CA's.
+  const underSha1Issuing = `${readFileSync(join(dir, "under-issuing.pem"), "utf8")}${readFileSync(join(dir, "issuing.pem"), "utf8")}`;
+  const sha1Root = readFileSync(join(dir, "sha1-root.pem"), "utf8");
+  const underSha1Root = readFileSync(join(dir, "under-sha1-root.pem"), "utf8");
+  const withSha1CrossSignedCa = `${leaf}${readFileSync(join(dir, "ca-cross.pem"), "utf8")}`;
   // The same leaf with one bit of its signature flipped, in Node rather than
   // OpenSSL so every OpenSSL version gives the same damaged certificate.
   const der = Buffer.from(leaf.replace(/-----[A-Z ]+-----|\s/g, ""), "base64");
   der.writeUInt8(der.readUInt8(der.length - 1) ^ 1, der.length - 1);
   const lines = der.toString("base64").match(/.{1,64}/g) ?? [];
   const badSignature = `-----BEGIN CERTIFICATE-----\n${lines.join("\n")}\n-----END CERTIFICATE-----\n`;
-  return { ca, otherCa, leaf, leafKey, expired, badSignature };
+  return {
+    ca,
+    otherCa,
+    leaf,
+    leafKey,
+    expired,
+    badSignature,
+    sha1Signed,
+    underSha1Issuing,
+    sha1Root,
+    underSha1Root,
+    withSha1CrossSignedCa,
+  };
 }

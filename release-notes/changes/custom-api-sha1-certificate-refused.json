@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "custom-api-sha1-certificate-refused",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Custom connections refuse certificates signed with SHA-1",
+      "body": "When a server's certificate, or the certificate of the authority that issued it, is signed with SHA-1, an outdated method that can be forged, Save now says the certificate could not be verified, and your key is never sent. These connections used to save and work. Whoever runs the server can fix it by issuing its certificate again with SHA-256.",
+      "picture": {
+        "dark": "custom-api-sha1-certificate-refused-dark.webp",
+        "light": "custom-api-sha1-certificate-refused-light.webp",
+        "alt": "The custom connection form after Save, with the address field outlined in red and the line below it: gateway.example.test's certificate could not be verified. Add your organization's certificate below."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}
