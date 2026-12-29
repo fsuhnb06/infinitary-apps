@@ -2198,15 +2198,6 @@
           "data-projects-folder-path text: <project path>",
           "span text: personal"
         ]
-      },
-      {
-        "platform": "mac",
-        "on": [
-          "pl settings/projects"
-        ],
-        "issues": [
-          "input horizontal overflow"
-        ]
       }
     ],
     "settings/secrets": [

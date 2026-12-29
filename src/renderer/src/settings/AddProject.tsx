@@ -4,7 +4,7 @@ import type { ForgeProject, ForgesView } from "@shared/forges";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectAccountRef, RepoSetupSpec, RepoView } from "@shared/repos";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useId, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
@@ -35,6 +35,42 @@ const folderModeOn = (deviceId: string) => `folder:${deviceId}`;
 
 /** The contract change a home lists once it adds a folder on a computer that runs work (`folder-bundle`). */
 const FOLDER_BUNDLE = "folder-bundle";
+
+/**
+ * The task key field's own size: a small Button's height. Its width comes
+ * from the hidden copy of its placeholder in the cell they share: a zero
+ * width keeps the field's default twenty characters out of the cell, and
+ * the full minimum fills it. `field-sizing: content` would also size its
+ * height to a fallback font's line, taller in Japanese and Arabic.
+ */
+const TASK_KEY_FIELD: CSSProperties = {
+  gridArea: "1 / 1",
+  width: 0,
+  minWidth: "100%",
+  padding: "calc(var(--space-1) * 1.5) var(--space-3)",
+  fontSize: "var(--text-sm)",
+};
+
+/**
+ * The placeholder drawn as the field draws it, unseen, to make the field as
+ * wide as its words in each language and in whatever font draws them; a
+ * width counted in characters cuts a longer translation, such as Polish.
+ * The width rounds up to a whole pixel: at a fraction, Chromium reads an
+ * empty field's scroll width a pixel wider than its client width at some
+ * places on the page, which the language check counts as overflow.
+ */
+const TASK_KEY_SIZER: CSSProperties = {
+  gridArea: "1 / 1",
+  inlineSize: "calc-size(max-content, round(up, size, 1px))",
+  blockSize: 0,
+  overflow: "hidden",
+  visibility: "hidden",
+  whiteSpace: "pre",
+  fontFamily: "var(--font-mono)",
+  fontSize: "var(--text-sm)",
+  paddingInline: "var(--space-3)",
+  borderInline: "1px solid transparent",
+};
 
 /**
  * A computer that runs work whose folder Add project offers (docs/fleet.md,
@@ -498,25 +534,24 @@ export function AddProject({
           }}
         >
           <label htmlFor={`${ids}-key`}>{TASK_KEY_WORDS.label}</label>
-          <Input
-            id={`${ids}-key`}
-            mono
-            value={taskKey}
-            placeholder={TASK_KEY_WORDS.placeholder}
-            onChange={(event) => {
-              setTaskKey(taskKeyTyped(event.target.value));
-              setError(null);
-              setStatus(null);
-            }}
-            disabled={!!busy}
-            // A small Button's height, and wide enough for the placeholder's 13
-            // mono characters with their padding and border.
-            style={{
-              width: "calc(13ch + 2 * var(--space-3) + var(--space-1))",
-              padding: "calc(var(--space-1) * 1.5) var(--space-3)",
-              fontSize: "var(--text-sm)",
-            }}
-          />
+          <span style={{ display: "inline-grid" }}>
+            <span aria-hidden="true" style={TASK_KEY_SIZER}>
+              {TASK_KEY_WORDS.placeholder}
+            </span>
+            <Input
+              id={`${ids}-key`}
+              mono
+              value={taskKey}
+              placeholder={TASK_KEY_WORDS.placeholder}
+              onChange={(event) => {
+                setTaskKey(taskKeyTyped(event.target.value));
+                setError(null);
+                setStatus(null);
+              }}
+              disabled={!!busy}
+              style={TASK_KEY_FIELD}
+            />
+          </span>
         </div>
       )}
       {!into && choosing && taskKey && (

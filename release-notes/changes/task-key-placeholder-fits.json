@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "task-key-placeholder-fits",
+      "kind": "fix",
+      "area": "projects",
+      "title": "The task key field shows its whole hint in every language",
+      "body": "In Settings, Projects, the field for a new project's task key is now as wide as its hint in each language. In Polish, German, Spanish, French, Portuguese and Vietnamese the hint was cut off partway through a word.",
+      "noPicture": "In English the field looks as it did; the fix shows only in languages with longer hints, which an English picture would not show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
