@@ -450,7 +450,11 @@ The form's **Organization certificates** field appears when Save fails on an unt
 - The review returns the kept CAs alone as PEM (`pem`), and Save sends that with the fingerprints the person approved, never the chosen file.
   Saved material must hold only valid CAs, in the approved order: `approvedCustomApiCertificates` refuses anything else, and a CA that later expires refuses the connection's requests until a new file is approved.
 - Trust stays per connection, private mode only and appended to Node's normal roots, with hostname, chain and expiry checks on and no bypass.
-  A refusal whose code `certificateCodes` lists (`customApiTransport.ts`) reads as a certificate failure, not an unreachable server; that includes `UNSPECIFIED`, Node's code for a refusal it has no name for, such as a SHA-1 signature under plain Node or a gateway name outside the CA's name constraints.
+  A refusal whose code `certificateCodes` lists (`customApiTransport.ts`) reads as a certificate failure,
+  not an unreachable server;
+  that includes `UNSPECIFIED`,
+  Node's code for a refusal it has no name for,
+  such as a SHA-1 signature under plain Node or a gateway name outside the CA's name constraints.
   The integration test reads files `tests/fixtures/custom-api-certificates/make-certs.sh` writes in the shapes exports take, and checks across every file of up to four certificates that only reviewed, approved, valid CAs are trusted, on a private connection only.
 
 ## Extra request headers
