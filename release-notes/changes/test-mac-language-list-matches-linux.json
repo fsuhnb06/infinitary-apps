@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "test-mac-language-list-matches-linux",
+      "reason": "Repository's own language checks: the browser sweep's Mac list now records the shortened card name that Linux already lists on one screen, and the ledger's growth check lets a Mac or Windows list match what Linux lists on the same screen. Nothing in the app changes."
+    }
+  ]
+}

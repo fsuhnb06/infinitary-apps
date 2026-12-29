@@ -37,6 +37,8 @@ export function additions(base: Ledger, now: Ledger) {
 
 export const screenPlatforms = ["mac", "linux", "windows"] as const;
 export type ScreenPlatform = (typeof screenPlatforms)[number];
+/** The platforms whose screens the branch check draws: its browser tests run on Linux alone (.github/workflows/ci.yml). */
+export const checkedScreenPlatforms: readonly ScreenPlatform[] = ["linux"];
 export type ScreenGroups = Record<
   string,
   { platform?: ScreenPlatform; on: string[]; issues: string[] }[]
@@ -64,7 +66,8 @@ export function drawnBefore(seeds: ReadonlySet<string>) {
  * Screen findings the branch adds against its base on one platform. A screen the base never drew,
  * such as a new seeded home's first screen, may list any number of findings its owner already holds
  * in its language on that platform, since fixing the owner's fault fixes it there too; a kind its
- * owner does not hold is growth. Every screen the base drew keeps `additions`' rule.
+ * owner does not hold is growth. Every screen the base drew keeps `additions`' rule, against
+ * `allowance`.
  */
 export function screenAdditions(
   base: ScreenGroups,
@@ -90,7 +93,31 @@ export function screenAdditions(
               `${owner}: ${screen}: ${issue} is new to ${owner} in this language; fix it rather than growing the language ledger`,
             );
   }
-  return [...additions(screenLedger(base, platform), screenLedger(seen, platform)), ...problems];
+  return [...additions(allowance(base, platform), screenLedger(seen, platform)), ...problems];
+}
+
+/**
+ * What a platform's screens may list against `base`: its own findings and, on a platform the
+ * branch check never draws, each finding a checked platform lists on the same screen, as often as
+ * it lists it there. Only a run on a person's own Mac or PC measures such a platform, so its list
+ * can lag behind a change the check already tracked on Linux; a fault Linux lists is no new fault
+ * there. Anything beyond is growth, and a checked platform keeps its own list alone.
+ */
+function allowance(base: ScreenGroups, platform: ScreenPlatform): Ledger {
+  const own = screenLedger(base, platform);
+  if (checkedScreenPlatforms.includes(platform)) return own;
+  const allowed: Record<string, string[]> = {};
+  for (const ledger of [own, ...checkedScreenPlatforms.map((each) => screenLedger(base, each))])
+    for (const [owner, sites] of Object.entries(ledger)) {
+      const held = (allowed[owner] ??= []);
+      const unmatched = [...held];
+      for (const site of sites) {
+        const at = unmatched.indexOf(site);
+        if (at >= 0) unmatched.splice(at, 1);
+        else held.push(site);
+      }
+    }
+  return allowed;
 }
 
 function onPlatform(entries: ScreenGroups[string], platform: ScreenPlatform) {

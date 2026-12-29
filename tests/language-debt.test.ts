@@ -96,6 +96,51 @@ it("lets a screen the base never drew list only its owner's findings in its lang
   );
 });
 
+// A Mac's sweep cut the card round's name as well as its words, as Linux already lists, but the
+// branch check draws no Mac screen, so the Mac list never caught up. A Mac or Windows list may
+// match what Linux lists on the same screen, and nothing more.
+it("lets a platform the branch check never draws list what Linux lists on the same screen", () => {
+  const caret = "pl home/thread-settings-caret";
+  const on = [caret];
+  const cut = "data-last-turn-words horizontal overflow";
+  const base: ScreenGroups = {
+    "app/stage": [
+      { on, issues: [cut, "data-round vertical overflow"] },
+      { platform: "linux", on, issues: [cut] },
+    ],
+  };
+  const growth = (platform: "mac" | "linux" | "windows", issues: string[], screen = caret) =>
+    screenPlatforms.map((runner) =>
+      screenAdditions(
+        base,
+        { "app/stage": [...(base["app/stage"] ?? []), { platform, on: [screen], issues }] },
+        runner,
+        drawnBefore(new Set(["thread-settings-caret", "sent-rows"])),
+      ),
+    );
+  const isNew = (screen: string, issue: string) => [
+    `app/stage: ${screen}: ${issue} is new; fix it rather than growing the language ledger`,
+  ];
+  // [mac, linux, windows]: the second cut Linux lists.
+  expect(growth("mac", [cut])).toEqual([[], [], []]);
+  expect(growth("windows", [cut])).toEqual([[], [], []]);
+  // A third cut, which Linux does not list either.
+  expect(growth("mac", [cut, cut])).toEqual([isNew(caret, cut), [], []]);
+  // A finding Linux lists only once, or only on another screen.
+  expect(growth("mac", ["data-round vertical overflow"])).toEqual([
+    isNew(caret, "data-round vertical overflow"),
+    [],
+    [],
+  ]);
+  expect(growth("mac", [cut], "pl home/sent-rows")).toEqual([
+    isNew("pl home/sent-rows", cut),
+    [],
+    [],
+  ]);
+  // Linux, which the check draws, keeps its own list alone.
+  expect(growth("linux", [cut])).toEqual([[], isNew(caret, cut), []]);
+});
+
 // A screen the base drew may hold an exception its ledger dropped, and another sweep's screen has no seed to be new by.
 it("keeps every screen the base drew to its own old findings", () => {
   const issues = ["span vertical overflow"];
