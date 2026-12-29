@@ -33,7 +33,7 @@ import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
 import { focusedField } from "./pageField";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
-import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
+import { inputsBesideStill, screenshotOffStream, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
 import { POINTER_BUTTONS } from "./pointerArrival";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
@@ -345,7 +345,7 @@ export type ProtocolState = {
   renewed?: () => void;
   /** Until when the browser may send the pointer by the page as a still drew it. */
   strayUntil?: number;
-  /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
+  /** Set while a still or a crewmate's screenshot keeps the page's stream stopped: one asked for meanwhile starts at its end. */
   streamHeld?: boolean;
   /** Called at the first picture of the stream asked for after a still. */
   shown?: () => void;
@@ -1443,11 +1443,14 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         const fitted = fullPageClip(size, content, FULL_PAGE_MAX_HEIGHT);
         clip = { ...clip, width: fitted.width, height: fitted.height };
       }
-      const shot = await send<{ data: string }>("Page.captureScreenshot", {
-        format: "png",
-        clip,
-        captureBeyondViewport: fullPage,
-      });
+      const drawing = { drawn: () => pageDrawn(send), stream: () => screencast(send, state) };
+      const shot = await screenshotOffStream(send, state, drawing, () =>
+        send<{ data: string }>("Page.captureScreenshot", {
+          format: "png",
+          clip,
+          captureBeyondViewport: fullPage,
+        }),
+      );
       const png = Buffer.from(shot.data, "base64");
       return { png, ...pngSize(png) };
     },

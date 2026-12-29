@@ -166,6 +166,39 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     page.close();
   });
 
+  // A fault found on a Mac with a 2x screen: a crewmate's picture of a page the
+  // captain watches sent the view the browser's drawing for the screenshot, which
+  // a page at rest never replaced: the window said to be half its size, an
+  // element alone, or the whole page squeezed into the window. Linux and Windows
+  // take every picture from the stream itself, which holds the watcher's.
+  it.runIf(process.platform === "darwin")(
+    "streams a watched page only as it is, beside each picture a crewmate takes of it",
+    async () => {
+      const { open } = await opening();
+      const page = await engine().open(open);
+      await page.load(local("/long"));
+      const streamed: string[] = [];
+      const stop = page.watch((frame) => {
+        const drawn = jpegSize(Buffer.from(frame.data, "base64"));
+        streamed.push(`${frame.width}x${frame.height} drawn ${drawn?.width}x${drawn?.height}`);
+      });
+      await until(() => streamed.length > 0 || undefined);
+      const green = await targetNamed(page, "Green");
+      for (const options of [
+        { fullPage: false },
+        { fullPage: true },
+        { fullPage: false, target: green },
+      ]) {
+        const before = streamed.length;
+        await page.capture(options);
+        await until(() => streamed.length > before || undefined);
+      }
+      stop();
+      expect([...new Set(streamed)]).toEqual(["1280x800 drawn 1280x800"]);
+      page.close();
+    },
+  );
+
   // Outside request #1382's approved plan, part 1: a resting page gives a small
   // view one picture at two pixels per point, "with no resize seen by the page".
   // Its lab lost half the resizes sent beside a still. Linux and Windows take no still.

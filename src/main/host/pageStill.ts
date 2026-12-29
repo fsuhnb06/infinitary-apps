@@ -22,7 +22,7 @@ const STILL_SCALE = 2;
 const STILL_WAIT_MS = 1_000;
 /** How long after a still the browser may yet send the pointer by the page as the still drew it: 25 ms at most where it was measured, on busy Macs too. */
 const STRAYS_MS = 500;
-/** How long a still keeps the page's stream stopped. Longer than an input waits (`STILL_WAIT_MS`): a stream started beside a slow still would catch it. */
+/** How long a still or a crewmate's screenshot keeps the page's stream stopped. Longer than an input waits (`STILL_WAIT_MS`): a stream started beside a slow still would catch it. */
 const STILL_HELD_MS = 5_000;
 /** When a still the browser never answered is given up. A page busy with its own script answers once it is done, and asking again before that would only queue there. */
 const STILL_LOST_MS = 60_000;
@@ -61,6 +61,41 @@ function holdingStill<T>(state: ProtocolState, take: () => Promise<T>): Promise<
     });
   state.besideStill.add(ended);
   return taking;
+}
+
+/**
+ * Takes a crewmate's screenshot with the page's picture stream stopped, and
+ * asks a watched page's stream again once the page is drawn as itself. The
+ * browser draws the page at the screenshot's own size and scale while it takes
+ * one, as it does for a still, and a stream running meanwhile sends that
+ * drawing as the page's picture: an element alone, a whole page squeezed into
+ * the window, or on a 2x screen the window said to be half its size. Nothing
+ * on such a frame tells, and a page at rest sends none after it, so a watcher
+ * would keep it.
+ */
+export async function screenshotOffStream<T>(
+  send: ProtocolSend,
+  state: ProtocolState,
+  after: { drawn: () => Promise<unknown>; stream: () => void },
+  take: () => Promise<T>,
+): Promise<T> {
+  if (state.streamHeld) return take();
+  state.streamHeld = true;
+  // A screenshot the browser never answers holds the page's stream no longer than a still does.
+  const release = setTimeout(() => {
+    state.streamHeld = false;
+    if (state.watcher) after.stream();
+  }, STILL_HELD_MS);
+  if (state.watcher) await send("Page.stopScreencast").catch(() => undefined);
+  try {
+    return await take();
+  } finally {
+    // Until the page is drawn at its own size and scale again, a stream's first frame is the screenshot's drawing.
+    if (state.watcher) await after.drawn();
+    clearTimeout(release);
+    state.streamHeld = false;
+    if (state.watcher) after.stream();
+  }
 }
 
 /** Whether a protocol command is an input: a press, a key, a wheel or typed words. */
