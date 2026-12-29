@@ -1927,7 +1927,8 @@ It uses its installed browser identity and does not suppress its automation indi
   While it takes one, it draws the page at the screenshot's own size and scale,
   and a stream running meanwhile would send that drawing as the page's picture:
   an element alone, a whole page squeezed into the window, or on a 2x screen the window labeled at half its size,
-  which a page at rest never replaces.
+  which a page at rest never replaces,
+  and after a whole-page screenshot the stream may send nothing more, even of a page that changes.
   So a watched page's stream stops before a crewmate's screenshot and is asked for again once the page has drawn as itself (`screenshotOffStream`, `src/main/host/pageStill.ts`).
   A picture of the visible page is one PNG frame of the stream, drawn after the page's last change, and a picture of an element is cut from one (`src/main/host/pngCrop.ts`).
   A whole-page picture scrolls the page to its top,
