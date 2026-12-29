@@ -110,8 +110,73 @@ export function customApiCaFixture(dir: string) {
     "20000102000000Z",
     "-notext",
   ]);
+  // Refusals Node has no code of its own for: the same leaf signed with SHA-1,
+  // a digest Node's own OpenSSL refuses as too weak, and the same leaf issued
+  // by a CA whose name constraints leave out the gateway's name.
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "leaf.csr",
+    "-CA",
+    "ca.pem",
+    "-CAkey",
+    "ca.key",
+    "-set_serial",
+    "4",
+    "-sha1",
+    "-out",
+    "sha1.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "leaf.ext",
+  ]);
+  writeFileSync(
+    join(dir, "constrained.cnf"),
+    "[req]\ndistinguished_name=dn\nx509_extensions=ca\nprompt=no\n[dn]\nCN=Firstmate constrained CA\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nnameConstraints=critical,permitted;DNS:corp.example\n",
+    { mode: 0o600 },
+  );
+  run([
+    "req",
+    "-x509",
+    "-newkey",
+    "rsa:2048",
+    "-nodes",
+    "-sha256",
+    "-keyout",
+    "constrained.key",
+    "-out",
+    "constrained.pem",
+    "-days",
+    "2",
+    "-config",
+    "constrained.cnf",
+  ]);
+  run([
+    "x509",
+    "-req",
+    "-in",
+    "leaf.csr",
+    "-CA",
+    "constrained.pem",
+    "-CAkey",
+    "constrained.key",
+    "-set_serial",
+    "5",
+    "-sha256",
+    "-out",
+    "outside-constraints.pem",
+    "-days",
+    "1",
+    "-extfile",
+    "leaf.ext",
+  ]);
   const ca = readFileSync(join(dir, "ca.pem"), "utf8");
   const otherCa = readFileSync(join(dir, "other.pem"), "utf8");
+  const constrainedCa = readFileSync(join(dir, "constrained.pem"), "utf8");
+  const sha1Signed = readFileSync(join(dir, "sha1.pem"), "utf8");
+  const outsideConstraints = readFileSync(join(dir, "outside-constraints.pem"), "utf8");
   const leaf = readFileSync(join(dir, "leaf.pem"), "utf8");
   const leafKey = readFileSync(join(dir, "leaf.key"), "utf8");
   const expired = readFileSync(join(dir, "expired.pem"), "utf8");
@@ -121,5 +186,15 @@ export function customApiCaFixture(dir: string) {
   der.writeUInt8(der.readUInt8(der.length - 1) ^ 1, der.length - 1);
   const lines = der.toString("base64").match(/.{1,64}/g) ?? [];
   const badSignature = `-----BEGIN CERTIFICATE-----\n${lines.join("\n")}\n-----END CERTIFICATE-----\n`;
-  return { ca, otherCa, leaf, leafKey, expired, badSignature };
+  return {
+    ca,
+    otherCa,
+    constrainedCa,
+    leaf,
+    leafKey,
+    expired,
+    badSignature,
+    sha1Signed,
+    outsideConstraints,
+  };
 }

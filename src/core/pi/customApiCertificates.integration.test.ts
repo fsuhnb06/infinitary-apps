@@ -56,6 +56,9 @@ let leaf: string;
 let leafKey: string;
 let expired: string;
 let badSignature: string;
+let constrainedCa: string;
+let sha1Signed: string;
+let outsideConstraints: string;
 const servers: Server[] = [];
 const MAKE_CERTS = resolve(
   __dirname,
@@ -69,7 +72,17 @@ beforeAll(() => {
   dir = scratchDir("custom-ca-home-");
   vi.stubEnv("HOME", dir);
   vi.stubEnv("INFINITARY_LOCAL_CODESIGN_DIR", join(dir, "signing"));
-  ({ ca, otherCa, leaf, leafKey, expired, badSignature } = customApiCaFixture(dir));
+  ({
+    ca,
+    otherCa,
+    leaf,
+    leafKey,
+    expired,
+    badSignature,
+    constrainedCa,
+    sha1Signed,
+    outsideConstraints,
+  } = customApiCaFixture(dir));
   exports = join(dir, "exports");
   execFileSync("bash", [MAKE_CERTS, exports], {
     env: { ...hostEnv(), HOME: dir, INFINITARY_LOCAL_CODESIGN_DIR: join(dir, "signing") },
@@ -188,6 +201,28 @@ it("refuses a certificate the approved CA did not sign as a certificate failure"
     category: "certificate",
   });
   expect(wire.codes.slice(seen)).toEqual(["CERT_SIGNATURE_FAILURE"]);
+});
+
+// A certificate Node refuses for a reason it has no code for reaches the
+// transport as UNSPECIFIED: a SHA-1 signature, which Node's own OpenSSL finds
+// too weak, and a gateway name outside the approved CA's name constraints,
+// which the app's Electron runtime refuses the same way. The person is told
+// the certificate could not be verified, never that the server could not be
+// reached.
+it("refuses a certificate Node names no reason for as a certificate failure", async () => {
+  const cases: [string, string, string][] = [
+    ["signed with SHA-1", sha1Signed, ca],
+    ["outside the CA's name constraints", outsideConstraints, constrainedCa],
+  ];
+  for (const [what, cert, trusted] of cases) {
+    const base = await fixture(cert);
+    const seen = wire.codes.length;
+    const error = await client(base, approval(trusted))
+      .request("models")
+      .catch((error: unknown) => error);
+    expect([what, error]).toMatchObject([what, { category: "certificate" }]);
+    expect([what, wire.codes.slice(seen)]).toEqual([what, ["UNSPECIFIED"]]);
+  }
 });
 
 it("public material can restart under the same approval, removal/replacement changes proof and closing is terminal", async () => {

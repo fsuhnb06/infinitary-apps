@@ -574,6 +574,11 @@ const certificateCodes = new Set([
   "CERT_SIGNATURE_FAILURE",
   "ERR_TLS_CERT_ALTNAME_INVALID",
   "CERT_REVOKED",
+  // Node's code for a certificate check that failed for a reason it has no
+  // name for, and for nothing else (X509Pointer::ErrorCode in Node's ncrypto),
+  // such as a name outside the CA's name constraints, an unknown critical
+  // extension, or under plain Node's OpenSSL a SHA-1 or MD5 signature.
+  "UNSPECIFIED",
 ]);
 
 /**
