@@ -169,32 +169,50 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
   // A fault found on a Mac with a 2x screen: a crewmate's picture of a page the
   // captain watches sent the view the browser's drawing for the screenshot, which
   // a page at rest never replaced: the window said to be half its size, an
-  // element alone, or the whole page squeezed into the window. Linux and Windows
-  // take every picture from the stream itself, which holds the watcher's.
+  // element alone, or the whole page squeezed into the window. After a whole-page
+  // picture the stream could also send nothing more, even of a page that changed.
+  // Linux and Windows take every picture from the stream itself, which holds the watcher's.
   it.runIf(process.platform === "darwin")(
     "streams a watched page only as it is, beside each picture a crewmate takes of it",
     async () => {
       const { open } = await opening();
-      const page = await engine().open(open);
+      const running = engine();
+      const page = await running.open(open);
       await page.load(local("/long"));
-      const streamed: string[] = [];
+      const reading = running.pages()[0];
+      const streamed = new Set<string>();
+      let last = "";
       const stop = page.watch((frame) => {
         const drawn = jpegSize(Buffer.from(frame.data, "base64"));
-        streamed.push(`${frame.width}x${frame.height} drawn ${drawn?.width}x${drawn?.height}`);
+        streamed.add(`${frame.width}x${frame.height} drawn ${drawn?.width}x${drawn?.height}`);
+        last = frame.data;
       });
-      await until(() => streamed.length > 0 || undefined);
+      const loaded = await until(() => last || undefined);
+      // A picture of an element scrolls the page to it, and the band painted is at the top.
+      const painted = (color: string) =>
+        reading?.evaluate(
+          `scrollTo(0, 0); void (document.body.firstElementChild.style.background = "${color}")`,
+        );
+      await painted("blue");
+      const blue = await until(() => (last !== loaded ? last : undefined));
+      await painted("red");
+      const red = await until(() => (last !== blue ? last : undefined));
       const green = await targetNamed(page, "Green");
+      let shown = red;
       for (const options of [
         { fullPage: false },
         { fullPage: true },
         { fullPage: false, target: green },
       ]) {
-        const before = streamed.length;
         await page.capture(options);
-        await until(() => streamed.length > before || undefined);
+        // The page changes once the picture is taken, so the stream's picture
+        // of the change comes after any it sent of the screenshot's drawing.
+        const [color, drawn] = shown === red ? ["blue", blue] : ["red", red];
+        await painted(color);
+        shown = await until(() => (last === drawn ? last : undefined));
       }
       stop();
-      expect([...new Set(streamed)]).toEqual(["1280x800 drawn 1280x800"]);
+      expect([...streamed]).toEqual(["1280x800 drawn 1280x800"]);
       page.close();
     },
   );
