@@ -1924,6 +1924,11 @@ It uses its installed browser identity and does not suppress its automation indi
   a path Linux shares although Chrome with no window answers its own there,
   and on Windows the window stays minimized (`streamCapture` in `src/main/host/pageProtocol.ts`);
   a Mac's Chrome answers its own screenshot.
+  While it takes one, it draws the page at the screenshot's own size and scale,
+  and a stream running meanwhile would send that drawing as the page's picture:
+  an element alone, a whole page squeezed into the window, or on a 2x screen the window labeled at half its size,
+  which a page at rest never replaces.
+  So a watched page's stream stops before a crewmate's screenshot and is asked for again once the page has drawn as itself (`screenshotOffStream`, `src/main/host/pageStill.ts`).
   A picture of the visible page is one PNG frame of the stream, drawn after the page's last change, and a picture of an element is cut from one (`src/main/host/pngCrop.ts`).
   A whole-page picture scrolls the page to its top,
   lays it out at the picture's size through the protocol,
