@@ -101,7 +101,8 @@ export function screenAdditions(
  * branch check never draws, each finding a checked platform lists on the same screen, as often as
  * it lists it there. Only a run on a person's own Mac or PC measures such a platform, so its list
  * can lag behind a change the check already tracked on Linux; a fault Linux lists is no new fault
- * there. Anything beyond is growth, and a checked platform keeps its own list alone.
+ * there. Anything beyond is growth, and a checked platform keeps its own list alone
+ * (docs/i18n/language-ledger-platforms.md).
  */
 function allowance(base: ScreenGroups, platform: ScreenPlatform): Ledger {
   const own = screenLedger(base, platform);
