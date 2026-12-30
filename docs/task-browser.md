@@ -1930,6 +1930,9 @@ It uses its installed browser identity and does not suppress its automation indi
   which a page at rest never replaces,
   and after a whole-page screenshot the stream may send nothing more, even of a page that changes.
   So a watched page's stream stops before a crewmate's screenshot and is asked for again once the page has drawn as itself (`screenshotOffStream`, `src/main/host/pageStill.ts`).
+  A still and each screenshot hold the stream together: it starts again only when the last of them lets go, so a screenshot that ends first never lets another's drawing through (`holdStream`).
+  Screenshots of one page go one at a time, each waiting for the one before no longer than a screenshot holds the stream:
+  Chrome 159 on a Mac left a page laid out whole and squeezed into the window after a whole-page and an element screenshot taken together.
   A picture of the visible page is one PNG frame of the stream, drawn after the page's last change, and a picture of an element is cut from one (`src/main/host/pngCrop.ts`).
   A whole-page picture scrolls the page to its top,
   lays it out at the picture's size through the protocol,
