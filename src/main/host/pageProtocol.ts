@@ -1443,13 +1443,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         const fitted = fullPageClip(size, content, FULL_PAGE_MAX_HEIGHT);
         clip = { ...clip, width: fitted.width, height: fitted.height };
       }
+      const screenshot = { format: "png", clip, captureBeyondViewport: fullPage };
       const drawing = { drawn: () => pageDrawn(send), stream: () => screencast(send, state) };
       const shot = await screenshotOffStream(send, state, drawing, () =>
-        send<{ data: string }>("Page.captureScreenshot", {
-          format: "png",
-          clip,
-          captureBeyondViewport: fullPage,
-        }),
+        send<{ data: string }>("Page.captureScreenshot", screenshot),
       );
       const png = Buffer.from(shot.data, "base64");
       return { png, ...pngSize(png) };
