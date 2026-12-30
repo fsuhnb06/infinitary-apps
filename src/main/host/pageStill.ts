@@ -64,14 +64,49 @@ function holdingStill<T>(state: ProtocolState, take: () => Promise<T>): Promise<
 }
 
 /**
+ * Keeps the page's stream stopped until every still and screenshot holding it
+ * has let go. The letting go it returns answers true only for the last, which
+ * asks for the stream again: one that ended first while another still draws
+ * would let that drawing through. Letting go twice counts once.
+ */
+function holdStream(state: ProtocolState): () => boolean {
+  state.streamHolds = (state.streamHolds ?? 0) + 1;
+  let held = true;
+  return () => {
+    if (!held) return false;
+    held = false;
+    state.streamHolds = (state.streamHolds ?? 1) - 1;
+    return state.streamHolds === 0;
+  };
+}
+
+/** Each page's screenshot under way, which the next one waits for. */
+const screenshotting = new WeakMap<ProtocolState, Promise<void>>();
+
+/** Waits for the screenshot before, but no longer than one holds the stream: the browser may never answer it. */
+function screenshotDone(before: Promise<void>): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, STILL_HELD_MS);
+    void before.then(() => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+/**
  * Takes a crewmate's screenshot with the page's picture stream stopped, and
- * asks a watched page's stream again once the page is drawn as itself. The
- * browser draws the page at the screenshot's own size and scale while it takes
- * one, as it does for a still, and a stream running meanwhile sends that
- * drawing as the page's picture: an element alone, a whole page squeezed into
- * the window, or on a 2x screen the window said to be half its size. Nothing
- * on such a frame tells, and a page at rest sends none after it, so a watcher
- * would keep it.
+ * asks a watched page's stream again once the page is drawn as itself and
+ * nothing else holds it. The browser draws the page at the screenshot's own
+ * size and scale while it takes one, as it does for a still, and a stream
+ * running meanwhile sends that drawing as the page's picture: an element
+ * alone, a whole page squeezed into the window, or on a 2x screen the window
+ * said to be half its size. Nothing on such a frame tells, and a page at rest
+ * sends none after it, so a watcher would keep it.
+ *
+ * Screenshots of one page go one at a time. Chrome 159 on a Mac left a page
+ * laid out whole and squeezed into the window after a whole-page and an
+ * element screenshot taken together, and the stream then showed it so.
  */
 export async function screenshotOffStream<T>(
   send: ProtocolSend,
@@ -79,22 +114,30 @@ export async function screenshotOffStream<T>(
   after: { drawn: () => Promise<unknown>; stream: () => void },
   take: () => Promise<T>,
 ): Promise<T> {
-  if (state.streamHeld) return take();
-  state.streamHeld = true;
-  // A screenshot the browser never answers holds the page's stream no longer than a still does.
-  const release = setTimeout(() => {
-    state.streamHeld = false;
-    if (state.watcher) after.stream();
-  }, STILL_HELD_MS);
-  if (state.watcher) await send("Page.stopScreencast").catch(() => undefined);
+  // Held while it waits too, so the one before it does not start the stream between them.
+  const letGo = holdStream(state);
+  const before = screenshotting.get(state);
+  let ended = (): void => undefined;
+  const mine = new Promise<void>((resolve) => {
+    ended = resolve;
+  });
+  screenshotting.set(state, mine);
+  let release: ReturnType<typeof setTimeout> | undefined;
   try {
+    if (before) await screenshotDone(before);
+    // A screenshot the browser never answers holds the page's stream no longer than a still does.
+    release = setTimeout(() => {
+      if (letGo() && state.watcher) after.stream();
+    }, STILL_HELD_MS);
+    if (state.watcher) await send("Page.stopScreencast").catch(() => undefined);
     return await take();
   } finally {
     // Until the page is drawn at its own size and scale again, a stream's first frame is the screenshot's drawing.
     if (state.watcher) await after.drawn();
     clearTimeout(release);
-    state.streamHeld = false;
-    if (state.watcher) after.stream();
+    ended();
+    if (screenshotting.get(state) === mine) screenshotting.delete(state);
+    if (letGo() && state.watcher) after.stream();
   }
 }
 
@@ -194,12 +237,12 @@ export async function takeStill(
   // The stream would catch the page drawn at the still's scale, and nothing on
   // that frame tells: the browser gives it the size the page has once the frame
   // reaches it, by then often the page's own.
-  state.streamHeld = true;
+  const letStreamGo = holdStream(state);
   const letGo = (): void => {
     clearTimeout(held);
     if (state.still !== still) return;
     state.still = undefined;
-    state.streamHeld = false;
+    letStreamGo();
     done();
   };
   // A busy page may take long to answer, so its watchers get the stream back in time.

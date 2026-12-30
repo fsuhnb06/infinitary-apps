@@ -345,8 +345,8 @@ export type ProtocolState = {
   renewed?: () => void;
   /** Until when the browser may send the pointer by the page as a still drew it. */
   strayUntil?: number;
-  /** Set while a still or a crewmate's screenshot keeps the page's stream stopped: one asked for meanwhile starts at its end. */
-  streamHeld?: boolean;
+  /** How many stills and crewmate's screenshots keep the page's stream stopped: one asked for meanwhile starts once the last lets go (`holdStream`). */
+  streamHolds?: number;
   /** Called at the first picture of the stream asked for after a still. */
   shown?: () => void;
   /** The crewmate's pictures and the inputs not yet answered, which a still waits for. */
@@ -805,7 +805,7 @@ export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknow
  * again once its document is in. A still starts it at its own end.
  */
 export function screencast(send: ProtocolSend, state: ProtocolState): void {
-  if (state.streamHeld) return;
+  if (state.streamHolds) return;
   void send("Page.startScreencast", {
     format: "jpeg",
     quality: WATCH_QUALITY,

@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "tasks",
       "title": "Watching a task's browser in Chrome on a Mac, you keep seeing the page while a crewmate takes a picture of it",
-      "body": "When a task's browser ran in Google Chrome on a Mac and a crewmate took a picture of the page you were watching, your view could switch to only the part the crewmate photographed or to the whole page squeezed into the view, and stay that way until the page changed. After a picture of the whole page, it could also stop following the page at all, and on a Retina screen it could show the page at half its size. Your view, on the computer or the phone, now keeps showing the page as it is.",
+      "body": "When a task's browser ran in Google Chrome on a Mac and a crewmate took a picture of the page you were watching, your view could switch to only the part the crewmate photographed or to the whole page squeezed into the view, and stay that way until the page changed. After a picture of the whole page, it could also stop following the page at all, and on a Retina screen it could show the page at half its size. Your view, on the computer or the phone, now keeps showing the page as it is, also when a crewmate takes two pictures of it at once.",
       "noPicture": "The view looks as it always should; what changes is that a crewmate's picture no longer replaces it for a while, which a single still cannot show.",
       "provenance": {
         "origin": "change"
