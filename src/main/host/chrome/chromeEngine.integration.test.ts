@@ -199,12 +199,14 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
       const red = await until(() => (last !== blue ? last : undefined));
       const green = await targetNamed(page, "Green");
       let shown = red;
-      for (const options of [
-        { fullPage: false },
-        { fullPage: true },
-        { fullPage: false, target: green },
+      for (const pictures of [
+        [{ fullPage: false }],
+        [{ fullPage: true }],
+        [{ fullPage: false, target: green }],
+        // Two together: neither may leave the page, or the stream, drawn as the other's screenshot.
+        [{ fullPage: true }, { fullPage: false, target: green }],
       ]) {
-        await page.capture(options);
+        await Promise.all(pictures.map((options) => page.capture(options)));
         // The page changes once the picture is taken, so the stream's picture
         // of the change comes after any it sent of the screenshot's drawing.
         const [color, drawn] = shown === red ? ["blue", blue] : ["red", red];
