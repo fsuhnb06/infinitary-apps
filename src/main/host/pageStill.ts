@@ -83,13 +83,13 @@ function holdStream(state: ProtocolState): () => boolean {
 /** Each page's screenshot under way, which the next one waits for. */
 const screenshotting = new WeakMap<ProtocolState, Promise<void>>();
 
-/** Waits for the screenshot before, but no longer than one holds the stream: the browser may never answer it. */
-function screenshotDone(before: Promise<void>): Promise<void> {
+/** Whether the screenshot before ended within the time one holds the stream: the browser may never answer it. */
+function screenshotDone(before: Promise<void>): Promise<boolean> {
   return new Promise((resolve) => {
-    const timer = setTimeout(resolve, STILL_HELD_MS);
+    const timer = setTimeout(() => resolve(false), STILL_HELD_MS);
     void before.then(() => {
       clearTimeout(timer);
-      resolve();
+      resolve(true);
     });
   });
 }
@@ -106,7 +106,11 @@ function screenshotDone(before: Promise<void>): Promise<void> {
  *
  * Screenshots of one page go one at a time. Chrome 159 on a Mac left a page
  * laid out whole and squeezed into the window after a whole-page and an
- * element screenshot taken together, and the stream then showed it so.
+ * element screenshot taken together, and the stream then showed it so. One
+ * whose wait for the one before runs out takes nothing: its caller's own
+ * bound (`CAPTURE_MS`), started earlier, has already failed it, and a
+ * screenshot sent then would run beside the next still, which no longer waits
+ * for it (`besideStill`).
  */
 export async function screenshotOffStream<T>(
   send: ProtocolSend,
@@ -123,8 +127,12 @@ export async function screenshotOffStream<T>(
   });
   screenshotting.set(state, mine);
   let release: ReturnType<typeof setTimeout> | undefined;
+  let taking = false;
   try {
-    if (before) await screenshotDone(before);
+    if (before && !(await screenshotDone(before))) {
+      throw new Error("the screenshot before this one did not end");
+    }
+    taking = true;
     // A screenshot the browser never answers holds the page's stream no longer than a still does.
     release = setTimeout(() => {
       if (letGo() && state.watcher) after.stream();
@@ -133,7 +141,7 @@ export async function screenshotOffStream<T>(
     return await take();
   } finally {
     // Until the page is drawn at its own size and scale again, a stream's first frame is the screenshot's drawing.
-    if (state.watcher) await after.drawn();
+    if (taking && state.watcher) await after.drawn();
     clearTimeout(release);
     ended();
     if (screenshotting.get(state) === mine) screenshotting.delete(state);
