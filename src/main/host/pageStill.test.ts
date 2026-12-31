@@ -34,11 +34,11 @@ it("sends a press and its release one second into a still that never ends, in or
   await Promise.all([press, release]);
 });
 
-// A fault three reviews of this change named: of two screenshots of a watched
-// page taken together, the first to end started the stream while the second
-// still drew, and the watcher got the second's drawing as the page. Chrome 159
-// also left the page itself laid out as a whole-page screenshot when an element
-// screenshot ran beside it, so they go one at a time.
+// Outside issue #3714, with two screenshots of a watched page taken together:
+// the first to end started the stream while the second still drew, and the
+// watcher got the second's drawing as the page. Chrome 159 also left the page
+// itself laid out as a whole-page screenshot when an element screenshot ran
+// beside it, so they go one at a time.
 it("takes two screenshots of a watched page one after the other, and starts its stream once both end", async () => {
   const sent: string[] = [];
   const send: ProtocolSend = async <T>(method: string) => {
@@ -65,6 +65,41 @@ it("takes two screenshots of a watched page one after the other, and starts its 
   expect(sent).not.toContain("Page.startScreencast");
   ends[1]?.();
   await second;
+  expect(sent.filter((method) => method === "Page.startScreencast")).toEqual([
+    "Page.startScreencast",
+  ]);
+});
+
+// docs/task-browser.md, "Installed browser engines": a screenshot whose wait for the one
+// before runs out has already failed its caller, and one sent then would run
+// beside the next still, so it takes nothing. A page stopped on a dialog never
+// answers the first.
+it("takes nothing for a screenshot whose wait for an unanswered one runs out, and starts the stream", async () => {
+  const sent: string[] = [];
+  const send: ProtocolSend = async <T>(method: string) => {
+    sent.push(method);
+    return {} as T;
+  };
+  const state = {
+    size: { width: 1280, height: 800 },
+    watcher: () => undefined,
+    besideStill: new Set<Promise<void>>(),
+  } as unknown as ProtocolState;
+  const after = { drawn: async () => undefined, stream: () => screencast(send, state) };
+  let shots = 0;
+  const unanswered = () => {
+    shots += 1;
+    return new Promise<void>(() => undefined);
+  };
+  void screenshotOffStream(send, state, after, unanswered);
+  const second = screenshotOffStream(send, state, after, unanswered);
+  const failed = expect(second).rejects.toThrow("the screenshot before this one did not end");
+
+  await vi.advanceTimersByTimeAsync(4_999);
+  expect(sent).not.toContain("Page.startScreencast");
+  await vi.advanceTimersByTimeAsync(1);
+  expect(shots).toBe(1);
+  await failed;
   expect(sent.filter((method) => method === "Page.startScreencast")).toEqual([
     "Page.startScreencast",
   ]);
