@@ -1760,6 +1760,7 @@ The host makes each page (`src/main/host/taskBrowser.ts`, behind `HostTaskBrowse
   Everywhere else the page stays an ordinary hidden window, whose clicks the browser places.
   The host reads which display system Chromium chose from the `ozone-platform` switch Electron sets as it starts, so an app on XWayland counts as X11.
   A Mac's hidden window answers every screenshot, so a Mac takes it as before.
+  It stops a watched page's stream around each screenshot and takes a page's screenshots one at a time, as the Chrome engine on a Mac does (`screenshotOffStream`, "Installed browser engines").
   A screenshot in either engine fails within its own bound, well inside the command's (`withinCapture`, `src/main/host/pageProtocol.ts`).
   So a picture the browser never answers never holds the page and is never saved late.
 - A pointer move is answered as it comes, not on the page's next frame.
@@ -1933,6 +1934,7 @@ It uses its installed browser identity and does not suppress its automation indi
   A still and each screenshot hold the stream together: it starts again only when the last of them lets go, so a screenshot that ends first never lets another's drawing through (`holdStream`).
   Screenshots of one page go one at a time, each waiting for the one before no longer than a screenshot holds the stream:
   Chrome 159 on a Mac left a page laid out whole and squeezed into the window after a whole-page and an element screenshot taken together.
+  One whose wait runs out takes nothing, since its own bound (`withinCapture`) has already failed it, and lets the stream go at once.
   A picture of the visible page is one PNG frame of the stream, drawn after the page's last change, and a picture of an element is cut from one (`src/main/host/pngCrop.ts`).
   A whole-page picture scrolls the page to its top,
   lays it out at the picture's size through the protocol,
